@@ -23,11 +23,12 @@ if (!existsSync(join(ROOT, "frontend", "node_modules"))) {
   await run("npm", ["install"], { cwd: join(ROOT, "frontend") });
 }
 
+// published posts only: .gen/ is committed. Preview drafts with `npm run write`.
 say("generating blog content (bloggen)");
 await run("cargo", [
   "run", "--quiet",
   "--manifest-path", "backend/Cargo.toml",
-  "--bin", "bloggen", "--", "--dev",
+  "--bin", "bloggen",
 ], { env: { ...process.env, CONTENT_ROOT: ROOT } });
 ok("blog JSON written to .gen/");
 
@@ -53,7 +54,7 @@ if (existsSync(blogDir)) {
       genBusy = true;
       const g = spawn(
         "cargo",
-        ["run", "--quiet", "--manifest-path", "backend/Cargo.toml", "--bin", "bloggen", "--", "--dev"],
+        ["run", "--quiet", "--manifest-path", "backend/Cargo.toml", "--bin", "bloggen"],
         { cwd: ROOT, env: { ...process.env, CONTENT_ROOT: ROOT }, stdio: ["ignore", "ignore", "inherit"] },
       );
       g.on("exit", (c) => {

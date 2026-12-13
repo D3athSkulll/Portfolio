@@ -21,7 +21,7 @@ await run("node", ["scripts/blog.mjs", "check"]);
 say("generate blog JSON + assets (bloggen)");
 await run(
   "cargo",
-  ["run", "--quiet", "--manifest-path", "backend/Cargo.toml", "--bin", "bloggen", "--", "--dev"],
+  ["run", "--quiet", "--manifest-path", "backend/Cargo.toml", "--bin", "bloggen"],
   { env: { ...process.env, CONTENT_ROOT: ROOT } },
 );
 

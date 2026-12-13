@@ -11,6 +11,7 @@
     "build": "node scripts/build.mjs",
     "bloggen": "cd backend && cargo run --bin bloggen --",
     "gen:types": "cross-env TS_RS_EXPORT_DIR=../frontend/src/types cargo test --manifest-path backend/Cargo.toml export_bindings",
+    "write": "node scripts/studio/server.mjs",
     "blog": "node scripts/blog.mjs",
     "blog:list": "node scripts/blog.mjs list",
     "blog:new": "node scripts/blog.mjs new",
@@ -28,6 +29,9 @@
   "devDependencies": {
     "@lhci/cli": "^0.14.0",
     "concurrently": "^9.1.0",
-    "cross-env": "^7.0.3"
+    "cross-env": "^7.0.3",
+    "marked": "^18.4.1",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2"
   }
 }

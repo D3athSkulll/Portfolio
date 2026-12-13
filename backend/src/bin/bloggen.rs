@@ -5,7 +5,8 @@
 //!   .gen/blog-index.json         — array of IndexEntry (newest first)
 //!   .gen/blog/<slug>.json        — full Post
 //!
-//! Pass `--dev` to include drafts.
+//! Pass `--dev` to include drafts. `BLOG_GEN_DIR` and `BLOG_ASSETS_DIR` move
+//! the output elsewhere, which the writing studio uses for its preview.
 
 use portfolio_backend::blog::{render_post, IndexEntry, Kind};
 use portfolio_backend::{blog_assets_dir, content_root, gen_dir};
@@ -22,8 +23,9 @@ fn main() {
 fn run(include_drafts: bool) -> portfolio_backend::blog::Result<()> {
     let root = content_root();
     let blog_dir = root.join("content").join("blog");
-    let gen = gen_dir(&root);
-    let assets = blog_assets_dir(&root);
+    let elsewhere = |name| std::env::var_os(name).map(std::path::PathBuf::from);
+    let gen = elsewhere("BLOG_GEN_DIR").unwrap_or_else(|| gen_dir(&root));
+    let assets = elsewhere("BLOG_ASSETS_DIR").unwrap_or_else(|| blog_assets_dir(&root));
 
     std::fs::create_dir_all(gen.join("blog"))?;
     std::fs::create_dir_all(&assets)?;
@@ -45,6 +47,8 @@ fn run(include_drafts: bool) -> portfolio_backend::blog::Result<()> {
             let post = render_post(dir, &assets, kind)?;
             let fm = &post.front_matter;
             if fm.draft && !include_drafts {
+                // a draft's pictures must not be published either
+                let _ = std::fs::remove_dir_all(assets.join(&fm.slug));
                 println!("skip (draft): {}", fm.slug);
                 continue;
             }
@@ -75,6 +79,14 @@ fn run(include_drafts: bool) -> portfolio_backend::blog::Result<()> {
         let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("");
         if path.extension().is_some_and(|x| x == "json") && !slugs.contains(stem) {
             std::fs::remove_file(&path)?;
+        }
+    }
+
+    // ...and the images of posts that are gone.
+    for entry in std::fs::read_dir(&assets)?.filter_map(|e| e.ok()) {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if entry.path().is_dir() && !slugs.contains(&name) {
+            std::fs::remove_dir_all(entry.path())?;
         }
     }
 
