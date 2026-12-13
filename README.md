@@ -117,8 +117,8 @@ headers), [`frontend/scripts/prepare-static.mjs`](frontend/scripts/prepare-stati
 
 **Blog generation still uses `bloggen` (Rust) — but only locally.** `.gen/` and
 `frontend/public/blog-assets/` are committed to the repo, so Vercel never needs cargo.
-After editing a post: `npm run bloggen` (or the `npm run blog` menu) then commit the
-regenerated files.
+Publishing from the studio (`npm run write`) or the `npm run blog` menu regenerates them;
+after editing files by hand run `npm run bloggen`. Then commit the regenerated files.
 
 Setup:
 
@@ -201,6 +201,65 @@ The blog at `/blog` has its own layout and light/dark theme ([`frontend/src/blog
   `02.1-linux.md` sits under it. Link between chapters with `[text](./02-setup.md)`.
 - Images go in the post's `images/` folder. Callouts use `> [!NOTE]`, `> [!WARNING]` and so on.
 
+### Writing (the studio)
+
+```bash
+npm run setup      # once, and again after pulling: installs the editor's libraries
+npm run write      # opens http://localhost:4321/studio   (stop with Ctrl+C)
+```
+
+A local editor for the blog. The first start takes longer because it compiles the generator and
+builds the preview. `w` in the `npm run blog` menu opens it too.
+
+**Writing a post**
+
+1. **+ Article** or **+ Project** on the left, then give it a title. It starts as a **draft**.
+2. Fill in the one-line summary and tags.
+3. Write. Text saves by itself a moment after you stop typing (`Ctrl+S` saves at once).
+4. Press **Publish**, then commit and push (see below).
+
+**Views and buttons**
+
+| Control | What it does |
+|---|---|
+| **Markdown** | the source text of the post |
+| **Word** | the post as it reads, with images, formulas and tables in place (see the warning below) |
+| **Preview** | shows or hides the real blog beside the editor, drafts included |
+| `B` `I` `H` List, Quote, Link | formatting (`Ctrl+B`, `Ctrl+I`, `Ctrl+K`) |
+| `</>` Code | code block in the chosen language (`Ctrl+E`); code pasted from VS Code becomes one by itself |
+| Formula, `$x$` | LaTeX on its own line, or inside a sentence (`\$` for a real dollar sign) |
+| Table, Note, Page break | a table, a callout box, a new page |
+| **+ Chapter** | adds a chapter to a project; the current one can be made its parent |
+
+**Images:** paste a screenshot with `Ctrl+V`, drop files into the text, or use **Image…**. They are
+saved in the post's `images/` folder. Under the editor each image can be inserted again, set as the
+cover, or deleted.
+
+> [!WARNING]
+> **Word view is still being checked.** Opening a post in it and leaving it alone changes nothing,
+> but in one test an edit also rewrote other paragraphs and a table. Until that is settled, edit
+> existing posts in **Markdown** view, and check `git diff content` after using Word view.
+
+**Publishing**
+
+Publish writes the post into the committed site files. It goes live when you push:
+
+```bash
+git add content .gen frontend/public/blog-assets
+git commit -m "blog: <title>"
+git push
+```
+
+Unpublish turns the post back into a draft; commit and push again to remove it from the site.
+
+**Good to know**
+
+- Drafts stay out of `.gen/` and `blog-assets/`. `npm run dev` and `npm run build` show published
+  posts only, so preview drafts in the studio.
+- If a file was changed elsewhere (VS Code, git) while open, the studio asks which version to keep.
+- The studio listens only on this computer. Its preview is built into `.preview/` (ignored by git).
+- After updating the code, restart a studio that is already running.
+
 ### How the blog is built (fully static)
 
 `cargo run --bin bloggen` scans `content/blog/{articles,projects}/*/`, renders Markdown → HTML
@@ -208,7 +267,7 @@ The blog at `/blog` has its own layout and light/dark theme ([`frontend/src/blog
 `frontend/public/blog-assets/<slug>/` with content-hashed names, rewrites the relative
 `./images/...` links, and writes `.gen/blog-index.json` + `.gen/blog/<slug>.json`. The
 Axum handlers just serve those files. `draft: true` hides a post from the production
-build (`bloggen --dev` includes it).
+build (`bloggen --dev` includes it; only the studio and CI use that).
 
 **Pagination.** A line containing only `<!-- pagebreak -->` (or `+++`) splits a post
 into pages: `bloggen` emits `pages: string[]` + `pageCount` alongside the full `html`,

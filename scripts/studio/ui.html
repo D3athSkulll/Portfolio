@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog studio</title>
+<link rel="stylesheet" href="/studio/lib/katex.css">
+<style>
+  :root { --bg:#121018; --panel:#181522; --card:#1f1b2d; --line:#2c2840; --text:#e4e1ee; --muted:#9b95b0; --lime:#c3ee55; --violet:#a78bff; --red:#ff7b72;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-columns: 250px minmax(0,1fr); background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; }
+  button:hover:not(:disabled) { border-color: var(--violet); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: var(--lime); border-color: var(--lime); color: #14120f; font-weight: 700; }
+  button.danger { color: var(--red); }
+  input, select { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; min-width: 0; }
+  :focus-visible { outline: 2px solid var(--lime); outline-offset: 1px; }
+  [hidden] { display: none !important; }
+
+  nav { background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; padding: 12px; }
+  nav h1 { font-size: 15px; margin: 0 0 10px; }
+  .new { display: flex; gap: 6px; margin-bottom: 12px; }
+  .new button { flex: 1; }
+  nav ul { list-style: none; margin: 0; padding: 0; }
+  nav li > button { display: block; width: 100%; text-align: left; background: none; border-color: transparent; margin-bottom: 2px; }
+  nav li > button.on { background: var(--card); border-color: var(--line); }
+  .tag { font-size: 11px; color: var(--muted); }
+  .tag.draft { color: #ffb066; }
+  .chapters { margin: 2px 0 8px 12px; border-left: 2px solid var(--line); padding-left: 6px; }
+
+  main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 10px 12px; gap: 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .grow { flex: 1 1 220px; }
+  #title { font-size: 18px; font-weight: 700; }
+  #toolbar button { padding: 3px 9px; }
+  #text { flex: 1; min-height: 0; width: 100%; resize: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; font: 14.5px/1.65 var(--mono); tab-size: 4; }
+  #text.drop { border-color: var(--lime); border-style: dashed; }
+  #status { color: var(--muted); font-size: 12.5px; min-height: 1.5em; white-space: pre-wrap; max-height: 8em; overflow: auto; }
+  #status.bad { color: var(--red); }
+  #images { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; min-height: 118px; }
+  figure { margin: 0; flex: 0 0 130px; font-size: 11px; }
+  figure img { width: 130px; height: 70px; object-fit: contain; background: #fff; border-radius: 6px; display: block; }
+  figure.cover img { outline: 2px solid var(--lime); }
+  figure figcaption { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  figure button { padding: 0 6px; font-size: 11px; }
+
+  aside { display: flex; flex-direction: column; min-width: 0; border-left: 1px solid var(--line); }
+  iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+  .empty { grid-column: 2 / -1; place-self: center; color: var(--muted); text-align: center; max-width: 420px; }
+  body.preview-on { grid-template-columns: 250px minmax(0,1fr) minmax(0,1fr); }
+  body:not(.preview-on) aside { display: none; }
+  button[aria-pressed="true"] { background: var(--violet); border-color: var(--violet); color: #14120f; font-weight: 700; }
+  .switch { display: inline-flex; }
+  .switch button { border-radius: 0; }
+  .switch button:first-child { border-radius: 6px 0 0 6px; }
+  .switch button:last-child { border-radius: 0 6px 6px 0; }
+  .only-narrow { display: none; }
+
+  /* the Word view: the post as it reads */
+  #word { flex: 1; min-height: 0; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 22px 28px; font-size: 16px; line-height: 1.7; overflow-wrap: break-word; }
+  #word.drop { border-color: var(--lime); border-style: dashed; }
+  #word > * { margin: 0 0 14px; }
+  #word h1, #word h2, #word h3 { line-height: 1.3; margin-top: 22px; }
+  #word a { color: var(--violet); }
+  #word img { max-width: 100%; }
+  #word code { font: .9em var(--mono); background: var(--card); border-radius: 4px; padding: 0 4px; }
+  #word blockquote { margin-left: 0; padding: 4px 14px; border-left: 4px solid var(--line); }
+  #word blockquote[data-callout] { border-color: var(--violet); }
+  #word blockquote[data-callout]::before { content: attr(data-callout); display: block; font-size: 11.5px; font-weight: 700; color: var(--violet); }
+  #word table { border-collapse: collapse; }
+  #word th, #word td { border: 1px solid var(--line); padding: 5px 12px; min-width: 60px; text-align: left; }
+  #word .math { cursor: pointer; }
+  .island { border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--card); white-space: normal; }
+  .island .head { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .island .head button:last-child { margin-left: auto; }
+  .island .head button, .island .head input { font-size: 12px; padding: 1px 8px; }
+  .island textarea { display: block; width: 100%; resize: vertical; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font: 13.5px/1.55 var(--mono); white-space: pre; tab-size: 4; }
+  .island textarea[hidden] { display: none; }
+  .island.picture img { display: block; margin: 0 auto 8px; max-height: 420px; border-radius: 4px; background: #fff; }
+  .island.picture input { width: 100%; font-size: 13px; text-align: center; }
+  .island.formula .view { cursor: pointer; text-align: center; overflow-x: auto; }
+  .island.source .view { overflow-x: auto; }
+  .island.page { text-align: center; border-style: dashed; background: none; }
+  .island.page .head { justify-content: center; margin: 0; }
+  .island.page .head button:last-child { margin: 0; }
+
+  @media (max-width: 1100px) {
+    body, body.preview-on { grid-template-columns: 200px minmax(0,1fr); }
+    aside { grid-column: 2; grid-row: 1; }
+    body.preview-on main { display: none; }
+    .only-narrow { display: inline-block; }
+  }
+  @media (max-width: 640px) {
+    body, body.preview-on { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); }
+    nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 30vh; }
+    aside, main { grid-column: 1; grid-row: 2; }
+    .empty { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <h1>Blog studio</h1>
+  <div class="new">
+    <button id="new-article">+ Article</button>
+    <button id="new-project">+ Project</button>
+  </div>
+  <ul id="posts"></ul>
+</nav>
+
+<div class="empty" id="empty">
+  <p>Pick a post on the left, or start a new one.</p>
+  <p>New posts are drafts. Nothing reaches the site until you press Publish.</p>
+</div>
+
+<main hidden>
+  <div class="row">
+    <input id="title" class="grow" aria-label="Title" placeholder="Title">
+    <span id="state" class="tag"></span>
+    <button id="publish" class="primary">Publish</button>
+    <span class="switch" role="group" aria-label="How to edit">
+      <button type="button" id="mode-word">Word</button>
+      <button type="button" id="mode-markdown">Markdown</button>
+    </span>
+    <button type="button" id="preview-toggle" data-preview>Preview</button>
+  </div>
+  <div class="row">
+    <input id="summary" class="grow" aria-label="Summary" placeholder="One-line summary">
+    <input id="tags" class="grow" aria-label="Tags" placeholder="tags, comma separated">
+    <input id="date" type="date" aria-label="Date">
+    <button id="delete" class="danger">Delete post</button>
+  </div>
+  <div class="row" id="chapter-row">
+    <input id="chapter-title" class="grow" aria-label="Chapter title" placeholder="Chapter title">
+    <button id="delete-chapter" class="danger">Delete chapter</button>
+  </div>
+  <div class="row" id="toolbar">
+    <button data-do="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+    <button data-do="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+    <button data-do="heading" title="Heading">H</button>
+    <button data-do="list" title="Bullet list">• List</button>
+    <button data-do="quote" title="Quote">❝</button>
+    <button data-do="link" title="Link (Ctrl+K)">Link</button>
+    <button data-do="code" title="Code block (Ctrl+E)">&lt;/&gt; Code</button>
+    <select id="lang" aria-label="Language of the code block">
+      <option>rust</option><option>c</option><option>cpp</option><option>python</option><option>zig</option><option>bash</option><option>asm</option>
+      <option>ts</option><option>js</option><option>toml</option><option>yaml</option><option>diff</option><option>text</option>
+    </select>
+    <button data-do="math" title="Formula on its own line">∑ Formula</button>
+    <button data-do="inline-math" title="Formula inside a sentence">$x$</button>
+    <button data-do="table">Table</button>
+    <button data-do="note">Note</button>
+    <button data-do="page" title="Split the post here">Page break</button>
+    <button data-do="image" title="Or just paste / drop one">Image…</button>
+    <input id="file" type="file" accept="image/*" multiple hidden>
+  </div>
+  <div id="word" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Post" spellcheck="true"></div>
+  <textarea id="text" spellcheck="true" aria-label="Post text" placeholder="Write here. Paste a screenshot with Ctrl+V, or drop image files in."></textarea>
+  <div id="images"></div>
+  <div id="status" role="status"></div>
+</main>
+
+<aside hidden>
+  <div class="row" style="padding:6px 10px">
+    <button class="only-narrow" data-preview>◂ Write</button>
+    <span class="tag grow">Preview: your real blog, drafts included</span>
+    <button id="open">Open in tab</button>
+  </div>
+  <iframe id="preview" title="Preview"></iframe>
+</aside>
+
+<script src="/studio/lib/marked.js"></script>
+<script src="/studio/lib/turndown.js"></script>
+<script src="/studio/lib/gfm.js"></script>
+<script src="/studio/lib/katex.js"></script>
+<script src="/studio/lib/word.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const text = $("text");
+let post = null;      // the open post, as the server describes it
+let file = "";        // the markdown file in the editor
+let version = "";     // its mtime, to notice outside changes
+let dirty = false, metaDirty = false, timer = 0, url = "";
+let queue = Promise.resolve(); // saves happen one after another
+let mode = localStorage.getItem("studio-mode") || "word";
+const narrow = matchMedia("(max-width: 1100px)");
+
+async function call(method, name, { query = {}, body, raw } = {}) {
+  const res = await fetch(`/studio/api/${name}?${new URLSearchParams(query)}`, {
+    method,
+    headers: { "x-studio": "1" },
+    body: raw ?? (body && JSON.stringify(body)),
+  });
+  const data = await res.json().catch(() => ({ error: res.statusText }));
+  if (!res.ok) throw Object.assign(new Error(data.error), { status: res.status });
+  return data;
+}
+function say(message, bad = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("bad", bad);
+}
+const fail = (e) => say(e.message, true);
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+
+/* ---------------------------------------------------------------- the list */
+
+async function list() {
+  const posts = await call("GET", "posts");
+  $("posts").replaceChildren(...posts.map((p) => {
+    const open = post?.slug === p.slug;
+    const li = el("li", {}, el("button", { className: open ? "on" : "", onclick: () => openPost(p.slug).catch(fail) },
+      el("div", { textContent: p.title }),
+      el("div", { className: "tag" + (p.draft ? " draft" : ""), textContent: `${p.kind.slice(0, -1)} · ${p.draft ? "draft" : "published"} · ${p.date}` })));
+    if (open && post.kind === "projects") {
+      li.append(el("ul", { className: "chapters" },
+        ...post.files.map((f) => el("li", {}, el("button", {
+          className: f.file === file ? "on" : "",
+          textContent: f.title,
+          style: `padding-left:${9 + 12 * ((f.file.match(/^[\d.]+/)?.[0].split(".").filter(Boolean).length ?? 1) - 1)}px`,
+          onclick: () => openFile(f.file).catch(fail),
+        }))),
+        el("li", {}, el("button", { textContent: "+ Chapter", onclick: () => newChapter().catch(fail) }))));
+    }
+    return li;
+  }));
+}
+
+async function openPost(slug, wanted = "index.md") {
+  await flush();
+  post = await call("GET", "post", { query: { slug } });
+  $("empty").hidden = true;
+  document.querySelector("main").hidden = false;
+  document.querySelector("aside").hidden = false;
+  showMeta();
+  await openFile(wanted, true);
+  location.hash = slug;
+}
+
+async function openFile(name, justSaved = false) {
+  if (!justSaved) await flush();
+  const data = await call("GET", "file", { query: { slug: post.slug, file: name } });
+  file = name;
+  version = data.mtime;
+  text.value = data.body;
+  if (mode === "word") Word.render(data.body, post.slug);
+  $("chapter-title").value = data.chapterTitle;
+  $("chapter-row").hidden = name === "index.md";
+  dirty = false;
+  say("");
+  await list();
+  await save(true); // builds the preview and finds the page for this file
+}
+
+function showMeta() {
+  const m = post.meta;
+  $("title").value = m.title;
+  $("summary").value = m.summary;
+  $("tags").value = m.tags.join(", ");
+  $("date").value = m.date;
+  $("publish").textContent = m.draft ? "Publish" : "Unpublish";
+  $("state").textContent = m.draft ? "draft" : "published";
+  $("state").className = "tag" + (m.draft ? " draft" : "");
+  showImages();
+}
+
+/* ------------------------------------------------------------------ saving */
+
+function edited(meta) {
+  if (meta) metaDirty = true;
+  else dirty = true;
+  say("Typing…");
+  clearTimeout(timer);
+  timer = setTimeout(() => save().catch(fail), 700);
+}
+
+function save(refresh = false) {
+  clearTimeout(timer);
+  const run = async () => {
+    if (!post) return;
+    let built;
+    if (metaDirty) {
+      metaDirty = false;
+      const meta = {
+        slug: post.slug, title: $("title").value, summary: $("summary").value, date: $("date").value,
+        tags: $("tags").value.split(",").map((t) => t.trim()).filter(Boolean),
+      };
+      const r = await call("PUT", "meta", { body: meta }).catch((e) => { metaDirty = true; throw e; });
+      Object.assign(post.meta, meta);
+      if (file === "index.md") version = r.mtime;
+      built = r.built;
+      refresh = true;
+    }
+    if (dirty || refresh) {
+      const body = { slug: post.slug, file, body: text.value, mtime: version, chapterTitle: file === "index.md" ? undefined : $("chapter-title").value };
+      // only rewrite the file when its text changed; otherwise just refresh the preview
+      if (dirty) {
+        dirty = false;
+        let r;
+        try {
+          r = await call("PUT", "file", { body });
+        } catch (e) {
+          dirty = true;
+          if (e.status !== 409) throw e;
+          if (confirm(`${e.message}\n\nOK: keep what is in this window.\nCancel: load the version on disk.`)) r = await call("PUT", "file", { body: { ...body, force: true } });
+          else { dirty = false; return openFile(file, true); }
+          dirty = false;
+        }
+        version = r.mtime;
+        built = r.built;
+        show(r.preview);
+      } else {
+        const r = await call("GET", "preview", { query: { slug: post.slug, file } });
+        built = r.built;
+        show(r.preview);
+      }
+      list();
+    }
+    if (built && !built.ok) say(`Saved, but the post does not build:\n${built.error}`, true);
+    else say("Saved");
+  };
+  queue = queue.then(run, run);
+  return queue;
+}
+const flush = () => (dirty || metaDirty ? save() : queue);
+
+/* ----------------------------------------------------------------- preview */
+
+/** Reload the preview, staying where you were reading. */
+function show(address) {
+  const frame = $("preview");
+  const same = address === url;
+  url = address;
+  const y = same ? frame.contentWindow?.scrollY ?? 0 : 0;
+  frame.onload = () => {
+    let tries = 0;
+    const restore = () => {
+      const win = frame.contentWindow;
+      if (win.document.querySelector(".b-prose") || ++tries > 40) win.scrollTo(0, y);
+      else setTimeout(restore, 50);
+    };
+    restore();
+  };
+  if (same) frame.contentWindow.location.reload();
+  else frame.src = address;
+}
+
+/* ------------------------------------------------------------------- views */
+
+Word.init($("word"), () => { text.value = Word.toMarkdown(); edited(); });
+
+function setMode(next) {
+  mode = next;
+  localStorage.setItem("studio-mode", mode);
+  $("word").hidden = mode !== "word";
+  text.hidden = mode === "word";
+  $("mode-word").setAttribute("aria-pressed", mode === "word");
+  $("mode-markdown").setAttribute("aria-pressed", mode !== "word");
+  // switching alone changes nothing on disk: the markdown is only rewritten by typing
+  if (mode === "word" && post) Word.render(text.value, post.slug);
+}
+$("mode-word").onclick = () => setMode("word");
+$("mode-markdown").onclick = () => setMode("markdown");
+setMode(mode);
+
+function setPreview(on) {
+  document.body.classList.toggle("preview-on", on);
+  $("preview-toggle").setAttribute("aria-pressed", on);
+  if (!narrow.matches) localStorage.setItem("studio-preview", on ? "on" : "off");
+}
+setPreview(!narrow.matches && localStorage.getItem("studio-preview") !== "off");
+
+/* ----------------------------------------------------------------- editing */
+
+/** Replace the selection, keeping Ctrl+Z working. */
+function insert(value, selectFrom, selectLength) {
+  text.focus();
+  const at = text.selectionStart;
+  if (!document.execCommand("insertText", false, value)) text.setRangeText(value, at, text.selectionEnd, "end");
+  if (selectFrom !== undefined) text.setSelectionRange(at + selectFrom, at + selectFrom + (selectLength ?? 0));
+  edited();
+}
+const selected = () => text.value.slice(text.selectionStart, text.selectionEnd);
+/** A block on its own lines. `mark` in the block is what gets selected. */
+function block(before, inner, after) {
+  const start = text.value.slice(0, text.selectionStart);
+  const lead = !start || start.endsWith("\n\n") ? "" : start.endsWith("\n") ? "\n" : "\n\n";
+  const head = lead + before;
+  insert(`${head}${inner}${after}\n`, head.length, inner.length);
+}
+function wrap(mark, placeholder) {
+  const inner = selected() || placeholder;
+  insert(mark + inner + mark, mark.length, inner.length);
+}
+function prefixLines(prefix) {
+  const from = text.value.lastIndexOf("\n", text.selectionStart - 1) + 1;
+  text.setSelectionRange(from, text.selectionEnd);
+  const lines = selected() || "";
+  insert(lines.split("\n").map((l) => prefix + l).join("\n"));
+}
+/** Is the cursor between ``` lines? */
+const inCode = () => (text.value.slice(0, text.selectionStart).match(/^```/gm)?.length ?? 0) % 2 === 1;
+
+const actions = {
+  bold: () => wrap("**", "bold"),
+  italic: () => wrap("*", "italic"),
+  heading: () => prefixLines("## "),
+  list: () => prefixLines("- "),
+  quote: () => prefixLines("> "),
+  link: () => {
+    const label = selected() || "text";
+    insert(`[${label}](https://)`, label.length + 3, 8);
+  },
+  code: () => block(`\`\`\`${$("lang").value}\n`, selected() || "code", "\n```"),
+  math: () => block("$$\n", selected() || "E = mc^2", "\n$$"),
+  "inline-math": () => wrap("$", "x_i"),
+  table: () => block("| ", "Column", " | Column |\n|---|---|\n| value | value |"),
+  note: () => block("> [!NOTE]\n> ", selected() || "Worth knowing.", ""),
+  page: () => block("", "", "<!-- pagebreak -->\n"),
+  image: () => $("file").click(),
+};
+// keep the cursor where it is when a toolbar button is pressed
+$("toolbar").addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });
+$("toolbar").addEventListener("click", (e) => {
+  const action = e.target.closest("[data-do]")?.dataset.do;
+  if (!action) return;
+  if (mode === "word" && action !== "image") Word.actions[action]($("lang").value);
+  else actions[action]();
+});
+$("word").addEventListener("keydown", (e) => {
+  const action = (e.ctrlKey || e.metaKey) && { k: "link", e: "code" }[e.key.toLowerCase()];
+  if (action) { e.preventDefault(); Word.actions[action]($("lang").value); }
+});
+$("word").addEventListener("paste", (e) => {
+  const data = e.clipboardData;
+  const plain = data.getData("text/plain");
+  const images = [...data.files].filter((f) => f.type.startsWith("image/"));
+  if (images.length && !plain) { e.preventDefault(); upload(images).catch(fail); return; }
+  if (e.target !== e.currentTarget) return; // a box inside a block pastes as usual
+  e.preventDefault();
+  const editor = data.getData("vscode-editor-data");
+  const language = editor ? JSON.parse(editor).mode ?? "" : "";
+  if (language && !["markdown", "plaintext"].includes(language) && plain.includes("\n")) {
+    Word.addCode({ typescript: "ts", javascript: "js", shellscript: "bash" }[language] ?? language, plain.replace(/\r?\n$/, ""));
+  } else if (/^https?:\/\/\S+$/.test(plain) && !getSelection().isCollapsed) Word.link(plain);
+  // words only: formatting copied from other sites stays out of the post
+  else document.execCommand("insertText", false, plain);
+});
+
+text.addEventListener("input", () => edited());
+text.addEventListener("keydown", (e) => {
+  const mod = e.ctrlKey || e.metaKey;
+  const key = e.key.toLowerCase();
+  const shortcut = mod && { b: "bold", i: "italic", k: "link", e: "code" }[key];
+  if (shortcut) { e.preventDefault(); actions[shortcut](); }
+  else if (e.key === "Tab" && !mod) {
+    // Tab indents; Escape then Tab leaves the box
+    if (text.dataset.leave) return;
+    e.preventDefault();
+    if (e.shiftKey) {
+      const from = text.value.lastIndexOf("\n", text.selectionStart - 1) + 1;
+      const spaces = text.value.slice(from).match(/^ {1,4}/)?.[0].length ?? 0;
+      if (spaces) { text.setSelectionRange(from, from + spaces); document.execCommand("delete"); edited(); }
+    } else insert("    ");
+  } else if (e.key === "Enter" && !mod && !e.shiftKey && text.selectionStart === text.selectionEnd) {
+    // carry indentation and list markers to the next line
+    const from = text.value.lastIndexOf("\n", text.selectionStart - 1) + 1;
+    const line = text.value.slice(from, text.selectionStart);
+    const lead = line.match(inCode() ? /^\s*/ : /^\s*(?:[-*] |> |\d+\. )?/)[0];
+    if (!lead) return;
+    e.preventDefault();
+    if (!inCode() && lead.trim() && line === lead) { // empty item: end the list
+      text.setSelectionRange(from, text.selectionStart);
+      insert("\n");
+    } else insert("\n" + lead.replace(/\d+/, (n) => Number(n) + 1));
+  }
+  if (e.key === "Escape") text.dataset.leave = "1";
+  else if (e.key !== "Shift") delete text.dataset.leave;
+});
+
+/* ------------------------------------------------------------------ images */
+
+async function upload(files) {
+  for (const image of files) {
+    const ext = { "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp", "image/svg+xml": "svg", "image/avif": "avif" }[image.type];
+    if (!ext) { say(`Not an image the blog takes: ${image.type || image.name}`, true); continue; }
+    // screenshots all arrive as "image.png": give those a time stamp
+    const stamp = new Date().toLocaleString("sv").replace(/\D/g, "");
+    const name = !image.name || /^image\.\w+$/i.test(image.name) ? `shot-${stamp}.${ext}` : image.name.replace(/\.\w+$/, "") + "." + ext;
+    say(`Adding ${name}…`);
+    const added = await call("POST", "image", { query: { slug: post.slug, name }, raw: image });
+    if (!post.images.includes(added.name)) post.images.push(added.name);
+    if (mode === "word") Word.addImage(added.name);
+    else block("![", "describe the picture", `](./images/${added.name})`);
+  }
+  showImages();
+}
+
+text.addEventListener("paste", (e) => {
+  const data = e.clipboardData;
+  const plain = data.getData("text/plain");
+  const images = [...data.files].filter((f) => f.type.startsWith("image/"));
+  if (images.length && !plain) { // a screenshot or a copied picture
+    e.preventDefault();
+    upload(images).catch(fail);
+    return;
+  }
+  // copied from VS Code: it tells us the language, so make a code block of it
+  const editor = data.getData("vscode-editor-data");
+  if (editor && plain.includes("\n") && !inCode()) {
+    const mode = JSON.parse(editor).mode ?? "";
+    if (!["markdown", "plaintext"].includes(mode)) {
+      e.preventDefault();
+      block(`\`\`\`${{ typescript: "ts", javascript: "js", shellscript: "bash" }[mode] ?? mode}\n`, plain.replace(/\n$/, ""), "\n```");
+      return;
+    }
+  }
+  // a link pasted over some words links them
+  if (/^https?:\/\/\S+$/.test(plain) && selected() && !inCode()) {
+    e.preventDefault();
+    insert(`[${selected()}](${plain})`);
+  }
+});
+for (const box of [text, $("word")]) {
+  for (const type of ["dragover", "dragenter"])
+    box.addEventListener(type, (e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); box.classList.add("drop"); } });
+  box.addEventListener("dragleave", () => box.classList.remove("drop"));
+  box.addEventListener("drop", (e) => {
+    box.classList.remove("drop");
+    e.preventDefault();
+    if (e.dataTransfer.files.length) upload([...e.dataTransfer.files]).catch(fail);
+  });
+}
+// a file dropped beside the box must not replace the studio with the picture
+for (const type of ["dragover", "drop"]) window.addEventListener(type, (e) => e.preventDefault());
+$("file").addEventListener("change", (e) => { upload([...e.target.files]).catch(fail); e.target.value = ""; });
+
+function showImages() {
+  $("images").hidden = !post.images.length;
+  $("images").replaceChildren(...post.images.map((name) => el("figure", { className: post.meta.cover === name ? "cover" : "" },
+    el("img", { src: `/studio/img/${post.slug}/${name}`, alt: name }),
+    el("figcaption", { textContent: name, title: name }),
+    el("button", { textContent: "Insert", onclick: () => (mode === "word" ? Word.addImage(name) : block("![", "describe the picture", `](./images/${name})`)) }),
+    el("button", {
+      textContent: post.meta.cover === name ? "Cover ✓" : "Cover",
+      onclick: async () => {
+        const cover = post.meta.cover === name ? "" : name;
+        await flush();
+        const r = await call("PUT", "meta", { body: { slug: post.slug, cover } }).catch(fail);
+        if (!r) return;
+        post.meta.cover = cover;
+        if (file === "index.md") version = r.mtime;
+        showImages();
+      },
+    }),
+    el("button", {
+      textContent: "✕", title: "Delete image", className: "danger",
+      onclick: async () => {
+        if (!confirm(`Delete ${name}?`)) return;
+        await flush();
+        const gone = await call("DELETE", "image", { query: { slug: post.slug, name } }).catch(fail);
+        if (!gone) return;
+        post.images = post.images.filter((i) => i !== name);
+        showImages();
+      },
+    }))));
+}
+
+/* ----------------------------------------------------------------- actions */
+
+for (const id of ["title", "summary", "tags", "date"]) $(id).addEventListener("input", () => edited(true));
+$("chapter-title").addEventListener("input", () => edited());
+
+async function create(kind) {
+  const title = prompt(kind === "projects" ? "Name of the project:" : "Title of the article:")?.trim();
+  if (!title) return;
+  await flush();
+  const { slug } = await call("POST", "posts", { body: { title, kind } });
+  await openPost(slug);
+}
+$("new-article").onclick = () => create("articles").catch(fail);
+$("new-project").onclick = () => create("projects").catch(fail);
+
+async function newChapter() {
+  const title = prompt("Title of the chapter:")?.trim();
+  if (!title) return;
+  const number = file.match(/^([\d.]+)-/)?.[1];
+  const under = number && confirm(`Put it under chapter ${number}?\n\nOK: as a sub-chapter.\nCancel: as a new chapter.`) ? number : undefined;
+  await flush();
+  const { file: added } = await call("POST", "chapter", { body: { slug: post.slug, title, under } });
+  await openPost(post.slug, added);
+}
+
+$("delete-chapter").onclick = async () => {
+  if (!confirm(`Delete the chapter "${$("chapter-title").value}"? This removes ${file}.`)) return;
+  await flush();
+  await call("DELETE", "chapter", { query: { slug: post.slug, file } }).then(() => openPost(post.slug)).catch(fail);
+};
+
+$("delete").onclick = async () => {
+  if (!confirm(`Delete "${post.meta.title}" with all its text and images? This cannot be undone here.`)) return;
+  clearTimeout(timer);
+  dirty = metaDirty = false;
+  await queue;
+  await call("DELETE", "post", { query: { slug: post.slug } }).catch(fail);
+  post = null;
+  location.hash = "";
+  document.querySelector("main").hidden = document.querySelector("aside").hidden = true;
+  $("empty").hidden = false;
+  await list();
+};
+
+$("publish").onclick = async () => {
+  try {
+    await flush();
+    const draft = !post.meta.draft;
+    if (!draft) {
+      if (/^One-line summary/.test($("summary").value)) throw new Error("Write a real summary before publishing.");
+      const check = await call("GET", "check");
+      if (!check.ok) throw new Error(`Fix these before publishing:\n${check.output}`);
+    }
+    const r = await call("PUT", "meta", { body: { slug: post.slug, draft } });
+    post.meta.draft = draft;
+    if (file === "index.md") version = r.mtime;
+    showMeta();
+    await list();
+    if (!r.built.ok) throw new Error(r.built.error);
+    say(draft
+      ? "Back to draft and taken out of the site files. Commit and push to remove it from the live site."
+      : "Published into the site files. To put it live: git add content .gen frontend/public/blog-assets, commit, push.");
+  } catch (e) { fail(e); }
+};
+
+document.addEventListener("click", (e) => { if (e.target.closest("[data-preview]")) setPreview(!document.body.classList.contains("preview-on")); });
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save().catch(fail); }
+});
+$("open").onclick = () => window.open(url, "_blank");
+window.addEventListener("beforeunload", (e) => { if (dirty || metaDirty) e.preventDefault(); });
+
+list().then(() => location.hash && openPost(location.hash.slice(1))).catch(fail);
+</script>
+</body>
+</html>

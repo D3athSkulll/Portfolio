@@ -248,6 +248,10 @@ pub fn render_post(dir: &Path, assets_out: &Path, kind: Kind) -> Result<Post> {
     let mut rewrites: Vec<(String, String)> = Vec::new();
     let img_dir = dir.join("images");
     let out_dir = assets_out.join(&fm.slug);
+    // start clean, so replaced or removed images do not stay published
+    if out_dir.is_dir() {
+        std::fs::remove_dir_all(&out_dir)?;
+    }
     if img_dir.is_dir() {
         std::fs::create_dir_all(&out_dir)?;
         let mut entries: Vec<_> = std::fs::read_dir(&img_dir)?

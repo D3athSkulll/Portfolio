@@ -38,6 +38,7 @@ Run from the repo root unless noted.
 | `npm start` | run the release binary on :8080 |
 | `npm run check` | validate `profile.json` + blog content |
 | `npm run doctor` | diagnose Rust toolchain / linker |
+| `npm run write` | blog writing studio (section 8) |
 | `npm run blog` | interactive blog menu (see section 8) |
 | `npm run bloggen` | regenerate blog JSON and assets |
 | `npm run gen:types` | regenerate `profile.gen.ts` from `model.rs` |
@@ -148,6 +149,28 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
   `blog:add-chapter <slug> "Title" [-- --under <n>]`, `blog:list`, `blog:edit|publish|unpublish|rm <slug>`,
   `blog:add-image <slug> <path> [--cover]`, `blog:rm-image <slug> <name>`, `blog:check`.
 - Current: articles finding-my-ikigai, race-to-break, i-do-remember; project band-attention (5 chapters).
+
+**Writing studio** (`npm run write`, or `w` in the `npm run blog` menu). Usage is in README "Writing (the studio)".
+`http://localhost:4321/studio` (`STUDIO_PORT`), 127.0.0.1 only; writes need an `x-studio` header and a matching Host.
+| File | Holds |
+|---|---|
+| `scripts/studio/server.mjs` | HTTP API, image upload, publish, preview (builds the real blog into `.preview/`) |
+| `scripts/studio/ui.html` | page, toolbar, autosave with changed-on-disk check, Word / Markdown / Preview buttons |
+| `scripts/studio/word.js` | Word view: blocks via `marked`, back to markdown via `turndown`; code, formula, image, HTML and page-break "islands"; untouched blocks are written back as they were |
+| `scripts/blog-core.mjs` | post and file operations shared with the CLI |
+
+Root dev dependencies `marked`, `turndown`, `turndown-plugin-gfm`; KaTeX comes from `frontend/node_modules`.
+Restart the studio after changing `server.mjs`. The preview is built once at start.
+
+**Word view is not verified (2026-12-13).** Passing: every real post goes through it unchanged when not edited.
+Failing: in one run of the throwaway test, editing one paragraph of the BandAttention post also rewrote other
+paragraphs and its table; a shorter run changed only the edited line, and the rerun was stopped. Not yet tested:
+writing a new post in Word view, its image paste and the two buttons. Finish this before relying on it.
+The owner asked for: images shown as pictures, a Word/Markdown switch and a Preview button.
+
+**Drafts:** `.gen/` and `blog-assets/` hold published posts only. The CLI, `npm run dev` and `npm run build` no longer
+pass `--dev`, so drafts are previewed in the studio. `bloggen` also removes images of drafts and deleted posts.
+`BLOG_GEN_DIR` / `BLOG_ASSETS_DIR` redirect its output (the studio uses them).
 
 **UI** (`frontend/src/blog/`, loaded only on `/blog*`, outside the portfolio layout and themes)
 | File | Holds |
@@ -284,6 +307,9 @@ After that (check `git status`):
    "Play Game" button is hidden while the home screen is open.
 9. Window buttons work in VIM and SPACE too.
 10. LaTeX formulas in the blog; the BandAttention post's formulas rewritten in LaTeX (new `katex` package).
+11. Writing studio (section 8). Tested with a throwaway script on a temporary copy of `content/`; it is not in e2e.
+- Gotcha: Vite fails on Windows ("No matching HTML proxy module") when the shell's drive letter is lowercase
+  (`d:`). The studio works around it; for `vite build` use `D:`.
 
 Four extra portfolio themes were tried and removed at the owner's request.
 

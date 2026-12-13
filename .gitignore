@@ -32,3 +32,5 @@ node_modules/
 
 # stray ts-rs output when TS_RS_EXPORT_DIR is unset
 /backend/bindings/
+# blog studio preview (drafts)
+.preview/
