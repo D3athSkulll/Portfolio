@@ -12,6 +12,8 @@ export interface GameEnv {
   input: { x: number; clicked: boolean };
   playing: () => boolean;
   over: { v: boolean };
+  /** Pixels at the bottom covered by on-screen touch buttons. */
+  inset: () => number;
   reduced: boolean;
   C: Record<string, string>;
 }
@@ -376,7 +378,7 @@ export function createInvaders(env: GameEnv): SpaceGame {
     }
     ctx.clearRect(-60, -60, W + 120, H + 120);
 
-    ship.y = play ? H - 96 : H - 74;
+    ship.y = play ? H - 96 - env.inset() / 2 : H - 74;
     let clickFire = false;
     if (env.input.clicked) {
       env.input.clicked = false;
@@ -800,7 +802,7 @@ export function createBreakout(env: GameEnv): SpaceGame {
   let wideUntil = 0, slowUntil = 0, laserUntil = 0, shockUntil = 0, catchUntil = 0, pierceUntil = 0;
   let floorCharges = 0;
 
-  const padY = () => env.size().H - 40;
+  const padY = () => env.size().H - 40 - env.inset();
   const baseSpeed = () => 6.4 + wave * 0.55;
   const padWidth = (now: number) =>
     PAD_W * (now < wideUntil ? 1.5 : 1) * (1 - Math.min(0.3, (wave - 1) * 0.035));

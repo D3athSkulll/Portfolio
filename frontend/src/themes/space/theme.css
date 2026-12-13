@@ -1,3 +1,29 @@
+@reference "../../index.css";
+
+:root[data-theme="space"] body { font-size: 16px; }
+
+:root[data-theme="space"] .wordmark {
+  background: none;
+  color: var(--accent);
+  -webkit-text-fill-color: currentColor;
+  transform: none;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 0 24px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+:root[data-theme="space"] .scanlines::after {
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.008) 0 2px, transparent 2px 5px);
+  mix-blend-mode: screen;
+}
+
+:root[data-theme="space"] * { scrollbar-width: thin; scrollbar-color: var(--border) var(--bg); }
+:root[data-theme="space"] ::-webkit-scrollbar { width: 9px; height: 9px; }
+:root[data-theme="space"] ::-webkit-scrollbar-track { background: transparent; }
+:root[data-theme="space"] ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+:root[data-theme="space"] ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+:root[data-theme="space"] ::selection { background: var(--accent); color: var(--on-accent); }
+:root[data-theme="space"] { caret-color: var(--accent); accent-color: var(--accent); }
+
 /* SPACE — mission-control HUD */
 :root[data-theme="space"] {
   --bg: #03060c;
@@ -179,3 +205,215 @@ html.space-play { overflow: hidden; }
   .space-ui-buttons { display: none; }
 }
 
+
+/* ---- component styles: components only carry the t-* class names ---- */
+:root[data-theme="space"] .t-switcher {
+  @apply border-line;
+}
+:root[data-theme="space"] .t-switcher-label {
+  @apply bg-transparent text-accent2;
+}
+:root[data-theme="space"] .t-switcher-btn {
+  @apply border-line;
+}
+:root[data-theme="space"] .t-switcher-on {
+  @apply text-[var(--on-accent)];
+}
+:root[data-theme="space"] .t-switcher-off {
+  @apply bg-transparent text-muted;
+}
+:root[data-theme="space"] .t-header {
+  @apply border-0 bg-transparent p-2;
+}
+:root[data-theme="space"] .t-greeting {
+  @apply text-fg;
+}
+:root[data-theme="space"] .t-name {
+  @apply text-accent;
+}
+:root[data-theme="space"] .t-wordmark-size {
+  @apply text-[clamp(2rem,7vw,3.6rem)];
+}
+:root[data-theme="space"] .t-ticker {
+  @apply border-dashed border-line hidden;
+}
+:root[data-theme="space"] .t-window {
+  @apply border border-line rounded;
+}
+:root[data-theme="space"] .t-titlebar {
+  @apply border-line bg-[var(--chrome-bg)] text-accent2;
+}
+:root[data-theme="space"] .t-led {
+  @apply rounded-full border-muted;
+}
+:root[data-theme="space"] .t-statusbar {
+  @apply border-line;
+}
+:root[data-theme="space"] .t-nav-item-box {
+  @apply mt-1.5 border border-line rounded text-fg hover:!border-accent hover:!text-accent;
+}
+:root[data-theme="space"] .t-nav-active {
+  @apply !bg-accent !text-[var(--on-accent)] !border-accent font-bold;
+}
+:root[data-theme="space"] .t-menu-title {
+  @apply border-0 text-accent2;
+}
+:root[data-theme="space"] .t-menu-button {
+  @apply border-line rounded;
+}
+:root[data-theme="space"] .t-menu-drawer {
+  @apply border border-line rounded;
+}
+:root[data-theme="space"] .t-heading-rule {
+  @apply border-b border-line;
+}
+:root[data-theme="space"] .t-heading {
+  @apply text-accent;
+}
+:root[data-theme="space"] .t-card-box {
+  @apply border border-line bg-panel2 rounded;
+}
+:root[data-theme="space"] .t-card-divider {
+  @apply border-line;
+}
+:root[data-theme="space"] .t-chip-blue {
+  @apply !text-[#93c5fd] !border-[#3b82f6]/50;
+}
+:root[data-theme="space"] .t-chip-cyan {
+  @apply !text-[#67e8f9] !border-[#06b6d4]/50;
+}
+:root[data-theme="space"] .t-chip-green {
+  @apply !text-[#86efac] !border-[#22c55e]/50;
+}
+:root[data-theme="space"] .t-chip-amber {
+  @apply !text-[#fcd34d] !border-[#f59e0b]/50;
+}
+:root[data-theme="space"] .t-chip-orange {
+  @apply !text-[#fdba74] !border-[#f97316]/50;
+}
+:root[data-theme="space"] .t-chip-red {
+  @apply !text-[#fca5a5] !border-[#ef4444]/50;
+}
+:root[data-theme="space"] .t-chip-pink {
+  @apply !text-[#f9a8d4] !border-[#ec4899]/50;
+}
+:root[data-theme="space"] .t-chip-purple {
+  @apply !text-[#c4b5fd] !border-[#8b5cf6]/50;
+}
+:root[data-theme="space"] .t-chip-outline {
+  @apply border-line bg-transparent text-accent;
+}
+:root[data-theme="space"] .t-filter-box {
+  @apply border border-line rounded;
+}
+:root[data-theme="space"] .t-filter-on {
+  @apply text-[var(--on-accent)];
+}
+:root[data-theme="space"] .t-filter-off {
+  @apply hover:text-accent hover:border-accent;
+}
+:root[data-theme="space"] .t-icon-link {
+  @apply hover:border-line;
+}
+:root[data-theme="space"] .t-date-badge {
+  @apply text-accent;
+}
+:root[data-theme="space"] .t-skill-card {
+  @apply border border-line rounded;
+}
+:root[data-theme="space"] .t-skill-title {
+  @apply text-accent2;
+}
+:root[data-theme="space"] .t-download-primary {
+  @apply !text-[var(--on-accent)] rounded border-line !bg-accent;
+}
+:root[data-theme="space"] .t-download {
+  @apply rounded border-line !text-accent;
+}
+:root[data-theme="space"] .t-panel {
+  @apply border-line;
+}
+:root[data-theme="space"] .t-field {
+  @apply border border-line bg-[var(--field-bg)];
+}
+:root[data-theme="space"] .t-submit {
+  @apply border-line rounded bg-accent text-[var(--on-accent)];
+}
+:root[data-theme="space"] .t-pager {
+  @apply border-line rounded;
+}
+:root[data-theme="space"] .t-pager-on {
+  @apply text-[var(--on-accent)];
+}
+:root[data-theme="space"] .t-pager-off {
+  @apply hover:text-accent hover:border-accent;
+}
+:root[data-theme="space"] .t-search {
+  @apply border border-line bg-[var(--field-bg)];
+}
+:root[data-theme="space"] .t-post-row {
+  @apply border-line;
+}
+:root[data-theme="space"] .t-post-date {
+  @apply text-accent;
+}
+:root[data-theme="space"] .t-post-heading {
+  @apply text-accent;
+}
+:root[data-theme="space"] .t-post-meta {
+  @apply border-line;
+}
+:root[data-theme="space"] .t-toc {
+  @apply border-line;
+}
+:root[data-theme="space"] .t-greeting {
+  @apply font-body tracking-[0.28em] text-hud text-[clamp(0.8rem,2.6vw,1.1rem)];
+}
+:root[data-theme="space"] .t-name {
+  @apply text-accent;
+}
+:root[data-theme="space"] .t-ticker {
+  @apply hidden;
+}
+:root[data-theme="space"] .t-statusbar {
+  @apply border-accent2/40;
+}
+:root[data-theme="space"] .t-status-value {
+  @apply text-hud;
+}
+:root[data-theme="space"] .t-nav-item-hud {
+  @apply mt-1.5 border border-accent2/30 bg-panel2 text-fg font-body uppercase tracking-wider hover:!border-accent hover:!text-accent;
+}
+:root[data-theme="space"] .t-nav-active-hud {
+  @apply !border-accent !text-accent !bg-[color-mix(in_srgb,var(--accent)_12%,transparent)];
+}
+:root[data-theme="space"] .t-heading-rule {
+  @apply border-b-2 border-accent2/40;
+}
+:root[data-theme="space"] .t-heading {
+  @apply font-body font-semibold tracking-[0.22em] text-accent2;
+}
+:root[data-theme="space"] .t-heading-prompt {
+  @apply text-accent;
+}
+:root[data-theme="space"] .t-heading-cursor {
+  @apply hidden;
+}
+:root[data-theme="space"] .t-card-bg {
+  @apply bg-panel2;
+}
+:root[data-theme="space"] .t-bullet {
+  @apply text-hud;
+}
+:root[data-theme="space"] .t-chip-hud {
+  @apply rounded-none border border-accent2/45 bg-transparent text-accent2;
+}
+:root[data-theme="space"] .t-chip-open {
+  @apply before:content-['['] before:mr-1 before:opacity-50;
+}
+:root[data-theme="space"] .t-chip-close {
+  @apply after:content-[']'] after:ml-1 after:opacity-50;
+}
+:root[data-theme="space"] .t-filter-box {
+  @apply border border-accent2/40;
+}

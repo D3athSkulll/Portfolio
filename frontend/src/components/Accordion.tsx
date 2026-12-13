@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
+import { useTheme } from "../theme";
 
 /**
  * Groups a set of <AccordionCard itemKey=…> so that opening one closes the
@@ -51,9 +52,9 @@ export function AccordionCard({
   };
 
   const shell =
-    "border-2 retro:border-black retro:bg-panel2 retro:shadow-[3px_3px_0_#000] " +
-    "vim:border vim:border-line vim:bg-panel2 vim:rounded " +
-    "space-chamfer space-panel space:bg-panel2";
+    "border-2 t-card " +
+    "t-card-box " +
+    "space-chamfer space-panel t-card-bg";
 
   return (
     <div className={shell}>
@@ -78,7 +79,7 @@ export function AccordionCard({
         </span>
       </button>
       {canToggle && open && (
-        <div className="border-t border-dashed retro:border-black/40 vim:border-line px-4 pb-3 pt-2">
+        <div className="border-t border-dashed t-card-divider px-4 pb-3 pt-2">
           {children}
         </div>
       )}
@@ -88,14 +89,13 @@ export function AccordionCard({
 
 /** Bulleted list used inside card bodies — ⚡ markers in the retro theme. */
 export function Bullets({ items }: { items: string[] }) {
+  const { def } = useTheme();
   return (
     <ul className="mt-2 space-y-1.5">
       {items.map((b, i) => (
         <li key={i} className="flex gap-2 text-[1rem] leading-relaxed">
-          <span className="shrink-0 select-none text-accent2 retro:text-accent2 space:text-hud">
-            <span className="hidden retro:inline">⚡</span>
-            <span className="retro:hidden space:hidden">›</span>
-            <span className="hidden space:inline">▹</span>
+          <span className="shrink-0 select-none text-accent2 t-bullet ">
+            {def.bullet}
           </span>
           <span>{b}</span>
         </li>

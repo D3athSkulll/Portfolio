@@ -1,13 +1,11 @@
 import type { ThemeDef, ThemeMeta } from "../types";
 import { lazy } from "react";
-import { terminal } from "../base/strings";
 import PlayHint from "./PlayHint";
 import meta from "./meta.json";
 import "./theme.css";
 
 export default {
   ...(meta as ThemeMeta),
-  ...terminal,
   menuLabel: (r) => r.space,
   fileName: (r) => r.space,
   homeFile: "CREW.BIO",
@@ -18,7 +16,7 @@ export default {
   aka: " · CALLSIGN",
   prompt: "◈",
   sectionNames: {
-    whoami: "crew.identity",
+    "whoami": "crew.identity",
     "work.log": "flight.log",
     "projects/": "payload.manifest/",
     "collabs/": "joint-ops/",
@@ -35,6 +33,7 @@ export default {
     "404": "signal.lost",
   },
   headingBadge: "[ STREAM OK ]",
+  bullet: "▹",
   eof: "// end of stream — awaiting uplink",
   loading: "▚ acquiring signal…",
   broken: (msg) => `⚠ TELEMETRY FAULT — ${msg}`,
@@ -50,4 +49,42 @@ export default {
   // game + star-field, only downloaded when SPACE is active
   Background: lazy(() => import("./SpaceScene")),
   Footnote: PlayHint,
+  text: {
+    switcher: "WANNA SEE MAGIC?",
+    tagline: "No frames. No problem.",
+    menu: "MENU",
+    all: "all",
+    allRoles: "all roles",
+    noEntries: "no entries for",
+    collabIntro: "Projects built with a team — coursework, hackathons and side builds.",
+    noCollabs: "no collaborations yet.",
+    noDesigns: "no designs yet.",
+    noNotes: "No notes yet.",
+    empty: "nothing here yet.",
+    resumeIntro: "Grab the version tuned for the role — or the Typst source to build your own.",
+    typstSource: "Typst source",
+    latexSource: "Latex source",
+    mailer: "TERMINAL_MAILER.EXE",
+    direct: "Direct_Communication",
+    networks: "Professional_Networks",
+    fields: {
+      name: ["ENTER_NAME", "[Type name here...]"],
+      email: ["YOUR_EMAIL", "[user@remote_host.net]"],
+      message: ["MESSAGE_STRING", "[Initiating text buffer...]"],
+    },
+    ready: "Buffer_Ready",
+    send: "TRANSMIT_DATA ▶",
+    sending: "TRANSMITTING...",
+    sent: "» MESSAGE QUEUED. THANKS.",
+    failed: "» TRANSMISSION FAILED.",
+    useEmail: "use email instead",
+    prev: "◀ prev",
+    next: "next ▶",
+    search: "grep posts...",
+    noPosts: "no posts match.",
+    toc: "On this page",
+    backToBlog: "◀ BLOG/",
+    notFound: "PAGE NOT FOUND — this corner of the information superhighway is ▓ UNDER CONSTRUCTION ▓.",
+    backHome: "◀ back to ABOUT_ME.TXT",
+  },
 } satisfies ThemeDef;

@@ -43,7 +43,7 @@ export function IconLink({
       target="_blank"
       rel="noreferrer"
       title={label ?? icon}
-      className="inline-flex items-center gap-1.5 rounded-sm border-2 border-transparent px-1.5 py-0.5 font-body text-[13px] font-bold no-underline transition-colors retro:!text-[#164cc4] retro:hover:border-[#0b0810] retro:hover:bg-white vim:hover:border-line"
+      className="inline-flex items-center gap-1.5 rounded-sm border-2 border-transparent px-1.5 py-0.5 font-body text-[13px] font-bold no-underline transition-colors t-icon-link "
     >
       <Icon name={icon} size={16} />
       {label && <span>{label}</span>}

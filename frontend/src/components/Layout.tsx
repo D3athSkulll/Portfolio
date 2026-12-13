@@ -6,46 +6,22 @@ import { useProfile } from "../api";
 import { SideMenu, MobileMenu } from "./Menu";
 import { dismissBoot } from "../boot";
 
-const TICKER = [
-  "SYSTEMS PROGRAMMER",
-  "RUSTACEAN",
-  "C",
-  "ZIG",
-  "LOW LEVEL",
-  "OS INTERNALS",
-  "RTOS",
-  "EMBEDDED SYSTEMS",
-  "DEVICE DRIVERS",
-  "SAFETY CRITICAL SYSTEMS",
-  "BACKEND",
-  "CLOUD",
-  "OPEN SOURCE",
-  "PERFORMANCE",
-  "MEMORY SAFETY",
-  "ARCH LINUX",
-  "RTOS",
-  "SPACE",
-  "BUILD SYSTEMS",
-  "DEBUGGING",
-  "SAFETY CRITICAL CODE",
-];
-
 function ThemeSwitch() {
-  const { theme, setTheme } = useTheme();
+  const { theme, def, setTheme } = useTheme();
   return (
-    <div className="flex max-w-full flex-wrap items-stretch justify-center overflow-hidden border-2 retro:border-[#0b0810] retro:shadow-[4px_4px_0_#ff3b1f] vim:border-line font-mono text-[11px]">
-      <span className="flex items-center bg-[var(--banner-bg)] px-2.5 tracking-widest text-[var(--banner-fg)] vim:bg-transparent vim:text-accent2">
-        WANNA SEE MAGIC?
+    <div className="flex max-w-full flex-wrap items-stretch justify-center overflow-hidden border-2 t-switcher font-mono text-[11px]">
+      <span className="flex items-center bg-[var(--banner-bg)] px-2.5 tracking-widest text-[var(--banner-fg)] t-switcher-label ">
+        {def.text.switcher}
       </span>
       {THEMES.map((t) => (
         <button
           key={t.id}
           onClick={() => setTheme(t.id)}
           aria-pressed={theme === t.id}
-          className={`border-l-2 retro:border-black vim:border-line px-3.5 py-1.5 tracking-wider transition-colors ${
+          className={`border-l-2 t-switcher-btn px-3.5 py-1.5 tracking-wider transition-colors ${
             theme === t.id
-              ? "bg-accent font-bold text-black retro:text-white vim:text-[var(--on-accent)]"
-              : "bg-panel2 text-fg retro:text-black/80 vim:bg-transparent vim:text-muted"
+              ? "bg-accent font-bold text-black t-switcher-on "
+              : "bg-panel2 text-fg t-switcher-off "
           }`}
         >
           {t.label}
@@ -83,30 +59,32 @@ export default function Layout({ children }: { children: ReactNode }) {
         <ThemeSwitch />
       </div>
 
-      <header className="relative z-10 mt-3 overflow-hidden border-4 retro:border-accent retro:bg-[var(--banner-bg)] retro:p-5 vim:border-0 vim:bg-transparent vim:p-2 text-center">
-        <p className="m-0 font-mono font-semibold tracking-[0.12em] text-[clamp(1rem,3.2vw,1.6rem)] retro:text-[#ffd23f] vim:text-fg space:font-body space:tracking-[0.28em] space:text-hud space:text-[clamp(0.8rem,2.6vw,1.1rem)]">
+      <header className="relative z-10 mt-3 overflow-hidden border-4 t-header text-center">
+        <p className="m-0 font-mono font-semibold tracking-[0.12em] text-[clamp(1rem,3.2vw,1.6rem)] t-greeting ">
           {def.greeting}
-          <span className="banner-sub font-bold text-accent2 retro:text-white vim:text-accent space:text-accent">
+          <span className="banner-sub font-bold text-accent2 t-name ">
             {data?.profile.name ?? "Shivam Deolankar"}
           </span>
           {def.aka}
         </p>
-        <h1 className="wordmark m-0 mt-2 uppercase leading-[0.9] text-[clamp(2.3rem,9vw,5.25rem)] vim:text-[clamp(2rem,7vw,3.6rem)] tracking-[0.02em]">
+        <h1 className="wordmark m-0 mt-2 uppercase leading-[0.9] text-[clamp(2.3rem,9vw,5.25rem)] t-wordmark-size tracking-[0.02em]">
           D3ATHSKULLL
         </h1>
       </header>
 
-      <div className="relative z-10 my-2.5 overflow-hidden border-2 retro:border-accent2 vim:border-dashed vim:border-line bg-black py-1 font-mono text-s uppercase text-hud vim:hidden space:hidden font-bold">
-        <span className="marquee-track">
-          {Array.from({ length: 2 }).flatMap((_, k) =>
-            TICKER.map((s, i) => (
-              <span key={`${k}-${i}`} className="mx-6">
-                {"⚡  " + s}
-              </span>
-            )),
-          )}
-        </span>
-      </div>
+      {def.ticker && (
+        <div className="relative z-10 my-2.5 overflow-hidden border-2 t-ticker bg-black py-1 font-mono text-s uppercase text-hud font-bold">
+          <span className="marquee-track">
+            {[0, 1].flatMap((k) =>
+              def.ticker!.map((word, i) => (
+                <span key={`${k}-${i}`} className="mx-6">
+                  {"⚡  " + word}
+                </span>
+              )),
+            )}
+          </span>
+        </div>
+      )}
 
       <div className="relative z-10 mt-3">
         <MobileMenu />
@@ -118,9 +96,9 @@ export default function Layout({ children }: { children: ReactNode }) {
         <main className="min-w-0 flex-1">
           <div
             style={{ ["--frame" as string]: activeColor }}
-            className="scanlines space-chamfer space-panel overflow-hidden border-2 transition-[box-shadow] duration-300 retro:border-[3px] retro:border-[#0b0810] retro:shadow-[10px_10px_0_var(--frame)] vim:border vim:border-line vim:rounded"
+            className="scanlines space-chamfer space-panel overflow-hidden border-2 transition-[box-shadow] duration-300 t-window "
           >
-            <div className="flex items-center justify-between gap-2 border-b-2 retro:border-black bg-[var(--banner-bg)] px-2.5 py-1.5 font-mono text-[13px] uppercase tracking-wider text-[var(--banner-fg)] vim:border-line vim:bg-[var(--chrome-bg)] vim:text-accent2">
+            <div className="flex items-center justify-between gap-2 border-b-2 t-titlebar bg-[var(--banner-bg)] px-2.5 py-1.5 font-mono text-[13px] uppercase tracking-wider text-[var(--banner-fg)] ">
               <span>
                 {def.pathPrefix}
                 {fileLabel}
@@ -131,9 +109,9 @@ export default function Layout({ children }: { children: ReactNode }) {
                     {def.titlebarStatus}
                   </span>
                 )}
-                <i className="space-led inline-block size-2.5 border retro:border-black vim:rounded-full vim:border-muted" />
-                <i className="space-led inline-block size-2.5 border retro:border-black vim:rounded-full vim:border-muted" />
-                <i className="space-led inline-block size-2.5 border retro:border-black vim:rounded-full vim:border-muted" />
+                <i className="space-led inline-block size-2.5 border t-led " />
+                <i className="space-led inline-block size-2.5 border t-led " />
+                <i className="space-led inline-block size-2.5 border t-led " />
               </span>
             </div>
             <div
@@ -147,13 +125,13 @@ export default function Layout({ children }: { children: ReactNode }) {
       </div>
 
       <div className="mt-auto pt-6">
-        <div className="space-chamfer space-panel relative z-0 flex justify-between gap-3 border retro:border-2 retro:border-accent2 retro:bg-black retro:text-hud vim:border-line space:border-accent2/40 bg-panel2 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-widest text-muted">
+        <div className="space-chamfer space-panel relative z-0 flex justify-between gap-3 border t-statusbar bg-panel2 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-widest text-muted">
           <span>
             {def.statusBar.items.map(([label, value], i) => (
               <Fragment key={label}>
                 {i > 0 && <> &nbsp;|&nbsp; </>}
                 {label}:{" "}
-                <span className="text-accent retro:text-[#ffd23f] space:text-hud">{value}</span>
+                <span className="text-accent t-status-value ">{value}</span>
               </Fragment>
             ))}
           </span>
@@ -164,7 +142,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
         <footer className="mt-2.5 text-center font-mono text-[13px] text-muted">
           © {new Date().getFullYear()} {data?.profile.name ?? ""} · {data?.meta.footerCredit ?? ""} ·
-          No frames. No problem.
+          {def.text.tagline}
         </footer>
       </div>
     </div>

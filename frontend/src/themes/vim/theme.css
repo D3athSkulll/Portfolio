@@ -1,3 +1,29 @@
+@reference "../../index.css";
+
+:root[data-theme="vim"] body { font-size: 16px; }
+
+:root[data-theme="vim"] .wordmark {
+  background: none;
+  color: var(--accent);
+  -webkit-text-fill-color: currentColor;
+  transform: none;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 0 24px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+:root[data-theme="vim"] .scanlines::after {
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.008) 0 2px, transparent 2px 5px);
+  mix-blend-mode: screen;
+}
+
+:root[data-theme="vim"] * { scrollbar-width: thin; scrollbar-color: var(--border) var(--bg); }
+:root[data-theme="vim"] ::-webkit-scrollbar { width: 9px; height: 9px; }
+:root[data-theme="vim"] ::-webkit-scrollbar-track { background: transparent; }
+:root[data-theme="vim"] ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+:root[data-theme="vim"] ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+:root[data-theme="vim"] ::selection { background: var(--accent); color: var(--on-accent); }
+:root[data-theme="vim"] { caret-color: var(--accent); accent-color: var(--accent); }
+
 /* VIM — calm terminal / editor. Layout rules live in ../base/vim.css */
 :root[data-theme="vim"] {
   --bg: #0d0f16;
@@ -53,4 +79,165 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20'%3E%3Crect x='2' y='1' width='8' height='17' fill='%23d2f95a'/%3E%3C/svg%3E")
       6 9,
     pointer;
+}
+
+/* ---- component styles: components only carry the t-* class names ---- */
+:root[data-theme="vim"] .t-switcher {
+  @apply border-line;
+}
+:root[data-theme="vim"] .t-switcher-label {
+  @apply bg-transparent text-accent2;
+}
+:root[data-theme="vim"] .t-switcher-btn {
+  @apply border-line;
+}
+:root[data-theme="vim"] .t-switcher-on {
+  @apply text-[var(--on-accent)];
+}
+:root[data-theme="vim"] .t-switcher-off {
+  @apply bg-transparent text-muted;
+}
+:root[data-theme="vim"] .t-header {
+  @apply border-0 bg-transparent p-2;
+}
+:root[data-theme="vim"] .t-greeting {
+  @apply text-fg;
+}
+:root[data-theme="vim"] .t-name {
+  @apply text-accent;
+}
+:root[data-theme="vim"] .t-wordmark-size {
+  @apply text-[clamp(2rem,7vw,3.6rem)];
+}
+:root[data-theme="vim"] .t-ticker {
+  @apply border-dashed border-line hidden;
+}
+:root[data-theme="vim"] .t-window {
+  @apply border border-line rounded;
+}
+:root[data-theme="vim"] .t-titlebar {
+  @apply border-line bg-[var(--chrome-bg)] text-accent2;
+}
+:root[data-theme="vim"] .t-led {
+  @apply rounded-full border-muted;
+}
+:root[data-theme="vim"] .t-statusbar {
+  @apply border-line;
+}
+:root[data-theme="vim"] .t-nav-item-box {
+  @apply mt-1.5 border border-line rounded text-fg hover:!border-accent hover:!text-accent;
+}
+:root[data-theme="vim"] .t-nav-active {
+  @apply !bg-accent !text-[var(--on-accent)] !border-accent font-bold;
+}
+:root[data-theme="vim"] .t-menu-title {
+  @apply border-0 text-accent2;
+}
+:root[data-theme="vim"] .t-menu-button {
+  @apply border-line rounded;
+}
+:root[data-theme="vim"] .t-menu-drawer {
+  @apply border border-line rounded;
+}
+:root[data-theme="vim"] .t-heading-rule {
+  @apply border-b border-line;
+}
+:root[data-theme="vim"] .t-heading {
+  @apply text-accent;
+}
+:root[data-theme="vim"] .t-card-box {
+  @apply border border-line bg-panel2 rounded;
+}
+:root[data-theme="vim"] .t-card-divider {
+  @apply border-line;
+}
+:root[data-theme="vim"] .t-chip-blue {
+  @apply !text-[#93c5fd] !border-[#3b82f6]/50;
+}
+:root[data-theme="vim"] .t-chip-cyan {
+  @apply !text-[#67e8f9] !border-[#06b6d4]/50;
+}
+:root[data-theme="vim"] .t-chip-green {
+  @apply !text-[#86efac] !border-[#22c55e]/50;
+}
+:root[data-theme="vim"] .t-chip-amber {
+  @apply !text-[#fcd34d] !border-[#f59e0b]/50;
+}
+:root[data-theme="vim"] .t-chip-orange {
+  @apply !text-[#fdba74] !border-[#f97316]/50;
+}
+:root[data-theme="vim"] .t-chip-red {
+  @apply !text-[#fca5a5] !border-[#ef4444]/50;
+}
+:root[data-theme="vim"] .t-chip-pink {
+  @apply !text-[#f9a8d4] !border-[#ec4899]/50;
+}
+:root[data-theme="vim"] .t-chip-purple {
+  @apply !text-[#c4b5fd] !border-[#8b5cf6]/50;
+}
+:root[data-theme="vim"] .t-chip-outline {
+  @apply border-line bg-transparent text-accent;
+}
+:root[data-theme="vim"] .t-filter-box {
+  @apply border border-line rounded;
+}
+:root[data-theme="vim"] .t-filter-on {
+  @apply text-[var(--on-accent)];
+}
+:root[data-theme="vim"] .t-filter-off {
+  @apply hover:text-accent hover:border-accent;
+}
+:root[data-theme="vim"] .t-icon-link {
+  @apply hover:border-line;
+}
+:root[data-theme="vim"] .t-date-badge {
+  @apply text-accent;
+}
+:root[data-theme="vim"] .t-skill-card {
+  @apply border border-line rounded;
+}
+:root[data-theme="vim"] .t-skill-title {
+  @apply text-accent2;
+}
+:root[data-theme="vim"] .t-download-primary {
+  @apply !text-[var(--on-accent)] rounded border-line !bg-accent;
+}
+:root[data-theme="vim"] .t-download {
+  @apply rounded border-line !text-accent;
+}
+:root[data-theme="vim"] .t-panel {
+  @apply border-line;
+}
+:root[data-theme="vim"] .t-field {
+  @apply border border-line bg-[var(--field-bg)];
+}
+:root[data-theme="vim"] .t-submit {
+  @apply border-line rounded bg-accent text-[var(--on-accent)];
+}
+:root[data-theme="vim"] .t-pager {
+  @apply border-line rounded;
+}
+:root[data-theme="vim"] .t-pager-on {
+  @apply text-[var(--on-accent)];
+}
+:root[data-theme="vim"] .t-pager-off {
+  @apply hover:text-accent hover:border-accent;
+}
+:root[data-theme="vim"] .t-search {
+  @apply border border-line bg-[var(--field-bg)];
+}
+:root[data-theme="vim"] .t-post-row {
+  @apply border-line;
+}
+:root[data-theme="vim"] .t-post-date {
+  @apply text-accent;
+}
+:root[data-theme="vim"] .t-post-heading {
+  @apply text-accent;
+}
+:root[data-theme="vim"] .t-post-meta {
+  @apply border-line;
+}
+:root[data-theme="vim"] .t-toc {
+  @apply border-line;
 }

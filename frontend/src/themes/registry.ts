@@ -1,5 +1,4 @@
 import type { ThemeDef } from "./types";
-import "./base/vim.css";
 
 /** Every folder here with a theme.ts is a theme; nothing else to register. */
 const modules = import.meta.glob<{ default: ThemeDef }>("./*/theme.ts", { eager: true });

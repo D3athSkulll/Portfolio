@@ -4,6 +4,8 @@ import { loadSlim } from "@tsparticles/slim";
 import { createInvaders, createBreakout, type GameEnv, type GameId, type SpaceGame } from "./spaceGames";
 
 /** Phones (portrait or landscape): the ambient skirmish just clutters the page. */
+/** Screens that get on-screen buttons; keep in step with .space-ui-buttons in theme.css. */
+const TOUCH_UI = "(max-width: 639px), (pointer: coarse)";
 const PHONE = "(max-width: 767px), (pointer: coarse) and (max-height: 500px)";
 
 /**
@@ -164,6 +166,7 @@ function GameCanvas() {
       input,
       playing: () => playingRef.current,
       over: overRef.current,
+      inset: () => (window.matchMedia(TOUCH_UI).matches ? 100 : 0),
       reduced,
       C,
     };
@@ -192,7 +195,7 @@ function GameCanvas() {
       }
       active().step(t);
       // game-switch hint (play mode only)
-      if (playingRef.current && !overRef.current.v) {
+      if (playingRef.current && !overRef.current.v && !window.matchMedia(TOUCH_UI).matches) {
         ctx.font = "11px ui-monospace, monospace";
         ctx.fillStyle = C.dim;
         ctx.textAlign = "right";

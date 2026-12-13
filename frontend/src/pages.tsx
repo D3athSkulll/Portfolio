@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Search, FileText, FileCode } from "lucide-react";
+import { useTheme } from "./theme";
 import { useProfile, useBlogIndex, useBlogPost } from "./api";
 import type { Entry, Position } from "./types";
 import { AccordionCard, AccordionGroup, Bullets } from "./components/Accordion";
@@ -45,10 +46,10 @@ const COLLAB = "Collaboration";
 function EntryHeader({ e }: { e: Entry }) {
   return (
     <>
-      <span className="text-[1.15rem] font-bold leading-snug text-fg retro:text-black">{e.title}</span>
+      <span className="text-[1.15rem] font-bold leading-snug text-fg t-entry-title">{e.title}</span>
       {e.subtitle && <span className="text-[0.98rem] italic opacity-90">{e.subtitle}</span>}
-      <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono retro:font-body text-[13px] sm:text-sm tracking-wide opacity-95">
-        <span className="rounded-sm px-1.5 font-bold retro:bg-black retro:text-[#ffd23f] vim:text-accent">
+      <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono t-meta-font text-[13px] sm:text-sm tracking-wide opacity-95">
+        <span className="rounded-sm px-1.5 font-bold t-date-badge ">
           {range(e.from, e.to)}
         </span>
         {e.location && <span>· {e.location}</span>}
@@ -93,6 +94,7 @@ function EntryList({
   filterKey?: "cats" | "tags";
   extraFilters?: string[];
 }) {
+  const t = useTheme().def.text;
   const [f, setF] = useState<string | null>(null);
   const sorted = useMemo(() => [...entries].sort(byRecency), [entries]);
   const facetsOf = (e: Entry) => (filterKey === "tags" ? e.tags : catsOf(e));
@@ -124,7 +126,7 @@ function EntryList({
             );
           })}
           {shown.length === 0 && (
-            <p className="font-mono text-sm text-muted">no entries for “{f}”.</p>
+            <p className="font-mono text-sm text-muted">{t.noEntries} “{f}”.</p>
           )}
         </div>
       </AccordionGroup>
@@ -158,6 +160,7 @@ export function Projects() {
 }
 
 export function Collaborations() {
+  const t = useTheme().def.text;
   const { data, isLoading } = useProfile();
   if (isLoading || !data) return <Loading />;
   const collabs = data.projects.filter((p) => catsOf(p).includes(COLLAB));
@@ -165,12 +168,12 @@ export function Collaborations() {
     <>
       <SectionHead name="collabs/" />
       <p className="mb-4 max-w-[70ch] text-[1rem] opacity-90">
-        Projects built with a team — coursework, hackathons and side builds.
+        {t.collabIntro}
       </p>
       {collabs.length ? (
         <EntryList entries={collabs} />
       ) : (
-        <p className="font-mono text-sm text-muted">no collaborations yet.</p>
+        <p className="font-mono text-sm text-muted">{t.noCollabs}</p>
       )}
       <Eof />
     </>
@@ -182,6 +185,7 @@ const SKILL_ROLES = ["Rust", "ML", "Systems", "Backend", "Cloud", "SDE"];
 const HIDDEN_UNTIL_SELECTED = ["Rust"];
 
 export function Skills() {
+  const t = useTheme().def.text;
   const { data, isLoading } = useProfile();
   const [f, setF] = useState<string | null>(null);
   if (isLoading || !data) return <Loading />;
@@ -191,14 +195,14 @@ export function Skills() {
   return (
     <>
       <SectionHead name="skills.dat" />
-      <FilterBar options={SKILL_ROLES} value={f} onChange={setF} allLabel="all roles" />
+      <FilterBar options={SKILL_ROLES} value={f} onChange={setF} allLabel={t.allRoles} />
       <div className="flex flex-wrap gap-3">
         {shown.map((g) => (
           <div
             key={g.category}
-            className="flex-1 basis-[260px] border-2 retro:border-black retro:bg-panel2 vim:border vim:border-line vim:rounded p-3"
+            className="flex-1 basis-[260px] border-2 t-skill-card p-3"
           >
-            <h3 className="m-0 mb-2 font-mono text-sm font-bold uppercase tracking-wider text-accent retro:text-accent2 vim:text-accent2">
+            <h3 className="m-0 mb-2 font-mono text-sm font-bold uppercase tracking-wider text-accent t-skill-title ">
               {g.category}
             </h3>
             <Chips items={g.items} tone={false} />
@@ -211,6 +215,7 @@ export function Skills() {
 }
 
 export function Designs() {
+  const t = useTheme().def.text;
   const { data, isLoading } = useProfile();
   if (isLoading || !data) return <Loading />;
   return (
@@ -223,7 +228,7 @@ export function Designs() {
             collapsible={false}
             header={
               <>
-                <span className="text-[1.15rem] font-bold retro:text-black">{d.title}</span>
+                <span className="text-[1.15rem] font-bold t-card-title">{d.title}</span>
                 <span className="mt-1 text-[1rem] leading-relaxed opacity-90">{d.description}</span>
                 {d.links.length > 0 && (
                   <span className="mt-2 flex flex-wrap gap-2">
@@ -238,7 +243,7 @@ export function Designs() {
           />
         ))}
         {data.designs.length === 0 && (
-          <p className="font-mono text-sm text-muted">no designs yet.</p>
+          <p className="font-mono text-sm text-muted">{t.noDesigns}</p>
         )}
       </div>
       <Eof />
@@ -247,6 +252,7 @@ export function Designs() {
 }
 
 export function EducationPage() {
+  const t = useTheme().def.text;
   const { data, isLoading } = useProfile();
   if (isLoading || !data) return <Loading />;
   return (
@@ -260,10 +266,10 @@ export function EducationPage() {
             itemKey={e.institution}
             header={
               <>
-                <span className="text-[1.1rem] font-bold retro:text-black">{e.institution}</span>
+                <span className="text-[1.1rem] font-bold t-card-title">{e.institution}</span>
                 <span className="text-[0.95rem] italic opacity-90">{e.degree}</span>
-                <span className="mt-1 font-mono retro:font-body text-[13px] opacity-90">
-                  <span className="rounded-sm px-1.5 font-bold retro:bg-black retro:text-[#ffd23f] vim:text-accent">
+                <span className="mt-1 font-mono t-meta-font text-[13px] opacity-90">
+                  <span className="rounded-sm px-1.5 font-bold t-date-badge ">
                     {range(e.from, e.to)}
                   </span>
                   {e.detail ? ` · ${e.detail}` : ""}
@@ -274,7 +280,7 @@ export function EducationPage() {
             {e.bullets.length > 0 ? (
               <Bullets items={e.bullets} />
             ) : (
-              <p className="mt-2 text-sm text-muted">No notes yet.</p>
+              <p className="mt-2 text-sm text-muted">{t.noNotes}</p>
             )}
           </AccordionCard>
         ))}
@@ -287,6 +293,7 @@ export function EducationPage() {
 
 /** A list of collapsible entries (string, or { title, bullets } with a dropdown). */
 function DropList({ items, badge }: { items: Position[]; badge: string }) {
+  const t = useTheme().def.text;
   return (
     <AccordionGroup>
       <div className="flex flex-col gap-2.5">
@@ -310,7 +317,7 @@ function DropList({ items, badge }: { items: Position[]; badge: string }) {
           );
         })}
         {items.length === 0 && (
-          <p className="font-mono text-sm text-muted">nothing here yet.</p>
+          <p className="font-mono text-sm text-muted">{t.empty}</p>
         )}
       </div>
     </AccordionGroup>
@@ -366,13 +373,14 @@ export function Wins() {
 }
 
 export function Resume() {
+  const t = useTheme().def.text;
   const { data, isLoading } = useProfile();
   if (isLoading || !data) return <Loading />;
   return (
     <>
       <SectionHead name="resume.doc" />
       <p className="mb-3 max-w-[60ch]">
-        Grab the version tuned for the role — or the Typst source to build your own.
+        {t.resumeIntro}
       </p>
       <div className="flex flex-col flex-wrap gap-4 sm:flex-row">
         {data.resume.downloads.map((r) => (
@@ -380,7 +388,7 @@ export function Resume() {
             key={r.role}
             href={r.href}
             download
-            className="flex min-w-[230px] items-center gap-3 border-2 !text-black vim:!text-[var(--on-accent)] no-underline retro:border-[#0b0810] retro:bg-accent2 retro:shadow-[6px_6px_0_#0b0810] vim:rounded vim:border-line vim:!bg-accent px-4 py-3"
+            className="flex min-w-[230px] items-center gap-3 border-2 !text-black t-download-primary no-underline px-4 py-3"
           >
             <FileText size={20} className="shrink-0" />
             <span className="flex flex-col items-start leading-tight">
@@ -393,11 +401,11 @@ export function Resume() {
           <a
             href={data.resume.source_typ.href}
             download
-            className="flex min-w-[230px] items-center gap-3 border-2 no-underline retro:border-[#0b0810] retro:bg-panel2 retro:!text-black retro:shadow-[6px_6px_0_#0b0810] vim:rounded vim:border-line vim:!text-accent px-4 py-3"
+            className="flex min-w-[230px] items-center gap-3 border-2 no-underline t-download px-4 py-3"
           >
             <FileCode size={20} className="shrink-0" />
             <span className="flex flex-col items-start leading-tight">
-              <span className="font-mono text-base font-bold uppercase tracking-wide">Typst source</span>
+              <span className="font-mono text-base font-bold uppercase tracking-wide">{t.typstSource}</span>
               <span className="mt-0.5 font-body text-[13px] opacity-85">
                 {data.resume.source_typ.label}
               </span>
@@ -408,11 +416,11 @@ export function Resume() {
           <a
             href={data.resume.source_ltx.href}
             download
-            className="flex min-w-[230px] items-center gap-3 border-2 no-underline retro:border-[#0b0810] retro:bg-panel2 retro:!text-black retro:shadow-[6px_6px_0_#0b0810] vim:rounded vim:border-line vim:!text-accent px-4 py-3"
+            className="flex min-w-[230px] items-center gap-3 border-2 no-underline t-download px-4 py-3"
           >
             <FileCode size={20} className="shrink-0" />
             <span className="flex flex-col items-start leading-tight">
-              <span className="font-mono text-base font-bold uppercase tracking-wide">Latex source</span>
+              <span className="font-mono text-base font-bold uppercase tracking-wide">{t.latexSource}</span>
               <span className="mt-0.5 font-body text-[13px] opacity-85">
                 {data.resume.source_ltx.label}
               </span>
@@ -426,13 +434,14 @@ export function Resume() {
 }
 
 export function Contact() {
+  const t = useTheme().def.text;
   const { data, isLoading } = useProfile();
   if (isLoading || !data) return <Loading />;
   const c = data.profile.contact;
   const direct = c.filter((x) => x.icon === "phone" || x.icon === "envelope");
   const networks = c.filter((x) => !["phone", "envelope"].includes(x.icon));
   const panel =
-    "relative border retro:border-2 retro:border-black vim:border-line bg-panel2 p-4 pt-5";
+    "relative border t-panel bg-panel2 p-4 pt-5";
   const lbl =
     "absolute -top-2.5 left-2.5 bg-panel2 px-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-accent2";
   return (
@@ -440,18 +449,18 @@ export function Contact() {
       <SectionHead name="comm_link.proto" />
       <div className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
         <div className={panel}>
-          <span className={lbl}>TERMINAL_MAILER.EXE</span>
+          <span className={lbl}>{t.mailer}</span>
           <ContactForm mailto={direct.find((x) => x.icon === "envelope")?.href} />
         </div>
         <div className="flex flex-col gap-5">
           <div className={panel}>
-            <span className={lbl}>Direct_Communication</span>
+            <span className={lbl}>{t.direct}</span>
             {direct.map((x) => (
               <Row key={x.href} icon={x.icon} k={x.icon === "phone" ? "phone" : "email"} href={x.href} label={x.label ?? x.href} />
             ))}
           </div>
           <div className={panel}>
-            <span className={lbl}>Professional_Networks</span>
+            <span className={lbl}>{t.networks}</span>
             {networks.map((x) => (
               <Row key={x.href} icon={x.icon} k={x.icon} href={x.href} label={x.label ?? x.href} external />
             ))}
@@ -489,6 +498,7 @@ function Row({
 }
 
 function ContactForm({ mailto }: { mailto?: string }) {
+  const t = useTheme().def.text;
   const [f, setF] = useState({ name: "", email: "", message: "" });
   const [state, setState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const submit = async (e: React.FormEvent) => {
@@ -506,12 +516,12 @@ function ContactForm({ mailto }: { mailto?: string }) {
     }
   };
   const field =
-    "mt-1 mb-3 block w-full border-2 retro:border-black vim:border vim:border-line bg-white retro:bg-[#fffdf5] vim:bg-[var(--field-bg)] px-2.5 py-2 font-[family-name:var(--font-code)] text-[13px] text-fg outline-none focus:outline focus:outline-2 focus:outline-accent2";
+    "mt-1 mb-3 block w-full border-2 t-field bg-white px-2.5 py-2 font-[family-name:var(--font-code)] text-[13px] text-fg outline-none focus:outline focus:outline-2 focus:outline-accent2";
   return (
     <form onSubmit={submit}>
-      {(["name:ENTER_NAME:[Type name here...]", "email:YOUR_EMAIL:[user@remote_host.net]", "message:MESSAGE_STRING:[Initiating text buffer...]"] as const).map(
-        (spec) => {
-          const [key, lbl, ph] = spec.split(":");
+      {(["name", "email", "message"] as const).map(
+        (key) => {
+          const [lbl, ph] = t.fields[key];
           const common = {
             required: true,
             placeholder: ph,
@@ -533,20 +543,20 @@ function ContactForm({ mailto }: { mailto?: string }) {
       )}
       <div className="flex items-center justify-between gap-2.5">
         <span className="font-mono text-[11px] uppercase tracking-wider text-accent before:content-['●_']">
-          Buffer_Ready
+          {t.ready}
         </span>
         <button
-          className="border-2 retro:border-black vim:border-line vim:rounded bg-accent2 retro:text-black vim:bg-accent vim:text-[var(--on-accent)] px-4 py-2 font-mono text-sm font-bold uppercase tracking-wider disabled:opacity-60"
+          className="border-2 t-submit bg-accent2 px-4 py-2 font-mono text-sm font-bold uppercase tracking-wider disabled:opacity-60"
           disabled={state === "sending"}
         >
-          {state === "sending" ? "TRANSMITTING..." : "TRANSMIT_DATA ▶"}
+          {state === "sending" ? t.sending : t.send}
         </button>
       </div>
-      {state === "ok" && <p className="mt-2 font-mono text-xs text-muted">» MESSAGE QUEUED. THANKS.</p>}
+      {state === "ok" && <p className="mt-2 font-mono text-xs text-muted">{t.sent}</p>}
       {state === "err" && (
         <p className="mt-2 font-mono text-xs text-muted">
-          » TRANSMISSION FAILED.{" "}
-          {mailto && <a href={`${mailto}?body=${encodeURIComponent(f.message)}`}>use email instead</a>}
+          {t.failed}{" "}
+          {mailto && <a href={`${mailto}?body=${encodeURIComponent(f.message)}`}>{t.useEmail}</a>}
         </p>
       )}
     </form>
@@ -567,17 +577,18 @@ function Pager({
   onPage: (p: number) => void;
   className?: string;
 }) {
+  const t = useTheme().def.text;
   if (count <= 1) return null;
   const btn =
     "inline-flex h-9 min-w-9 items-center justify-center border-2 px-2.5 font-mono text-sm font-bold uppercase transition-colors " +
-    "retro:border-[#0b0810] vim:border-line vim:rounded disabled:opacity-40 disabled:cursor-not-allowed";
-  const on = "bg-accent text-black retro:text-black vim:text-[var(--on-accent)]";
+    "t-pager disabled:opacity-40 disabled:cursor-not-allowed";
+  const on = "bg-accent text-black t-pager-on ";
   const off =
-    "bg-transparent text-fg retro:text-black hover:bg-accent hover:text-black vim:hover:text-accent vim:hover:border-accent";
+    "bg-transparent text-fg t-pager-off hover:bg-accent hover:text-black ";
   return (
     <nav className={`mt-8 flex flex-wrap items-center gap-2 ${className}`} aria-label="pagination">
       <button className={`${btn} ${off}`} disabled={page <= 1} onClick={() => onPage(page - 1)}>
-        ◀ prev
+        {t.prev}
       </button>
       {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
         <button
@@ -590,7 +601,7 @@ function Pager({
         </button>
       ))}
       <button className={`${btn} ${off}`} disabled={page >= count} onClick={() => onPage(page + 1)}>
-        next ▶
+        {t.next}
       </button>
     </nav>
   );
@@ -599,6 +610,7 @@ function Pager({
 const POSTS_PER_PAGE = 8;
 
 export function BlogIndex() {
+  const t = useTheme().def.text;
   const { data, isLoading, error } = useBlogIndex();
   const [q, setQ] = useState("");
   const [tag, setTag] = useState<string | null>(null);
@@ -655,21 +667,21 @@ export function BlogIndex() {
     <>
       <SectionHead name="blog/" />
       <div className="mb-3 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-start">
-        <div className="flex h-10 items-center gap-2 border-2 retro:border-[#0b0810] vim:border vim:border-line bg-white retro:bg-[#fffdf5] vim:bg-[var(--field-bg)] px-2.5">
+        <div className="flex h-10 items-center gap-2 border-2 t-search bg-white px-2.5">
           <Search size={15} strokeWidth={1.75} aria-hidden />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="grep posts..."
+            placeholder={t.search}
             aria-label="search posts"
             className="h-full w-full bg-transparent font-body text-sm text-fg outline-none sm:w-52"
           />
         </div>
         <div className="[&>div]:mb-0 [&_button]:h-10">
-          <FilterBar options={allTags} value={tag} onChange={setTag} allLabel="all" />
+          <FilterBar options={allTags} value={tag} onChange={setTag} />
         </div>
       </div>
-      <p className="mb-3 font-mono retro:font-body text-[12px] text-muted">
+      <p className="mb-3 font-mono t-meta-font text-[12px] text-muted">
         {shown.length} / {data.length} post{data.length === 1 ? "" : "s"}
         {pageCount > 1 && ` · page ${page}/${pageCount}`}
       </p>
@@ -678,15 +690,15 @@ export function BlogIndex() {
           <Link
             key={p.slug}
             to={`/blog/${p.slug}`}
-            className="flex flex-col gap-2 border-t retro:border-black/60 vim:border-line py-4 no-underline last:border-b hover:bg-panel2 sm:flex-row sm:gap-5"
+            className="flex flex-col gap-2 border-t t-post-row py-4 no-underline last:border-b hover:bg-panel2 sm:flex-row sm:gap-5"
           >
             <span className="shrink-0 pt-0.5 sm:w-28">
-              <span className="rounded-sm px-1.5 py-0.5 font-mono retro:font-body text-[12px] font-bold retro:bg-black retro:text-[#ffd23f] vim:text-accent">
+              <span className="rounded-sm px-1.5 py-0.5 font-mono t-post-date text-[12px] font-bold ">
                 {p.date}
               </span>
             </span>
             <span className="flex min-w-0 flex-col gap-1.5">
-              <span className="text-[1.1rem] font-bold text-fg retro:text-black">{p.title}</span>
+              <span className="text-[1.1rem] font-bold text-fg t-card-title">{p.title}</span>
               <span className="text-[0.98rem] opacity-90">{p.summary}</span>
               <span className="mt-0.5">
                 <Chips items={p.tags} tone={false} />
@@ -694,7 +706,7 @@ export function BlogIndex() {
             </span>
           </Link>
         ))}
-        {shown.length === 0 && <p className="py-6 font-mono text-sm text-muted">no posts match.</p>}
+        {shown.length === 0 && <p className="py-6 font-mono text-sm text-muted">{t.noPosts}</p>}
       </div>
       <Pager page={page} count={pageCount} onPage={goPage} />
       <Eof />
@@ -703,6 +715,7 @@ export function BlogIndex() {
 }
 
 export function BlogPost() {
+  const t = useTheme().def.text;
   const { slug: s = "" } = useParams();
   const { data, isLoading, error } = useBlogPost(s);
   const [pg, setPg] = useState(1);
@@ -733,23 +746,23 @@ export function BlogPost() {
   };
   return (
     <article className="w-full">
-      <p className="mb-4 font-mono retro:font-body text-sm font-bold">
-        <Link to="/blog">◀ BLOG/</Link>
+      <p className="mb-4 font-mono t-meta-font text-sm font-bold">
+        <Link to="/blog">{t.backToBlog}</Link>
       </p>
-      <h1 className="m-0 mb-3 font-body text-[clamp(1.8rem,4.5vw,2.5rem)] font-bold leading-tight text-fg retro:text-black vim:text-accent">
+      <h1 className="m-0 mb-3 font-body text-[clamp(1.8rem,4.5vw,2.5rem)] font-bold leading-tight text-fg t-post-heading ">
         {data.title}
       </h1>
-      <div className="mb-6 flex flex-wrap items-center gap-2.5 border-b retro:border-black/50 vim:border-line pb-3 font-mono retro:font-body text-[13px] text-muted">
-        <span className="rounded-sm px-1.5 py-0.5 font-bold retro:bg-black retro:text-[#ffd23f] vim:text-accent">
+      <div className="mb-6 flex flex-wrap items-center gap-2.5 border-b t-post-meta pb-3 font-mono text-[13px] text-muted">
+        <span className="rounded-sm px-1.5 py-0.5 font-bold t-date-badge ">
           {data.date}
         </span>
         <span>· {data.readingMinutes} min read</span>
         <Chips items={data.tags} tone={false} />
       </div>
       {data.toc.length > 1 && (
-        <nav className="mb-6 border-l-2 retro:border-accent2 vim:border-line pl-3">
-          <span className="font-mono retro:font-body text-[11px] font-bold uppercase tracking-[0.16em] text-accent2">
-            On this page
+        <nav className="mb-6 border-l-2 t-toc pl-3">
+          <span className="font-mono t-meta-font text-[11px] font-bold uppercase tracking-[0.16em] text-accent2">
+            {t.toc}
           </span>
           <ul className="mt-1.5 list-none space-y-1 p-0 font-body text-[13px]">
             {data.toc.map((t) => (
@@ -775,7 +788,7 @@ export function BlogPost() {
       )}
       <div className="prose" dangerouslySetInnerHTML={{ __html: pages[cur - 1] }} />
       {pages.length > 1 && (
-        <p className="mt-8 font-mono retro:font-body text-[12px] font-bold uppercase tracking-widest text-muted">
+        <p className="mt-8 font-mono t-meta-font text-[12px] font-bold uppercase tracking-widest text-muted">
           Page {cur} / {pages.length}
         </p>
       )}
@@ -786,12 +799,13 @@ export function BlogPost() {
 }
 
 export function NotFound() {
+  const t = useTheme().def.text;
   return (
     <>
       <SectionHead name="404" />
-      <p>PAGE NOT FOUND — this corner of the information superhighway is ▓ UNDER CONSTRUCTION ▓.</p>
+      <p>{t.notFound}</p>
       <p className="mt-2">
-        <Link to="/">◀ back to ABOUT_ME.TXT</Link>
+        <Link to="/">{t.backHome}</Link>
       </p>
     </>
   );

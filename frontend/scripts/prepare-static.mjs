@@ -9,7 +9,7 @@
 //
 // Blog JSON + public/blog-assets/ are produced by `npm run bloggen` (Rust) and
 // committed to the repo, so this script only copies — it never needs cargo.
-import { existsSync, mkdirSync, readdirSync, copyFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, copyFileSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { syncResumes } from "../../scripts/lib.mjs";
@@ -27,6 +27,9 @@ const copy = (from, to) => {
   copyFileSync(from, to);
   return true;
 };
+
+// Fail the deploy on broken JSON instead of shipping a site that cannot load.
+JSON.parse(readFileSync(join(REPO, "profile.json"), "utf8"));
 
 let n = 0;
 n += copy(join(REPO, "profile.json"), join(PUBLIC, "profile.json")) ? 1 : 0;

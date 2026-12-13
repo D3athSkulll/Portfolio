@@ -83,16 +83,14 @@ body { overscroll-behavior-y: none; }
 .wordmark {
   font-family: var(--font-display);
   text-transform: uppercase;
-  transform: skewX(-9deg);
-  /* Street-Fighter block letters: gold face, orange->red->dark extrusion below,
-     thin dark top outline. Renders identically everywhere (no bg-clip tricks). */
-  color: #ffd85a;
-  text-shadow:
-    -1px -1px 0 #2a0f04, 1px -1px 0 #2a0f04,
-    0 1px 0 #ffb02e, 0 2px 0 #ff9422, 0 3px 0 #f5601b,
-    0 4px 0 #e23c17, 0 5px 0 #c22711, 0 6px 0 #9c160a,
-    0 7px 0 #7a0f06, 3px 10px 10px rgba(0, 0, 0, 0.5);
 }
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 /* ---- marquee: slow attract-mode ribbon ---- */
 .marquee-track {
   display: inline-block;
@@ -143,14 +141,6 @@ body { overscroll-behavior-y: none; }
 
 /* ---- CRT scanline overlay for windowed panels (both themes) ---- */
 .scanlines { position: relative; }
-.scanlines::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.018) 0 2px, transparent 2px 5px);
-  mix-blend-mode: multiply;
-}
 /* real monospace for code, independent of the retro display font */
 :root { --font-code: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", "Consolas", "Courier New", monospace; }
 

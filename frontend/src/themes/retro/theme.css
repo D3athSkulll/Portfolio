@@ -1,3 +1,5 @@
+@reference "../../index.css";
+
 /* RETRO — neobrutalist / arcade */
 :root[data-theme="retro"] {
   --bg: #0c0a12;
@@ -80,4 +82,202 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M4 2 L4 21 L9 16 L12.5 24 L16 22.5 L12.5 15 L20 15 Z' fill='%23ff3b1f' stroke='%23000' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")
       3 2,
     pointer;
+}
+
+:root[data-theme="retro"] .wordmark {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  transform: skewX(-9deg);
+  /* Street-Fighter block letters: gold face, orange->red->dark extrusion below,
+     thin dark top outline. Renders identically everywhere (no bg-clip tricks). */
+  color: #ffd85a;
+  text-shadow:
+    -1px -1px 0 #2a0f04, 1px -1px 0 #2a0f04,
+    0 1px 0 #ffb02e, 0 2px 0 #ff9422, 0 3px 0 #f5601b,
+    0 4px 0 #e23c17, 0 5px 0 #c22711, 0 6px 0 #9c160a,
+    0 7px 0 #7a0f06, 3px 10px 10px rgba(0, 0, 0, 0.5);
+}
+:root[data-theme="retro"] .scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.018) 0 2px, transparent 2px 5px);
+  mix-blend-mode: multiply;
+}
+
+/* ---- component styles: components only carry the t-* class names ---- */
+:root[data-theme="retro"] .t-switcher {
+  @apply border-[#0b0810] shadow-[4px_4px_0_#ff3b1f];
+}
+:root[data-theme="retro"] .t-switcher-btn {
+  @apply border-black;
+}
+:root[data-theme="retro"] .t-switcher-on {
+  @apply text-white;
+}
+:root[data-theme="retro"] .t-switcher-off {
+  @apply text-black/80;
+}
+:root[data-theme="retro"] .t-header {
+  @apply border-accent bg-[var(--banner-bg)] p-5;
+}
+:root[data-theme="retro"] .t-greeting {
+  @apply text-[#ffd23f];
+}
+:root[data-theme="retro"] .t-name {
+  @apply text-white;
+}
+:root[data-theme="retro"] .t-ticker {
+  @apply border-accent2;
+}
+:root[data-theme="retro"] .t-window {
+  @apply border-[3px] border-[#0b0810] shadow-[10px_10px_0_var(--frame)];
+}
+:root[data-theme="retro"] .t-titlebar {
+  @apply border-black;
+}
+:root[data-theme="retro"] .t-led {
+  @apply border-black;
+}
+:root[data-theme="retro"] .t-statusbar {
+  @apply border-2 border-accent2 bg-black text-hud;
+}
+:root[data-theme="retro"] .t-status-value {
+  @apply text-[#ffd23f];
+}
+:root[data-theme="retro"] .t-nav-item {
+  @apply border-2 border-[#0b0810] bg-panel2 text-black mt-1.5 text-center uppercase font-bold;
+}
+:root[data-theme="retro"] .t-nav-item-shape {
+  @apply [clip-path:polygon(0_0,82%_0,100%_14%,100%_100%,0_100%)] hover:!bg-[var(--mc)] hover:!text-white;
+}
+:root[data-theme="retro"] .t-nav-active {
+  @apply !bg-[var(--mc)] !text-white;
+}
+:root[data-theme="retro"] .t-menu-title {
+  @apply border-accent2 bg-[var(--banner-bg)] text-[var(--banner-fg)] text-center shadow-[4px_4px_0_#ff3b1f];
+}
+:root[data-theme="retro"] .t-menu-button {
+  @apply border-accent2 text-[#ffd23f] shadow-[4px_4px_0_#ff3b1f];
+}
+:root[data-theme="retro"] .t-menu-drawer {
+  @apply border-black;
+}
+:root[data-theme="retro"] .t-heading-rule {
+  @apply border-black;
+}
+:root[data-theme="retro"] .t-heading {
+  @apply text-black;
+}
+:root[data-theme="retro"] .t-card {
+  @apply border-black bg-panel2 shadow-[3px_3px_0_#000];
+}
+:root[data-theme="retro"] .t-card-divider {
+  @apply border-black/40;
+}
+:root[data-theme="retro"] .t-bullet {
+  @apply text-accent2;
+}
+:root[data-theme="retro"] .t-chip-blue {
+  @apply !bg-[#1e3a8a] !text-[#dbeafe] !border-[#0b0810];
+}
+:root[data-theme="retro"] .t-chip-cyan {
+  @apply !bg-[#155e75] !text-[#cffafe] !border-[#0b0810];
+}
+:root[data-theme="retro"] .t-chip-green {
+  @apply !bg-[#14532d] !text-[#dcfce7] !border-[#0b0810];
+}
+:root[data-theme="retro"] .t-chip-amber {
+  @apply !bg-[#78350f] !text-[#fef3c7] !border-[#0b0810];
+}
+:root[data-theme="retro"] .t-chip-orange {
+  @apply !bg-[#7c2d12] !text-[#ffedd5] !border-[#0b0810];
+}
+:root[data-theme="retro"] .t-chip-red {
+  @apply !bg-[#7f1d1d] !text-[#fee2e2] !border-[#0b0810];
+}
+:root[data-theme="retro"] .t-chip-pink {
+  @apply !bg-[#831843] !text-[#fce7f3] !border-[#0b0810];
+}
+:root[data-theme="retro"] .t-chip-purple {
+  @apply !bg-[#4c1d95] !text-[#ede9fe] !border-[#0b0810];
+}
+:root[data-theme="retro"] .t-chip-font {
+  @apply font-body;
+}
+:root[data-theme="retro"] .t-chip {
+  @apply border-[#0b0810] bg-[#1b1712] text-[#ffd23f];
+}
+:root[data-theme="retro"] .t-filter {
+  @apply border-[#0b0810];
+}
+:root[data-theme="retro"] .t-filter-on {
+  @apply text-black;
+}
+:root[data-theme="retro"] .t-filter-off {
+  @apply text-black;
+}
+:root[data-theme="retro"] .t-icon-link {
+  @apply !text-[#164cc4] hover:border-[#0b0810] hover:bg-white;
+}
+:root[data-theme="retro"] .t-entry-title {
+  @apply text-black;
+}
+:root[data-theme="retro"] .t-meta-font {
+  @apply font-body;
+}
+:root[data-theme="retro"] .t-date-badge {
+  @apply bg-black text-[#ffd23f];
+}
+:root[data-theme="retro"] .t-skill-card {
+  @apply border-black bg-panel2;
+}
+:root[data-theme="retro"] .t-skill-title {
+  @apply text-accent2;
+}
+:root[data-theme="retro"] .t-card-title {
+  @apply text-black;
+}
+:root[data-theme="retro"] .t-download-primary {
+  @apply border-[#0b0810] bg-accent2 shadow-[6px_6px_0_#0b0810];
+}
+:root[data-theme="retro"] .t-download {
+  @apply border-[#0b0810] bg-panel2 !text-black shadow-[6px_6px_0_#0b0810];
+}
+:root[data-theme="retro"] .t-panel {
+  @apply border-2 border-black;
+}
+:root[data-theme="retro"] .t-field {
+  @apply border-black bg-[#fffdf5];
+}
+:root[data-theme="retro"] .t-submit {
+  @apply border-black text-black;
+}
+:root[data-theme="retro"] .t-pager {
+  @apply border-[#0b0810];
+}
+:root[data-theme="retro"] .t-pager-on {
+  @apply text-black;
+}
+:root[data-theme="retro"] .t-pager-off {
+  @apply text-black;
+}
+:root[data-theme="retro"] .t-search {
+  @apply border-[#0b0810] bg-[#fffdf5];
+}
+:root[data-theme="retro"] .t-post-row {
+  @apply border-black/60;
+}
+:root[data-theme="retro"] .t-post-date {
+  @apply font-body bg-black text-[#ffd23f];
+}
+:root[data-theme="retro"] .t-post-heading {
+  @apply text-black;
+}
+:root[data-theme="retro"] .t-post-meta {
+  @apply border-black/50 font-body;
+}
+:root[data-theme="retro"] .t-toc {
+  @apply border-accent2;
 }
