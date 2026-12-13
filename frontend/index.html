@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="vim">
+<html lang="en" data-theme="vim" data-base="vim">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,13 +18,22 @@
     <title>D3athSkulll</title>
     <script>
       // Set theme before paint to avoid a flash. VIM is the default.
-      try {
-        var q = new URLSearchParams(location.search).get("theme");
-        var t = q || localStorage.getItem("theme");
-        if (t === "docs") t = "vim"; // migrate old value
-        if (t !== "retro" && t !== "vim" && t !== "space") t = "vim";
-        document.documentElement.dataset.theme = t;
-      } catch (e) {}
+      // __THEME_BOOT__ is filled from src/themes/*/meta.json by vite.config.ts.
+      window.__THEMES__ = __THEME_BOOT__;
+      (function () {
+        var t;
+        try {
+          t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("theme");
+        } catch (e) {}
+        if (!window.__THEMES__[t]) t = "vim";
+        var m = window.__THEMES__[t];
+        var el = document.documentElement;
+        el.dataset.theme = t;
+        el.dataset.base = m.base;
+        el.style.setProperty("--boot-bg", m.boot.bg);
+        el.style.setProperty("--boot-fg", m.boot.fg);
+        document.querySelector('meta[name="theme-color"]').content = m.boot.bg;
+      })();
     </script>
     <style>
       /* ---- boot loader (theme-aware); removed by main.tsx once React mounts ---- */
@@ -68,46 +77,25 @@
         #boot .bar::after, #boot .cursor { animation: none; }
       }
 
-      /* VIM look (default) */
-      :root[data-theme="vim"] #boot,
-      html:not([data-theme="retro"]):not([data-theme="space"]) #boot {
-        background: #0d0f16;
-        color: #d2f95a;
+      /* colours come from the active theme's meta.json */
+      #boot {
+        background: var(--boot-bg, #0d0f16);
+        color: var(--boot-fg, #d2f95a);
+        letter-spacing: 1px;
+        text-align: center;
+        font-size: 15px;
       }
-      #boot .retro-only, #boot .space-only { display: none; }
-      #boot .vim-only { display: block; }
-
-      /* RETRO look */
-      :root[data-theme="retro"] #boot {
-        background: #141019;
-        color: #ffd23f;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-      }
-      :root[data-theme="retro"] #boot .retro-only { display: block; }
-      :root[data-theme="retro"] #boot .vim-only { display: none; }
-
-      /* SPACE look */
-      :root[data-theme="space"] #boot {
-        background: #03060c;
-        color: #39ff9e;
-        letter-spacing: 2px;
-      }
-      :root[data-theme="space"] #boot .space-only { display: block; }
-      :root[data-theme="space"] #boot .vim-only { display: none; }
     </style>
   </head>
   <body>
     <div id="boot" role="status" aria-label="loading">
-      <div class="vim-only" style="font-size: 15px">
-        ~/shivam&nbsp;<span class="cursor">$</span>&nbsp;booting portfolio…
-      </div>
-      <div class="retro-only" style="font-size: 18px">▶ Insert Coin — Loading</div>
-      <div class="space-only" style="font-size: 14px">
-        GROUND CONTROL&nbsp;<span class="cursor">▮</span>&nbsp;ESTABLISHING UPLINK…
-      </div>
+      <div id="boot-text">booting portfolio…</div>
       <div class="bar" aria-hidden="true"></div>
     </div>
+    <script>
+      var theme = window.__THEMES__[document.documentElement.dataset.theme];
+      document.getElementById("boot-text").textContent = theme.boot.text;
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

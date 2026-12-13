@@ -56,18 +56,20 @@
   // `href` (optional) makes the title a link.
   // `links` are (url, label) pairs shown as underlined text after the title.
   experience: (
-        (
+       (
       title: "AI Engineer Intern @ Sapienomics AI",
       href: "https://sapienomics.ai/",
-      subtitle: "ML, Cloud & Inference Engineering for Governed Decision Intelligence in Life Sciences",
+      subtitle: "AI Software Factory and Governed Health AI: Cloud, Inference and Multi-Agent Engineering",
       from: (11, 2026),
       // no `to` → renders as "Present"
       location: "Remote",
-      tech: ("LLM Inference", "AWS", "Docker", "Guardrails"),
+      tech: ("OpenWebUI", "Vertex AI", "GPU Inference", "GitHub Actions"),
       bullets: (
-        "Engineered *cloud-deployed ML services* on *AWS* for a *governed AI platform*, keeping *client data inside their cloud*.",
-        "Optimized *LLM inference* for *latency, throughput and cost* using *continuous batching*, *KV caching* and *quantization*.",
-        "Built *deterministic guardrail gates* and *audit trails* around model outputs, making AI decisions *rule-checked* and *replayable*.",
+        "Architecting *Sapien Factory Line*, an *AI software factory* on *OpenWebUI* where *PO, design, dev and QA* ship as *bundles*.",
+        "Automating *bundle delivery* on *GCP* with *multi-agent workflows* and *human-approval gates* at every stage of the pipeline.",
+        "Routing tasks across *multiple LLMs* via *OpenRouter* and *Vertex AI*, tuning *token cost*, *latency* and *fallbacks* per bundle.",
+        "Building *Sapien Health*, the first product on the line, with *GitHub Actions CI/CD* and full *audit trails* at every gate.",
+        "Powering *Sapien Health* with *Gemma* healthcare language models on *GPU inference endpoints*, with *guardrailed outputs*.",
       ),
     ),
     (
@@ -83,7 +85,9 @@
       tech: ("PyTorch", "Wavelets", "Transformers", "Time-Series"),
       bullets: (
         "Built an *Adaptive Band-Reweighing module* in *SimpleTM*, inspired by *FEDformer's selective frequency* domain approach.",
-        "Improved forecasting *accuracy* on *SHEERM Household* and *ECL* data across *5+ horizons*, *23.5% higher R²*, *1.3% lower MSE*.",
+        "Improved forecasting *accuracy* on *SHEERM Household* & *ECL* data across *5 horizons*, *0.5% lower SMAPE*, *0.3% lower MSE*.",
+        "Built a *Gated Residual Encoder* on *TimeBase*, inspired by *Informer's* and *PMformer's* attention with a *sigmoid gate*.",
+        "Improved forecasting *accuracy* on *SHEERM Household* data across *4 horizons*, *13.8% lower avg MSE*, *40.1% higher avg R²*.",
       ),
     ),
   ),

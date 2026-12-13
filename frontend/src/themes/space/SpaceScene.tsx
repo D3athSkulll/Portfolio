@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Particles, { initParticlesEngine } from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
-import { useTheme } from "../theme";
 import { createInvaders, createBreakout, type GameEnv, type GameId, type SpaceGame } from "./spaceGames";
+
+/** Phones (portrait or landscape): the ambient skirmish just clutters the page. */
+const PHONE = "(max-width: 767px), (pointer: coarse) and (max-height: 500px)";
 
 /**
  * SPACE-theme background:
  *  1. drifting star-field (tsparticles) at z -20
  *  2. an ambient Space-Invaders skirmish on a <canvas> while the portfolio shows
+ *     (not on phones, where the game only draws after tapping Play)
  *  3. press SPACE to hide the UI and play — TAB switches between the
  *     Space-Invaders shooter and a Breakout run; both have enemy/brick types,
  *     powerups, waves, lives and a MISSION FAILED screen. ESC returns.
  */
 export default function SpaceScene() {
-  const { theme } = useTheme();
-  if (theme !== "space") return null;
   return (
     <>
       <StarField />
@@ -180,9 +181,15 @@ function GameCanvas() {
     games.invaders.reset();
     games.breakout.reset();
 
+    const phone = window.matchMedia(PHONE);
     let raf = 0;
     const loop = (t: number) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (phone.matches && !playingRef.current) {
+        ctx.clearRect(0, 0, W, H);
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       active().step(t);
       // game-switch hint (play mode only)
       if (playingRef.current && !overRef.current.v) {
@@ -200,7 +207,7 @@ function GameCanvas() {
     };
     if (reduced) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      games.invaders.step(performance.now());
+      if (!phone.matches) games.invaders.step(performance.now());
     } else {
       raf = requestAnimationFrame(loop);
     }
@@ -247,7 +254,7 @@ function GameCanvas() {
           touchAction: "none",
         }}
       />
-      <div data-space-ui className="space-ui-buttons">
+      <div data-space-ui className={`space-ui-buttons${playing ? "" : " space-ui-buttons--idle"}`}>
         {!playing ? (
           <button style={btn} onClick={() => setPlaying(true)}>
             ▸ Play Game

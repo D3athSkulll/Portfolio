@@ -14,7 +14,11 @@ kind: string | Array<string>,
 /**
  * Free-form filter tags, e.g. "Open Source" / "ML" / "SDE" / "Intern".
  */
-tags: Array<string>, subtitle: string | null, from: string, to: string, location: string | null, links: Array<Link>, bullets: Array<string>, };
+tags: Array<string>, subtitle: string | null, from: string, 
+/**
+ * Omit for an ongoing role — the UI shows "Present".
+ */
+to: string | null, location: string | null, links: Array<Link>, bullets: Array<string>, };
 
 export type Link = { label: string | null, href: string, icon: string, };
 
@@ -30,7 +34,7 @@ export type Position = { title: string, bullets: Array<string>, } | string;
 
 export type Profile = { meta: Meta, profile: Person, education: Array<Education>, experience: Array<Entry>, projects: Array<Entry>, achievements: Array<string>, positions: Array<Position>, testScores: Array<Position>, likes: Array<Position>, skills: Array<SkillGroup>, designs: Array<Design>, resume: Resume, };
 
-export type Resume = { downloads: Array<ResumeVariant>, source_typ: SourceLink | null, source_ltx: SourceLink | null };
+export type Resume = { downloads: Array<ResumeVariant>, source_typ: SourceLink | null, source_ltx: SourceLink | null, };
 
 export type ResumeVariant = { 
 /**

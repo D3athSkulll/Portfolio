@@ -5,7 +5,7 @@ import { routes } from "../routes.config";
 import { useTheme } from "../theme";
 
 function Links({ onNavigate }: { onNavigate?: () => void }) {
-  const { theme } = useTheme();
+  const { def } = useTheme();
   const item =
     "block px-3 py-2 no-underline font-mono text-[15px] sm:text-base tracking-wide transition-colors " +
     "retro:border-2 retro:border-[#0b0810] retro:bg-panel2 retro:text-black retro:mt-1.5 retro:text-center retro:uppercase retro:font-bold " +
@@ -13,7 +13,7 @@ function Links({ onNavigate }: { onNavigate?: () => void }) {
     "vim:mt-1.5 vim:border vim:border-line vim:rounded vim:text-fg vim:hover:!border-accent vim:hover:!text-accent " +
     "space:mt-1.5 space-chamfer space:border space:border-accent2/30 space:bg-panel2 space:text-fg space:font-body space:uppercase space:tracking-wider space:hover:!border-accent space:hover:!text-accent";
   const active =
-    "retro:!bg-[var(--mc)] retro:!text-white vim:!bg-accent vim:!text-[#0d0f16] vim:!border-accent vim:font-bold " +
+    "retro:!bg-[var(--mc)] retro:!text-white vim:!bg-accent vim:!text-[var(--on-accent)] vim:!border-accent vim:font-bold " +
     "space:!border-accent space:!text-accent space:!bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]";
   return (
     <nav>
@@ -26,7 +26,7 @@ function Links({ onNavigate }: { onNavigate?: () => void }) {
           style={{ ["--mc" as string]: r.color }}
           className={({ isActive }) => `${item} ${isActive ? active : ""}`}
         >
-          {theme === "retro" ? `> ${r.label}` : theme === "space" ? r.space : r.file}
+          {def.menuLabel(r)}
         </NavLink>
       ))}
     </nav>
@@ -34,11 +34,11 @@ function Links({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function SideMenu({ children }: { children?: React.ReactNode }) {
-  const { theme } = useTheme();
+  const { def } = useTheme();
   return (
     <aside className="hidden w-52 shrink-0 lg:block">
       <div className="mb-2 border-2 retro:border-accent2 retro:bg-[var(--banner-bg)] retro:text-[var(--banner-fg)] retro:text-center retro:shadow-[4px_4px_0_#ff3b1f] vim:border-0 vim:text-accent2 px-1.5 py-1.5 font-mono text-base tracking-widest">
-        {theme === "retro" ? "★ MENU ★" : theme === "space" ? "NAV://SYS" : "~/NAVIGATION"}
+        {def.menuTitle}
       </div>
       <Links />
       {children}

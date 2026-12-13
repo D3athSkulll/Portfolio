@@ -1,0 +1,25 @@
+/* Shared by every theme whose meta.json says "base": "vim".
+ * Selectors use [data-base] so a theme's own :root[data-theme] rules win. */
+[data-base="vim"] body { font-size: 16px; }
+
+[data-base="vim"] .wordmark {
+  background: none;
+  color: var(--accent);
+  -webkit-text-fill-color: currentColor;
+  transform: none;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 0 24px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+[data-base="vim"] .scanlines::after {
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.008) 0 2px, transparent 2px 5px);
+  mix-blend-mode: screen;
+}
+
+[data-base="vim"] * { scrollbar-width: thin; scrollbar-color: var(--border) var(--bg); }
+[data-base="vim"] ::-webkit-scrollbar { width: 9px; height: 9px; }
+[data-base="vim"] ::-webkit-scrollbar-track { background: transparent; }
+[data-base="vim"] ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+[data-base="vim"] ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+[data-base="vim"] ::selection { background: var(--accent); color: var(--on-accent); }
+[data-base="vim"] { caret-color: var(--accent); accent-color: var(--accent); }

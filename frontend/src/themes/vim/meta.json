@@ -1,0 +1,11 @@
+{
+  "id": "vim",
+  "label": "VIM",
+  "base": "vim",
+  "order": 1,
+  "boot": {
+    "bg": "#0d0f16",
+    "fg": "#d2f95a",
+    "text": "~/shivam $ booting portfolio…"
+  }
+}

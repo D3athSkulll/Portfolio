@@ -10,7 +10,7 @@
     "name": "Shivam Deolankar",
     "role": "Systems Programmer",
     "location": "Gwalior, India",
-    "summary": "I'm a systems programmer with 3 years of experience working with C and Rust, mostly interested in the stuff that happens underneath the abstractions — OS internals, RTOS, device drivers, build systems, and debugging. I like knowing how things actually work, and sometimes breaking them just to figure out why.\n\nI spend most of my time close to the metal, somewhere between hardware and software, figuring out why something decided to stop working at 2 AM. Working with RTEMS and contributing upstream has taught me to care about reproducible builds, proper failure handling, and writing systems that don’t fall apart when things go wrong.\n\nOutside of systems, I like messing around with design, interfaces, typography, and generally making things look and feel a little more interesting. I’m also really into video games and the mix of engineering, art, mechanics, and storytelling that goes into making them. I like tinkering more than necessary as evident from this portfolio.",
+    "summary": "I'm a systems programmer with 3 years of experience working with C and Rust, mostly interested in the stuff that happens underneath the abstractions — OS internals, RTOS, device drivers, build systems, and debugging. I like knowing how things actually work, and sometimes breaking them just to figure out why.\n\nI spend most of my time close to the metal, somewhere between hardware and software, figuring out why something decided to stop working at 2 AM. Working with RTEMS (12+ merges) and chasing a Rust miscompilation down into LLVM has taught me to care about reproducible builds, proper failure handling, and writing systems that don’t fall apart when things go wrong.\n\nOutside of systems, I like messing around with design, interfaces, typography, and generally making things look and feel a little more interesting. I’m also really into video games and the mix of engineering, art, mechanics, and storytelling that goes into making them. I like tinkering more than necessary as evident from this portfolio.",
     "contact": [
       { "label": "+91 8390566237", "href": "tel:+918390566237", "icon": "phone" },
       { "label": "shivam.deolankar@gmail.com", "href": "mailto:shivam.deolankar@gmail.com", "icon": "envelope" },
@@ -31,9 +31,9 @@
       ]
     },
     {
-      "institution": "12th HSC",
-      "degree": "Maharashtra HSC Board",
-      "from": "2022-06",
+      "institution": "Vidyadham Science Junior College, Aurangabad",
+      "degree": "Maharashtra State Board High School Certificate (HSC Class 12th)",
+      "from": "2021-06",
       "to": "2023-06",
       "detail": "86%",
       "bullets": [
@@ -41,9 +41,9 @@
       ]
     },
     {
-      "institution": "10th ICSE",
-      "degree": "Secondary School",
-      "from": "2020-06",
+      "institution": "Podar International School (ICSE), Aurangabad",
+      "degree": "Indian Certificate of Secondary Education (Class 10th)",
+      "from": "2010-06",
       "to": "2021-06",
       "detail": "98.2%",
       "bullets": [
@@ -53,9 +53,61 @@
   ],
   "experience": [
     {
+      "title": "AI Engineer Intern @ Sapienomics AI",
+      "tags": ["ML", "Intern"],
+      "subtitle": "AI Software Factory and Governed Health AI: Cloud, Inference and Multi-Agent Engineering",
+      "from": "2026-11",
+      "location": "Remote",
+      "links": [
+        { "href": "https://sapienomics.ai/", "icon": "globe" }
+      ],
+      "bullets": [
+        "Architecting Sapien Factory Line, an AI software factory on OpenWebUI where PO, design, dev and QA ship as bundles.",
+        "Automating bundle delivery on GCP with multi-agent workflows and human-approval gates at every stage of the pipeline.",
+        "Routing tasks across multiple LLMs via OpenRouter and Vertex AI, tuning token cost, latency and fallbacks per bundle.",
+        "Building Sapien Health, the first product on the line, with GitHub Actions CI/CD and full audit trails at every gate.",
+        "Powering Sapien Health with Gemma healthcare language models on GPU inference endpoints, with guardrailed outputs."
+      ]
+    },
+    {
+      "title": "Rust Foundation and LLVM",
+      "tags": ["Open Source", "Systems"],
+      "subtitle": "Open Source Contributor",
+      "from": "2026-10",
+      "location": "Remote",
+      "links": [
+        { "href": "https://rust-lang.org/", "icon": "globe" },
+        { "href": "https://github.com/rust-lang/rust/issues/164667", "icon": "github" },
+        { "href": "https://github.com/llvm/llvm-project/issues/234781", "icon": "github" }
+      ],
+      "bullets": [
+        "Isolated a Rust miscompilation, ruling out MIR optimizations and narrowing the regression to LLVM's code generation pipeline.",
+        "Identified the LLVM Stack Coloring pass as the cause of unsafe stack-slot merging due to an invalid load in SelectionDAG."
+      ]
+    },
+    {
+      "title": "RTEMS - Real Time Operating System",
+      "tags": ["Open Source", "Systems"],
+      "subtitle": "Open Source Contributor",
+      "from": "2026-01",
+      "location": "Remote",
+      "links": [
+        { "href": "https://www.rtems.org/", "icon": "globe" },
+        { "href": "https://github.com/RTEMS/rtems/commits/main/?author=D3athSkulll", "icon": "github" },
+        { "href": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/?sort=merged_at_desc&state=all&author_username=D3athSkulll&first_page_size=20", "icon": "gitlab" }
+      ],
+      "bullets": [
+        "Contributed 12+ merges, including migrating the FatFS codebase and fixing error.h macro conflicts and a libdl overflow.",
+        "Implemented fallback-safe MMU mapping for PCIe nodes in FDT, mapping config and memory windows for a boot fault.",
+        "Resolved a Stack Checker Reporter defect by decoupling SECTION FLAGS from OPTIMIZATION FLAGS, fixing build errors.",
+        "Standardized APIC definitions across pc386 and x86_64 BSPs via a shared header, removing cross-BSP dependencies.",
+        "Resolved a POSIX B0 baud rate flaw via an audit of UART drivers across 4 architectures and 13+ BSPs, for a centralised fix."
+      ]
+    },
+    {
       "title": "ML Research Intern @ ABV-IIITM Gwalior",
       "tags": ["ML", "Intern"],
-      "subtitle": "Adaptive Wavelet Attention for improving Energy Forecasting Models",
+      "subtitle": "Adaptive Wavelet Attention for Improving Energy Forecasting Models",
       "from": "2026-05",
       "to": "2026-08",
       "location": "Remote",
@@ -64,28 +116,10 @@
         { "href": "https://github.com/D3athSkulll/SIMPLETM/blob/main/BTP%20Combined%20Report.pdf", "icon": "google-drive" }
       ],
       "bullets": [
-        "Developed a Band Attention module for SimpleTM, inspired by FEDformer's frequency domain approach.",
-        "Enabled adaptive frequency weighting through wavelet bands to capture multi-scale patterns in SHEERM House electricity load consumption dataset.",
-        "Improved forecasting accuracy across 5+ horizons, achieving 23.5% higher R2, 17.4% higher EVS, and 1.3% lower MSE."
-      ]
-    },
-    {
-      "title": "RTEMS - Real Time Operating System",
-      "tags": ["Open Source", "Systems"],
-      "subtitle": "Open Source Contributor",
-      "from": "2026-01",
-      "to": "2026-06",
-      "location": "Remote",
-      "links": [
-        { "href": "https://www.rtems.org/", "icon": "globe" },
-        { "href": "https://github.com/RTEMS/rtems/commits/main/?author=D3athSkulll", "icon": "github" },
-        { "href": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/?sort=merged_at_desc&state=all&author_username=D3athSkulll&first_page_size=20", "icon": "gitlab" }
-      ],
-      "bullets": [
-        "Resolved a Stack Checker Reporter defect by restructuring flag handling and decoupling SECTION FLAGS from COMPILER FLAGS, eliminating flag conflicts and ensuring consistent configuration, improving overall build reliability.",
-        "Resolved POSIX B0 baud rate edge case issue across UART drivers for 13 BSPs and drivers, implementing runtime safeguard mechanisms to prevent divide-by-zero, and standardizing termios handling for robust serial communication.",
-        "Implemented fallback-safe MMU mapping for missing PCIe nodes in device trees, ensuring reliable handling of incomplete hardware descriptions and enabling stable boot with correct memory initialization across BSP environments.",
-        "Migrated FatFS codebase, fixed error.h macro conflicts and libdl overflow, improving build stability and safety."
+        "Built an Adaptive Band-Reweighing module in SimpleTM, inspired by FEDformer's selective frequency domain approach.",
+        "Improved forecasting accuracy on SHEERM Household and ECL data across 5 horizons: 0.5% lower SMAPE, 0.3% lower MSE.",
+        "Built a Gated Residual Encoder on TimeBase, inspired by Informer's and PMformer's attention with a sigmoid gate.",
+        "Improved forecasting accuracy on SHEERM Household data across 4 horizons: 13.8% lower avg MSE, 40.1% higher avg R²."
       ]
     }
   ],
@@ -93,13 +127,16 @@
     {
       "title": "SMTP Server",
       "type": "Cloud",
-      "subtitle": "Custom SMTP Server using Golang (smtpd), Node.js (smtp-server), AWS EC2, Cloudflare DNS",
+      "subtitle": "Self-hosted, receive-only mail server that captures and logs inbound email on a custom domain (Node.js, Go, AWS EC2).",
       "from": "2026-08",
       "to": "2026-08",
-      "links": [{ "href": "https://github.com/D3athSkulll/SMTP-Server", "icon": "github" }],
+      "links": [
+        { "href": "https://github.com/D3athSkulll/SMTP-Server", "icon": "github" }
+      ],
       "bullets": [
-        "Implemented a custom AWS EC2 instance to securely handle incoming emails using a self-managed infrastructure.",
-        "Integrated the instance with a custom domain via Cloudflare DNS by setting up isolated MX records, effectively masking the personal email address and enforcing strict receive-only protocols for enhanced security and privacy."
+        "Implemented a custom AWS EC2 instance to securely handle incoming emails using self-managed infrastructure.",
+        "Integrated a custom domain via Cloudflare DNS with isolated MX records, masking personal email and enforcing receive-only.",
+        "Used event-driven SMTP hooks on port 25 to stream and log inbound mail, achieving end-to-end visibility of mail flow."
       ]
     },
     {
@@ -124,13 +161,15 @@
       "subtitle": "A lightweight terminal text editor in Rust featuring efficient rendering and low-level control.",
       "from": "2025-02",
       "to": "2025-08",
-      "links": [{ "href": "https://github.com/D3athSkulll/PikaNote", "icon": "github" }],
+      "links": [
+        { "href": "https://github.com/D3athSkulll/PikaNote", "icon": "github" }
+      ],
       "bullets": [
-        "Implemented rich text editing features including insertion, deletion, line breaks, cursor navigation, and file I/O.",
-        "Built real-time terminal interaction using Crossterm, handling key events and dynamic cursor control responsively.",
-        "Implemented incremental screen rendering using queued terminal updates to minimize redraw overhead efficiently.",
-        "Developed bidirectional incremental search with live highlighting using an annotated string system for large buffers.",
-        "Designed a modular terminal UI with 3 components including editor view, message/command bar and a status bar."
+        "Implemented insert, delete, line split/merge and save-as with an unsaved-changes guard, achieving safe file I/O.",
+        "Built real-time terminal input using Crossterm key events and Unicode graphemes to achieve correct emoji/CJK editing.",
+        "Implemented incremental rendering via queued writes and cursor hiding to minimize redraws, achieving flicker-free updates.",
+        "Developed bidirectional wrap-around search with live highlighting via AnnotatedString, achieving quick navigation.",
+        "Designed a modular terminal UI with view, status and command bars and System/Move/Edit dispatch, easing extension."
       ]
     },
     {
@@ -140,10 +179,7 @@
       "from": "2026-01",
       "to": "2026-08",
       "links": [
-        {
-          "href": "https://alumni.iiitm.ac.in/directory",
-          "icon": "globe"
-        }
+        { "href": "https://alumni.iiitm.ac.in/directory", "icon": "globe" }
       ],
       "bullets": [
         "Handled and modified the MongoDB database containing 4500+ alumni records, preprocessing and restructuring raw data into consistent, searchable schemas.",
@@ -152,18 +188,15 @@
         "Cleaned and normalized large sets of alumni data before integrating them into the public directory, improving data consistency and reliability.",
         "Worked on the directory's data and search layer to support efficient discovery across batches, companies, expertise and other alumni attributes."
       ]
-},
+    },
     {
       "title": "IIITM Campus Marketplace",
-      "type": ["HCI","Collaboration"],
+      "type": ["HCI", "Collaboration"],
       "subtitle": "A campus marketplace prototype exploring HCI principles, user behaviour, and Neo-Brutalist interface design.",
       "from": "2026-02",
       "to": "2026-04",
       "links": [
-        {
-          "href": "https://github.com/D3athSkulll/IIITM-Campus-Marketplace",
-          "icon": "github"
-        }
+        { "href": "https://github.com/D3athSkulll/IIITM-Campus-Marketplace", "icon": "github" }
       ],
       "bullets": [
         "Listed everything from a black man to quirky items to our astonishing professor as 'products' — because obviously that was the most simplest to test a campus marketplace attracting 100+ users.",
@@ -175,15 +208,12 @@
     },
     {
       "title": "Secure UWCN Authentication Protocol",
-      "type": ["Cybersecurity","Communications","Collaboration"],
+      "type": ["Cybersecurity", "Communications", "Collaboration"],
       "subtitle": "Lightweight mutual authentication protocol for secure underwater wireless communication networks.",
       "from": "2026-02",
       "to": "2026-04",
       "links": [
-        {
-          "href": "https://github.com/D3athSkulll/Auth-Protocol-for-Secure-UWCN",
-          "icon": "github"
-        }
+        { "href": "https://github.com/D3athSkulll/Auth-Protocol-for-Secure-UWCN", "icon": "github" }
       ],
       "bullets": [
         "Implemented and simulated a lightweight multi-hop authentication protocol for underwater networks spanning sensors, submarines, buoys, satellites and a base station.",
@@ -195,15 +225,12 @@
     },
     {
       "title": "LunarTriGSM",
-      "type": ["Image Processing","Collaboration"],
+      "type": ["Image Processing", "Collaboration"],
       "subtitle": "Triangle-based lunar crater matching for precision terrain-relative navigation.",
       "from": "2026-02",
       "to": "2026-04",
       "links": [
-        {
-          "href": "https://github.com/D3athSkulll/lunar_crater_detection/tree/main",
-          "icon": "github"
-        }
+        { "href": "https://github.com/D3athSkulll/lunar_crater_detection/tree/main", "icon": "github" }
       ],
       "bullets": [
         "Extended a triangle-based crater matching algorithm using the LRO NAC dataset with 13,453 training and 9,797 test crater annotations across 20 lunar images.",
@@ -216,15 +243,12 @@
     },
     {
       "title": "ChurnAware",
-      "type": ["Collaboration","ML"],
+      "type": ["Collaboration", "ML"],
       "subtitle": "Sentiment-aware customer churn prediction and retention optimization platform.",
       "from": "2025-09",
       "to": "2025-11",
       "links": [
-        {
-          "href": "https://github.com/D3athSkulll/ChurnAware",
-          "icon": "github"
-        }
+        { "href": "https://github.com/D3athSkulll/ChurnAware", "icon": "github" }
       ],
       "bullets": [
         "Built a churn prediction pipeline using RFM/R+FMD features, customer behaviour and review sentiment to identify customers at risk of leaving.",
@@ -236,23 +260,14 @@
     },
     {
       "title": "YatraMitra",
-      "type": ["Full Stack","Collaboration"],
+      "type": ["Full Stack", "Collaboration"],
       "subtitle": "A full-stack travel booking platform for train, flight and bus ticket reservations.",
       "from": "2024-08",
       "to": "2024-11",
       "links": [
-        {
-          "href": "https://github.com/D3athSkulll/yatramitra-frontend",
-          "icon": "github"
-        },
-        {
-          "href": "https://github.com/D3athSkulll/yatramitra-backend",
-          "icon": "github"
-        },
-        {
-          "href": "https://yatramitra.vercel.app/views/homepage.html",
-          "icon": "globe"
-        }
+        { "href": "https://github.com/D3athSkulll/yatramitra-frontend", "icon": "github" },
+        { "href": "https://github.com/D3athSkulll/yatramitra-backend", "icon": "github" },
+        { "href": "https://yatramitra.vercel.app/views/homepage.html", "icon": "globe" }
       ],
       "bullets": [
         "Collaborated on a full-stack travel booking platform supporting train, flight and bus reservations with authentication and responsive user flows.",
@@ -261,57 +276,48 @@
         "Structured the backend with separate routes, models, middleware and database connection layers to keep the application modular and maintainable.",
         "Designed a responsive frontend with interactive navigation, booking forms and a media-driven landing page for a smoother travel-booking experience."
       ]
-  },
-  {
-  "title": "Hardware Projects",
-  "type": ["Embedded Systems", "Collaboration"],
-  "subtitle": "Embedded hardware projects involving sensors, real-time control, telemetry and embedded ML.",
-  "from": "2024-01",
-  "to": "2024-05",
-  "links": [
-    {
-      "href": "https://github.com/D3athSkulll/avionics_telemetry_tool",
-      "icon": "github"
     },
     {
-      "href": "https://github.com/D3athSkulll/AI-Based-Rotten-Fruit-Segregator",
-      "icon": "github"
+      "title": "Hardware Projects",
+      "type": ["Embedded Systems", "Collaboration"],
+      "subtitle": "Embedded hardware projects involving sensors, real-time control, telemetry and embedded ML.",
+      "from": "2024-01",
+      "to": "2026-04",
+      "links": [
+        { "href": "https://github.com/D3athSkulll/avionics_telemetry_tool", "icon": "github" },
+        { "href": "https://github.com/D3athSkulll/AI-Based-Rotten-Fruit-Segregator", "icon": "github" },
+        { "href": "https://drive.google.com/file/d/1zE6Aj0hGs_-uRSeE9Eacwmo7N6ySRAQj/view?usp=sharing", "icon": "google-drive" }
+      ],
+      "bullets": [
+        "Built an avionics telemetry tool processing 100+ records, with validation, filtering and anomaly detection for 15+ telemetry issues.",
+        "Developed a gesture-controlled Glove Mouse using ESP32 and MPU6050, mapping gyroscope data to real-time cursor movement.",
+        "Built an Arduino-based rotten fruit segregation system using ML classification and servo-driven actuation for automated sorting."
+      ]
     },
     {
-      "href": "https://drive.google.com/file/d/1zE6Aj0hGs_-uRSeE9Eacwmo7N6ySRAQj/view?usp=sharing",
-      "icon": "google-drive"
+      "title": "KoinX Reconciliation Engine",
+      "type": "Backend",
+      "subtitle": "Transaction reconciliation engine built with Node.js, Express.js and MongoDB.",
+      "from": "2026-05",
+      "to": "2026-05",
+      "links": [
+        { "href": "https://github.com/D3athSkulll/Koinx", "icon": "github" },
+        { "href": "https://koinx-m5v4.onrender.com/", "icon": "globe" }
+      ],
+      "bullets": [
+        "Built a transaction reconciliation engine that ingests, validates, normalizes and reconciles user and exchange CSV data.",
+        "Implemented matching with timestamp and quantity tolerances, categorizing transactions into MATCHED, CONFLICTING, USER_ONLY and EXCHANGE_ONLY.",
+        "Added duplicate detection and validation for missing fields, invalid quantities, timestamps and transaction prices while retaining invalid records for traceability.",
+        "Developed reporting APIs for reconciliation summaries, unmatched transactions and downloadable CSV reports, with results persisted in MongoDB.",
+        "Deployed the Node.js and Express.js backend on Render with MongoDB Atlas for persistent transaction and reconciliation data."
+      ]
     }
-  ],
-  "bullets": [
-    "Built an avionics telemetry tool processing 100+ records, with validation, filtering and anomaly detection for 15+ telemetry issues.",
-    "Developed a gesture-controlled Glove Mouse using ESP32 and MPU6050, mapping gyroscope data to real-time cursor movement.",
-    "Built an Arduino-based rotten fruit segregation system using ML classification and servo-driven actuation for automated sorting."
-  ]
-},
-{
-  "title": "KoinX Reconciliation Engine",
-  "type": "Backend",
-  "subtitle": "Transaction reconciliation engine built with Node.js, Express.js and MongoDB.",
-  "from": "2026-01",
-  "to": "2026-02",
-  "links": [
-    {
-      "href": "https://github.com/D3athSkulll/Koinx",
-      "icon": "github"
-    }
-  ],
-  "bullets": [
-    "Built a transaction reconciliation engine that ingests, validates, normalizes and reconciles user and exchange CSV data.",
-    "Implemented matching with timestamp and quantity tolerances, categorizing transactions into MATCHED, CONFLICTING, USER_ONLY and EXCHANGE_ONLY.",
-    "Added duplicate detection and validation for missing fields, invalid quantities, timestamps and transaction prices while retaining invalid records for traceability.",
-    "Developed reporting APIs for reconciliation summaries, unmatched transactions and downloadable CSV reports, with results persisted in MongoDB.",
-    "Deployed the Node.js and Express.js backend on Render with MongoDB Atlas for persistent transaction and reconciliation data."
-  ]
-}
   ],
   "achievements": [
-    "Overall Winner of Webkriti 2024, organised by AASF for developing Yatramitra, a travel ticket booking platform.",
-    "Secured 3rd position in Product Management Track of AASF Winter Projects, 2025."
+    "Overall Winner of Webkriti 2024, organised by AASF, for developing Yatramitra, a travel ticket booking platform.",
+    "Secured 3rd position in Product Management Track of AASF Winter Projects, 2025.",
+    "Achieved 4th rank in the WJPS-4 DSA Contest, organised by AASF, among all participants at ABV-IIITM Gwalior.",
+    "Solved 200+ DSA and SQL problems on LeetCode and other platforms.",
   ],
   "positions": [
     {
@@ -369,7 +375,7 @@
         "All India Rank: 884"
       ]
     },
-        {
+    {
       "title": "BITSAT 2023",
       "bullets": [
         "Score: 276/390"
@@ -420,38 +426,80 @@
     }
   ],
   "skills": [
-    { "category": "Systems Programming", "roles": ["Systems", "SDE"], "items": ["Rust", "Zig", "Golang", "JavaScript", "C++", "C", "Python"] },
-    { "category": "Backend Frameworks", "roles": ["Backend", "SDE"], "items": ["Axum", "Tokio", "Reqwest", "Node.js", "Express.js", "Redis", "Kafka", "REST APIs", "Websockets", "Webhooks"] },
-    { "category": "Databases and ORM", "roles": ["Backend", "SDE"], "items": ["SQL", "PostgreSQL", "MongoDB", "Diesel", "Sqlx", "SurrealDB", "Neo4j"] },
-    { "category": "DevOps", "roles": ["Cloud", "SDE"], "items": ["Docker", "CI/CD", "Amazon Web Services", "AWS Lambda", "AWS EC2", "AWS S3"] },
-    { "category": "AI/ML", "roles": ["ML"], "items": ["MCP", "Vector Embeddings", "Transformers", "LLMS", "Predictive Load Forecasting"] },
-    { "category": "Development Tools", "roles": ["SDE", "Systems", "Backend"], "items": ["Git", "GitHub", "Gitlab", "Claude Code", "Arch Linux", "Postman", "HTML", "TailwindCSS", "React"] },
-    { "category": "Embedded Systems", "roles": ["Systems","Embedded"], "items": ["ABI", "RTOS", "GDB", "QEMU", "CMake"] },
-    { "category": "Other Tools", "roles": ["Others"], "items": ["Canva", "Photoshop", "Figma", "Notion"] },
-    { "category": "Rust Ecosystem", "roles": ["Rust"], "items": ["Axum", "Tokio", "Serde", "Reqwest", "SQLx", "Diesel", "SurrealDB", "Tower", "Tracing", "Anyhow", "Clap", "Ratatui", "Crossterm"] }
+    {
+      "category": "Systems Programming",
+      "roles": ["Systems", "SDE"],
+      "items": ["Rust", "Zig", "Golang", "JavaScript", "C++", "C", "Python"]
+    },
+    {
+      "category": "Backend Frameworks",
+      "roles": ["Backend", "SDE"],
+      "items": ["Axum", "Tokio", "Reqwest", "Node.js", "Express.js", "Redis", "Kafka", "REST APIs", "Websockets", "Webhooks"]
+    },
+    {
+      "category": "Databases and ORM",
+      "roles": ["Backend", "SDE"],
+      "items": ["SQL", "PostgreSQL", "MongoDB", "Diesel", "Sqlx", "SurrealDB", "Neo4j"]
+    },
+    {
+      "category": "DevOps",
+      "roles": ["Cloud", "SDE"],
+      "items": ["Docker", "CI/CD", "GitHub Actions", "Amazon Web Services", "AWS Lambda", "AWS EC2", "AWS S3", "Google Cloud"]
+    },
+    {
+      "category": "AI/ML",
+      "roles": ["ML"],
+      "items": ["MCP", "Vector Embeddings", "Transformers", "LLMs", "Inference Engineering", "Vertex AI", "Predictive Load Forecasting"]
+    },
+    {
+      "category": "Development Tools",
+      "roles": ["SDE", "Systems", "Backend"],
+      "items": ["Git", "GitHub", "Gitlab", "Claude Code", "Arch Linux", "NeoVim", "Postman", "HTML", "TailwindCSS", "React"]
+    },
+    {
+      "category": "Embedded Systems",
+      "roles": ["Systems", "Embedded"],
+      "items": ["ABI", "RTOS", "GDB", "QEMU", "CMake", "LLVM", "Ninja"]
+    },
+    {
+      "category": "Other Tools",
+      "roles": ["Others"],
+      "items": ["Canva", "Photoshop", "Figma", "Notion"]
+    },
+    {
+      "category": "Rust Ecosystem",
+      "roles": ["Rust"],
+      "items": ["Axum", "Tokio", "Serde", "Reqwest", "SQLx", "Diesel", "SurrealDB", "Tower", "Tracing", "Anyhow", "Clap", "Ratatui", "Crossterm"]
+    }
   ],
   "designs": [
     {
       "title": "Abhishar V15 — Magazine Cover",
       "kind": "Print",
       "description": "Official cover for Abhishar V15, the annual magazine of ABV-IIITM Gwalior published by AASF. A retro 90s-gaming collage: CRT, cartridges and movie/game posters framing a kid at a console. Lots of stuff with deep meanings embedded along the way.",
-      "links": [{ "href": "https://drive.google.com/file/d/1fdigo_dEYjXwMMUR1u10AvtMQg6y0C1u/view", "icon": "globe" }]
+      "links": [
+        { "href": "https://drive.google.com/file/d/1fdigo_dEYjXwMMUR1u10AvtMQg6y0C1u/view", "icon": "globe" }
+      ]
     },
     {
       "title": "IEEE Student Branch — Event Collateral",
       "kind": "Brand",
       "description": "Promotional Designs, Banners and Merch for IEEE Student Branch events and conferences as Technical & Design Lead.",
-      "links": [{"href": "https://drive.google.com/drive/folders/1UlbPh1qKcNh-uvXscu74LV2vEtYSNy11?usp=sharing", "icon":"google-drive"}]
+      "links": [
+        { "href": "https://drive.google.com/drive/folders/1UlbPh1qKcNh-uvXscu74LV2vEtYSNy11?usp=sharing", "icon": "google-drive" }
+      ]
     },
     {
       "title": "Portfolio Website",
       "kind": "UI / UX",
       "description": "This site: an arcade-cabinet skin and a terminal/editor skin over one JSON dataset.",
-      "links": [{ "href": "https://github.com/D3athSkulll", "icon": "github" }]
+      "links": [
+        { "href": "https://github.com/D3athSkulll", "icon": "github" }
+      ]
     }
   ],
   "resume": {
-    "downloads": [  
+    "downloads": [
       { "role": "SDE", "label": "SDE / Backend", "href": "https://github.com/D3athSkulll/Portfolio/tree/main/content/resumes/Shivam_Resume_SDE.pdf" },
       { "role": "Embedded", "label": "Embedded / Low-Level", "href": "https://github.com/D3athSkulll/Portfolio/tree/main/content/resumes/Shivam_Resume_Embedded.pdf" }
     ],

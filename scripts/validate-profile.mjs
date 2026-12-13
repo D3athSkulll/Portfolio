@@ -42,7 +42,10 @@ for (const key of ["experience", "projects"]) {
   ok(isArr(data[key]) && data[key].length > 0, `${key} must be a non-empty array`);
   for (const [i, it] of (data[key] ?? []).entries()) {
     ok(isStr(it.title), `${key}[${i}].title required`);
-    ok(ym.test(it.from) && ym.test(it.to), `${key}[${i}] from/to must be YYYY-MM`);
+    ok(
+      ym.test(it.from) && (it.to == null || ym.test(it.to)),
+      `${key}[${i}] from must be YYYY-MM; to must be YYYY-MM or omitted (= Present)`,
+    );
     ok(isArr(it.bullets) && it.bullets.every(isStr), `${key}[${i}].bullets must be strings`);
     ok(
       it.type === undefined ||

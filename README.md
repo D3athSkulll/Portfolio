@@ -34,8 +34,8 @@ A personal portfolio with **three skins over one dataset**:
   retry. **Mouse or touch** — drag to move, tap to fire/release. Everything
   freezes under
   `prefers-reduced-motion` and is **code-split** so the weight only loads on the
-  SPACE theme. See [`frontend/src/components/SpaceScene.tsx`](frontend/src/components/SpaceScene.tsx)
-  + [`frontend/src/components/spaceGames.ts`](frontend/src/components/spaceGames.ts).
+  SPACE theme. See [`frontend/src/themes/space/`](frontend/src/themes/space/). On phones the ambient
+  skirmish is hidden; the game only draws after tapping **▸ PLAY GAME**.
 
 A switch in the top bar flips between them; all render the **same content**. A
 theme-aware boot loader (in [`frontend/index.html`](frontend/index.html)) shows
@@ -43,7 +43,7 @@ until the profile data loads. Each theme also carries its own **scrollbars,
 cursors, text-selection colours and scroll behaviour** (RETRO: chunky
 neobrutalist bar + gold pixel arrow, snappy scroll; VIM: thin quiet bar + lime
 block caret, smooth; SPACE: cyan cockpit rail + reticle cursor, smooth) — all in
-[`frontend/src/index.css`](frontend/src/index.css), honouring
+that theme's folder under [`frontend/src/themes/`](frontend/src/themes/README.md), honouring
 `prefers-reduced-motion`.
 
 | | |
@@ -223,7 +223,7 @@ is open at a time.
 
 ```bash
 cargo test --manifest-path backend/Cargo.toml   # unit tests + ts-rs binding export
-(cd frontend && npm run e2e)                     # Playwright smoke: every route × both themes, blog, 404
+(cd frontend && npm run e2e)                     # Playwright smoke: every route × every theme, blog, 404
 npm run lighthouse                               # Perf & A11y budget (>= 0.9 on / and /blog)
 ```
 

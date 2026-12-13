@@ -107,7 +107,9 @@ pub struct Entry {
     #[serde(default)]
     pub subtitle: Option<String>,
     pub from: String,
-    pub to: String,
+    /// Omit for an ongoing role — the UI shows "Present".
+    #[serde(default)]
+    pub to: Option<String>,
     #[serde(default)]
     pub location: Option<String>,
     #[serde(default)]

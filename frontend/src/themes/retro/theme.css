@@ -1,0 +1,83 @@
+/* RETRO — neobrutalist / arcade */
+:root[data-theme="retro"] {
+  --bg: #0c0a12;
+  --panel: #efe9d8;
+  --panel-2: #e2dbc4;
+  --panel-fg: #171310;
+  --ink: #efe9d8;
+  --muted: #7c6f57;
+  --accent: #ff3b1f;
+  --accent-2: #ff8b0e;
+  --link: #164cc4;
+  --border: #171310;
+  --hud: #25bb40;
+  --banner-bg: #14101d;
+  --banner-fg: #ffd23f;
+  --font-body: "Chakra Petch", "Trebuchet MS", system-ui, sans-serif;
+  --font-mono: "Jersey 15", "Silkscreen", "Chakra Petch", ui-monospace, monospace;
+  --font-display: "Brutal Pro", "Arial Black", Impact, sans-serif;
+}
+
+:root[data-theme="retro"] body {
+  /* Neobrutalism: flat dark ground split on a hard diagonal, a fine dot grid and
+     a coarser blueprint grid over it. No motion, no images. Hard-bordered cream
+     panels carry the contrast. */
+  background-color: #141019;
+  background-image:
+    linear-gradient(135deg, #17131f 0 44%, #110d18 44% 100%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.05) 1.5px, transparent 1.6px),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 26px 26px, 132px 132px, 132px 132px;
+  background-attachment: fixed;
+}
+
+:root[data-theme="retro"] .prose pre { background: #16120e; color: #efe9d8; }
+
+/* RETRO is meant to feel mechanical / instant */
+:root[data-theme="retro"] { scroll-behavior: auto; }
+
+:root[data-theme="retro"] * { scrollbar-width: auto; scrollbar-color: #ff8b0e #14101d; }
+
+/* RETRO — chunky neobrutalist */
+:root[data-theme="retro"] ::-webkit-scrollbar { width: 16px; height: 16px; }
+:root[data-theme="retro"] ::-webkit-scrollbar-track {
+  background: #14101d;
+  border-left: 3px solid #000;
+}
+:root[data-theme="retro"] ::-webkit-scrollbar-thumb {
+  background: #ff8b0e;
+  border: 3px solid #000;
+  border-radius: 0;
+  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.35);
+}
+:root[data-theme="retro"] ::-webkit-scrollbar-thumb:hover { background: #ff3b1f; }
+:root[data-theme="retro"] ::-webkit-scrollbar-thumb:active { background: #ffd23f; }
+:root[data-theme="retro"] ::-webkit-scrollbar-button {
+  height: 16px;
+  background: #ffd23f;
+  border: 3px solid #000;
+}
+
+:root[data-theme="retro"] ::selection { background: #000; color: #ffd23f; }
+
+:root[data-theme="retro"] { caret-color: #ff3b1f; accent-color: #ff8b0e; }
+
+:root[data-theme="retro"] body {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M4 2 L4 21 L9 16 L12.5 24 L16 22.5 L12.5 15 L20 15 Z' fill='%23ffd23f' stroke='%23000' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+      3 2,
+    auto;
+}
+
+:root[data-theme="retro"] a,
+:root[data-theme="retro"] button:not(:disabled),
+:root[data-theme="retro"] summary,
+:root[data-theme="retro"] label,
+:root[data-theme="retro"] [role="button"],
+:root[data-theme="retro"] .cursor-pointer {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M4 2 L4 21 L9 16 L12.5 24 L16 22.5 L12.5 15 L20 15 Z' fill='%23ff3b1f' stroke='%23000' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+      3 2,
+    pointer;
+}

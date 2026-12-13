@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { Fragment, useEffect, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { routes } from "../routes.config";
 import { THEMES, useTheme } from "../theme";
@@ -33,7 +33,7 @@ const TICKER = [
 function ThemeSwitch() {
   const { theme, setTheme } = useTheme();
   return (
-    <div className="inline-flex items-stretch overflow-hidden border-2 retro:border-[#0b0810] retro:shadow-[4px_4px_0_#ff3b1f] vim:border-line font-mono text-[11px]">
+    <div className="flex max-w-full flex-wrap items-stretch justify-center overflow-hidden border-2 retro:border-[#0b0810] retro:shadow-[4px_4px_0_#ff3b1f] vim:border-line font-mono text-[11px]">
       <span className="flex items-center bg-[var(--banner-bg)] px-2.5 tracking-widest text-[var(--banner-fg)] vim:bg-transparent vim:text-accent2">
         WANNA SEE MAGIC?
       </span>
@@ -44,7 +44,7 @@ function ThemeSwitch() {
           aria-pressed={theme === t.id}
           className={`border-l-2 retro:border-black vim:border-line px-3.5 py-1.5 tracking-wider transition-colors ${
             theme === t.id
-              ? "bg-accent font-bold text-black retro:text-white vim:text-[#0d0f16]"
+              ? "bg-accent font-bold text-black retro:text-white vim:text-[var(--on-accent)]"
               : "bg-panel2 text-fg retro:text-black/80 vim:bg-transparent vim:text-muted"
           }`}
         >
@@ -56,7 +56,7 @@ function ThemeSwitch() {
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
-  const { theme } = useTheme();
+  const { def } = useTheme();
   const { data } = useProfile();
   const loc = useLocation();
 
@@ -64,17 +64,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     (r) => r.path === loc.pathname || (r.path !== "/" && loc.pathname.startsWith(r.path)),
   );
   const fileLabel =
-    idx >= 0
-      ? theme === "space"
-        ? routes[idx].space
-        : routes[idx].file
-      : loc.pathname === "/"
-        ? theme === "space"
-          ? "CREW.BIO"
-          : "ABOUT_ME.TXT"
-        : theme === "space"
-          ? "SIGNAL.LOST"
-          : "404.ERR";
+    idx >= 0 ? def.fileName(routes[idx]) : loc.pathname === "/" ? def.homeFile : def.notFoundFile;
   const activeColor = idx >= 0 ? routes[idx].color : "#ff8a1e";
 
   useEffect(() => {
@@ -95,11 +85,11 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       <header className="relative z-10 mt-3 overflow-hidden border-4 retro:border-accent retro:bg-[var(--banner-bg)] retro:p-5 vim:border-0 vim:bg-transparent vim:p-2 text-center">
         <p className="m-0 font-mono font-semibold tracking-[0.12em] text-[clamp(1rem,3.2vw,1.6rem)] retro:text-[#ffd23f] vim:text-fg space:font-body space:tracking-[0.28em] space:text-hud space:text-[clamp(0.8rem,2.6vw,1.1rem)]">
-          {theme === "space" ? "CREW MEMBER · " : "Hi, I am "}
+          {def.greeting}
           <span className="banner-sub font-bold text-accent2 retro:text-white vim:text-accent space:text-accent">
             {data?.profile.name ?? "Shivam Deolankar"}
           </span>
-          {theme === "space" ? " · CALLSIGN" : ", aka"}
+          {def.aka}
         </p>
         <h1 className="wordmark m-0 mt-2 uppercase leading-[0.9] text-[clamp(2.3rem,9vw,5.25rem)] vim:text-[clamp(2rem,7vw,3.6rem)] tracking-[0.02em]">
           D3ATHSKULLL
@@ -130,19 +120,15 @@ export default function Layout({ children }: { children: ReactNode }) {
             style={{ ["--frame" as string]: activeColor }}
             className="scanlines space-chamfer space-panel overflow-hidden border-2 transition-[box-shadow] duration-300 retro:border-[3px] retro:border-[#0b0810] retro:shadow-[10px_10px_0_var(--frame)] vim:border vim:border-line vim:rounded"
           >
-            <div className="flex items-center justify-between gap-2 border-b-2 retro:border-black bg-[var(--banner-bg)] px-2.5 py-1.5 font-mono text-[13px] uppercase tracking-wider text-[var(--banner-fg)] vim:border-line vim:bg-[#050707] vim:text-accent2">
+            <div className="flex items-center justify-between gap-2 border-b-2 retro:border-black bg-[var(--banner-bg)] px-2.5 py-1.5 font-mono text-[13px] uppercase tracking-wider text-[var(--banner-fg)] vim:border-line vim:bg-[var(--chrome-bg)] vim:text-accent2">
               <span>
-                {theme === "vim"
-                  ? "~/shivam/"
-                  : theme === "space"
-                    ? "SYS://GROUND-CONTROL/"
-                    : "C:\\USERS\\D3ATHSKULLL\\"}
+                {def.pathPrefix}
                 {fileLabel}
               </span>
               <span className="flex items-center gap-1.5">
-                {theme === "space" && (
-                  <span className="mr-1 hidden font-mono text-[11px] tracking-[0.2em] text-hud sm:inline">
-                    TELEMETRY&nbsp;NOMINAL
+                {def.titlebarStatus && (
+                  <span className="mr-1 hidden whitespace-nowrap font-mono text-[11px] tracking-[0.2em] text-hud sm:inline">
+                    {def.titlebarStatus}
                   </span>
                 )}
                 <i className="space-led inline-block size-2.5 border retro:border-black vim:rounded-full vim:border-muted" />
@@ -162,33 +148,19 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       <div className="mt-auto pt-6">
         <div className="space-chamfer space-panel relative z-0 flex justify-between gap-3 border retro:border-2 retro:border-accent2 retro:bg-black retro:text-hud vim:border-line space:border-accent2/40 bg-panel2 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-widest text-muted">
-          {theme === "space" ? (
-            <>
-              <span>
-                LIFE SUPPORT: <span className="text-hud">NOMINAL</span> &nbsp;|&nbsp; CREW:{" "}
-                <span className="text-hud">1 ABOARD</span> &nbsp;|&nbsp; LINK:{" "}
-                <span className="text-hud">DSN ▸ LOCKED</span>
-              </span>
-              <span>MET T+ 00:14:22</span>
-            </>
-          ) : (
-            <>
-              <span>
-                UPTIME: <span className="text-accent retro:text-[#ffd23f]">99.9%</span> &nbsp;|&nbsp; USER:{" "}
-                <span className="text-accent retro:text-[#ffd23f]">D3athSkulll.dev</span>{" "}
-                &nbsp;|&nbsp; NET: <span className="text-accent retro:text-[#ffd23f]">CONNECTED</span>
-              </span>
-              <span>V1.0.5-STABLE</span>
-            </>
-          )}
+          <span>
+            {def.statusBar.items.map(([label, value], i) => (
+              <Fragment key={label}>
+                {i > 0 && <> &nbsp;|&nbsp; </>}
+                {label}:{" "}
+                <span className="text-accent retro:text-[#ffd23f] space:text-hud">{value}</span>
+              </Fragment>
+            ))}
+          </span>
+          <span>{def.statusBar.right}</span>
         </div>
 
-        {theme === "space" && (
-          <p className="space-play-hint relative z-10 mt-2.5 hidden text-center font-mono text-[12px] uppercase tracking-[0.18em] text-accent2 sm:block">
-            ▸ <kbd>SPACE</kbd> hide UI &amp; play &nbsp;·&nbsp; <kbd>TAB</kbd> switch game
-            (invaders / breakout) &nbsp;·&nbsp; <kbd>ESC</kbd> return
-          </p>
-        )}
+        {def.Footnote && <def.Footnote />}
 
         <footer className="mt-2.5 text-center font-mono text-[13px] text-muted">
           © {new Date().getFullYear()} {data?.profile.name ?? ""} · {data?.meta.footerCredit ?? ""} ·

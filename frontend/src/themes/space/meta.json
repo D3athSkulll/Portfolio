@@ -1,0 +1,11 @@
+{
+  "id": "space",
+  "label": "SPACE",
+  "base": "vim",
+  "order": 3,
+  "boot": {
+    "bg": "#03060c",
+    "fg": "#39ff9e",
+    "text": "GROUND CONTROL ▮ ESTABLISHING UPLINK…"
+  }
+}

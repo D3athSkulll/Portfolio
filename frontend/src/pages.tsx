@@ -14,7 +14,8 @@ const ym = (s: string) => {
   const [y, m] = s.split("-");
   return `${MONTHS[Number(m)] ?? m} ${y}`;
 };
-const range = (a: string, b: string) => (a === b ? ym(a) : `${ym(a)} – ${ym(b)}`);
+const range = (a: string, b?: string | null) =>
+  !b ? `${ym(a)} – Present` : a === b ? ym(a) : `${ym(a)} – ${ym(b)}`;
 
 const LINK_LABELS: Record<string, string> = {
   github: "GitHub",
@@ -31,11 +32,11 @@ const catsOf = (e: { type?: string | string[] | null }): string[] =>
   e.type == null ? [] : Array.isArray(e.type) ? e.type : [e.type];
 
 /** Newest first: by `to`, then `from`, then title. */
-const byRecency = <T extends { from: string; to: string; title?: string; institution?: string }>(
+const byRecency = <T extends { from: string; to?: string | null; title?: string; institution?: string }>(
   a: T,
   b: T,
 ) =>
-  b.to.localeCompare(a.to) ||
+  (b.to ?? "9999-99").localeCompare(a.to ?? "9999-99") ||
   b.from.localeCompare(a.from) ||
   (a.title ?? a.institution ?? "").localeCompare(b.title ?? b.institution ?? "");
 
@@ -379,7 +380,7 @@ export function Resume() {
             key={r.role}
             href={r.href}
             download
-            className="flex min-w-[230px] items-center gap-3 border-2 !text-black no-underline retro:border-[#0b0810] retro:bg-accent2 retro:shadow-[6px_6px_0_#0b0810] vim:rounded vim:border-line vim:!bg-accent px-4 py-3"
+            className="flex min-w-[230px] items-center gap-3 border-2 !text-black vim:!text-[var(--on-accent)] no-underline retro:border-[#0b0810] retro:bg-accent2 retro:shadow-[6px_6px_0_#0b0810] vim:rounded vim:border-line vim:!bg-accent px-4 py-3"
           >
             <FileText size={20} className="shrink-0" />
             <span className="flex flex-col items-start leading-tight">
@@ -505,7 +506,7 @@ function ContactForm({ mailto }: { mailto?: string }) {
     }
   };
   const field =
-    "mt-1 mb-3 block w-full border-2 retro:border-black vim:border vim:border-line bg-white retro:bg-[#fffdf5] vim:bg-[#0b0d13] px-2.5 py-2 font-[family-name:var(--font-code)] text-[13px] text-fg outline-none focus:outline focus:outline-2 focus:outline-accent2";
+    "mt-1 mb-3 block w-full border-2 retro:border-black vim:border vim:border-line bg-white retro:bg-[#fffdf5] vim:bg-[var(--field-bg)] px-2.5 py-2 font-[family-name:var(--font-code)] text-[13px] text-fg outline-none focus:outline focus:outline-2 focus:outline-accent2";
   return (
     <form onSubmit={submit}>
       {(["name:ENTER_NAME:[Type name here...]", "email:YOUR_EMAIL:[user@remote_host.net]", "message:MESSAGE_STRING:[Initiating text buffer...]"] as const).map(
@@ -535,7 +536,7 @@ function ContactForm({ mailto }: { mailto?: string }) {
           Buffer_Ready
         </span>
         <button
-          className="border-2 retro:border-black vim:border-line vim:rounded bg-accent2 retro:text-black vim:bg-accent vim:text-[#0d0f16] px-4 py-2 font-mono text-sm font-bold uppercase tracking-wider disabled:opacity-60"
+          className="border-2 retro:border-black vim:border-line vim:rounded bg-accent2 retro:text-black vim:bg-accent vim:text-[var(--on-accent)] px-4 py-2 font-mono text-sm font-bold uppercase tracking-wider disabled:opacity-60"
           disabled={state === "sending"}
         >
           {state === "sending" ? "TRANSMITTING..." : "TRANSMIT_DATA ▶"}
@@ -570,7 +571,7 @@ function Pager({
   const btn =
     "inline-flex h-9 min-w-9 items-center justify-center border-2 px-2.5 font-mono text-sm font-bold uppercase transition-colors " +
     "retro:border-[#0b0810] vim:border-line vim:rounded disabled:opacity-40 disabled:cursor-not-allowed";
-  const on = "bg-accent text-black retro:text-black vim:text-[#0d0f16]";
+  const on = "bg-accent text-black retro:text-black vim:text-[var(--on-accent)]";
   const off =
     "bg-transparent text-fg retro:text-black hover:bg-accent hover:text-black vim:hover:text-accent vim:hover:border-accent";
   return (
@@ -654,7 +655,7 @@ export function BlogIndex() {
     <>
       <SectionHead name="blog/" />
       <div className="mb-3 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-start">
-        <div className="flex h-10 items-center gap-2 border-2 retro:border-[#0b0810] vim:border vim:border-line bg-white retro:bg-[#fffdf5] vim:bg-[#0b0d13] px-2.5">
+        <div className="flex h-10 items-center gap-2 border-2 retro:border-[#0b0810] vim:border vim:border-line bg-white retro:bg-[#fffdf5] vim:bg-[var(--field-bg)] px-2.5">
           <Search size={15} strokeWidth={1.75} aria-hidden />
           <input
             value={q}

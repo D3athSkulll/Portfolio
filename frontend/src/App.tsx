@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import { useTheme } from "./theme";
@@ -21,16 +21,14 @@ import {
   NotFound,
 } from "./pages";
 
-// Space-theme background (star-field + canvas game). Mounted OUTSIDE <Layout> so
-// "press SPACE to play" can dim the portfolio without dimming the game. Code-split
-// so its weight only loads on the SPACE theme.
-const SpaceScene = lazy(() => import("./components/SpaceScene"));
-function SpaceGate() {
-  const { theme } = useTheme();
-  if (theme !== "space") return null;
+// Optional per-theme background. Mounted OUTSIDE <Layout> so it can dim the
+// portfolio (SPACE play mode) without dimming itself.
+function ThemeBackground() {
+  const { def } = useTheme();
+  if (!def.Background) return null;
   return (
     <Suspense fallback={null}>
-      <SpaceScene />
+      <def.Background />
     </Suspense>
   );
 }
@@ -38,7 +36,7 @@ function SpaceGate() {
 export default function App() {
   return (
     <BrowserRouter>
-      <SpaceGate />
+      <ThemeBackground />
       <Layout>
         <Routes>
           <Route path="/" element={<Home />} />

@@ -1,0 +1,11 @@
+{
+  "id": "retro",
+  "label": "RETRO",
+  "base": "retro",
+  "order": 2,
+  "boot": {
+    "bg": "#141019",
+    "fg": "#ffd23f",
+    "text": "▶ INSERT COIN — LOADING"
+  }
+}
