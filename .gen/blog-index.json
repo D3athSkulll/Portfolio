@@ -8,7 +8,9 @@
       "Poem",
       "Abhishar"
     ],
-    "cover": null
+    "cover": null,
+    "kind": "article",
+    "chapterCount": 0
   },
   {
     "title": "Race To Break",
@@ -21,7 +23,9 @@
       "Abhishar",
       "Geeks Corner"
     ],
-    "cover": null
+    "cover": null,
+    "kind": "article",
+    "chapterCount": 0
   },
   {
     "title": "Teaching a Forecaster Which Frequencies to Trust",
@@ -34,7 +38,9 @@
       "btp",
       "research"
     ],
-    "cover": "/blog-assets/band-attention/architecture-46c657b0.png"
+    "cover": "/blog-assets/band-attention/architecture-46c657b0.png",
+    "kind": "project",
+    "chapterCount": 5
   },
   {
     "title": "Finding My Ikigai...",
@@ -45,6 +51,8 @@
       "Lifescape",
       "Abhishar"
     ],
-    "cover": null
+    "cover": null,
+    "kind": "article",
+    "chapterCount": 0
   }
 ]

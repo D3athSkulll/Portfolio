@@ -33,7 +33,20 @@ export type Profile = Omit<GenProfile, "experience" | "projects"> & {
 };
 
 // Blog shapes are produced by the `bloggen` binary (see backend/src/blog.rs).
+export type BlogKind = "article" | "project";
+
+export interface Chapter {
+  slug: string;
+  title: string;
+  /** Sidebar depth, 1 = top level. */
+  level: number;
+  html: string;
+  toc: { level: number; text: string; id: string }[];
+}
+
 export interface BlogIndexEntry {
+  kind: BlogKind;
+  chapterCount: number;
   title: string;
   date: string;
   slug: string;
@@ -42,8 +55,10 @@ export interface BlogIndexEntry {
   cover: string | null;
 }
 
-export interface BlogPost extends BlogIndexEntry {
+export interface BlogPost extends Omit<BlogIndexEntry, "chapterCount"> {
   draft: boolean;
+  /** Projects only. */
+  chapters: Chapter[];
   /** Full post HTML (every page concatenated) — SEO / no-JS fallback. */
   html: string;
   /** Rendered HTML per page, split on page-break markers. Always length >= 1. */

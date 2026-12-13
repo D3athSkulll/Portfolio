@@ -36,6 +36,24 @@
 
 :root[data-theme="retro"] .prose pre { background: #16120e; color: #efe9d8; }
 
+/* faint retro doodles, like a chat wallpaper, drifting slowly */
+:root[data-theme="retro"] body::before {
+  content: "";
+  position: fixed;
+  inset: -40px;
+  z-index: 0;
+  pointer-events: none;
+  background: url("./doodles.svg") 0 0 / 320px 320px;
+  animation: retro-float 11s ease-in-out infinite alternate;
+}
+@keyframes retro-float {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(12px, -20px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="retro"] body::before { animation: none; }
+}
+
 /* RETRO is meant to feel mechanical / instant */
 :root[data-theme="retro"] { scroll-behavior: auto; }
 
@@ -84,18 +102,22 @@
     pointer;
 }
 
+/* cover-art lettering: red to yellow brush letters, black outline */
 :root[data-theme="retro"] .wordmark {
   font-family: var(--font-display);
   text-transform: uppercase;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.14em 0.2em 0.06em; /* room for the brush strokes, which the gradient would otherwise clip */
   transform: skewX(-9deg);
-  /* Street-Fighter block letters: gold face, orange->red->dark extrusion below,
-     thin dark top outline. Renders identically everywhere (no bg-clip tricks). */
-  color: #ffd85a;
-  text-shadow:
-    -1px -1px 0 #2a0f04, 1px -1px 0 #2a0f04,
-    0 1px 0 #ffb02e, 0 2px 0 #ff9422, 0 3px 0 #f5601b,
-    0 4px 0 #e23c17, 0 5px 0 #c22711, 0 6px 0 #9c160a,
-    0 7px 0 #7a0f06, 3px 10px 10px rgba(0, 0, 0, 0.5);
+  color: transparent;
+  background: linear-gradient(180deg, #d80d0d 0.2em, #f5340a 0.36em, #ff7a00 0.5em, #ffb800 0.62em, #ffe600 0.74em, #fff9b0 0.9em);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter:
+    drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000) drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000)
+    drop-shadow(5px 7px 0 rgba(0, 0, 0, 0.8));
 }
 :root[data-theme="retro"] .scanlines::after {
   content: "";
@@ -119,9 +141,37 @@
 :root[data-theme="retro"] .t-switcher-off {
   @apply text-black/80;
 }
+/* the original red box, lit like a CRT in a dark room: warm light behind the
+   title, fine scanlines over it and a soft spill around the frame */
 :root[data-theme="retro"] .t-header {
-  @apply border-accent bg-[var(--banner-bg)] p-5;
+  border: 4px solid var(--accent);
+  padding: 1.25rem;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse 50% 100% at 50% 68%, rgba(255, 150, 50, 0.16), transparent 100%),
+    var(--banner-bg);
+  box-shadow: 0 0 22px rgba(255, 120, 40, 0.18);
+  position: relative;
+  isolation: isolate; /* keeps the beams behind the text */
 }
+/* two soft spotlights from the top corners, aimed down at the title */
+:root[data-theme="retro"] .t-header::before,
+:root[data-theme="retro"] .t-header::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 62%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 10% 34% at 0% 0%, rgba(255, 230, 165, 0.32), transparent 100%),
+    conic-gradient(from 0deg at 0% 0%, transparent 92deg, rgba(255, 190, 95, 0.08) 101deg, rgba(255, 200, 110, 0.13) 109deg, rgba(255, 190, 95, 0.08) 117deg, transparent 128deg);
+  -webkit-mask-image: linear-gradient(100deg, #000 10%, transparent 92%);
+  mask-image: linear-gradient(100deg, #000 10%, transparent 92%);
+}
+:root[data-theme="retro"] .t-header::before { left: 0; }
+:root[data-theme="retro"] .t-header::after { right: 0; transform: scaleX(-1); }
 :root[data-theme="retro"] .t-greeting {
   @apply text-[#ffd23f];
 }
@@ -129,7 +179,7 @@
   @apply text-white;
 }
 :root[data-theme="retro"] .t-ticker {
-  @apply border-accent2;
+  border: 2px solid var(--accent-2);
 }
 :root[data-theme="retro"] .t-window {
   @apply border-[3px] border-[#0b0810] shadow-[10px_10px_0_var(--frame)];
@@ -138,8 +188,24 @@
   @apply border-black;
 }
 :root[data-theme="retro"] .t-led {
-  @apply border-black;
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 18px;
+  background: #e2dbc4;
+  color: #000;
+  border: 2px solid;
+  border-color: #fff #6b6455 #6b6455 #fff;
+  font-style: normal;
 }
+:root[data-theme="retro"] .t-led::after { display: block; content: ""; }
+:root[data-theme="retro"] button.t-led { padding: 0; line-height: 0; }
+:root[data-theme="retro"] button.t-led:active { border-color: #6b6455 #fff #fff #6b6455; }
+:root[data-theme="retro"] button.t-led:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
+:root[data-theme="retro"] .t-led:nth-of-type(1)::after { width: 8px; height: 2px; margin-top: 7px; background: #000; }
+:root[data-theme="retro"] .t-led:nth-of-type(2)::after { width: 9px; height: 8px; border: 1px solid #000; border-top-width: 3px; }
+:root[data-theme="retro"] .t-led:nth-of-type(3) { background: #ff3b1f; }
+:root[data-theme="retro"] .t-led:nth-of-type(3)::after { content: "\00d7"; font: 700 16px/1 Arial, sans-serif; color: #fff; }
 :root[data-theme="retro"] .t-statusbar {
   @apply border-2 border-accent2 bg-black text-hud;
 }
@@ -254,30 +320,20 @@
 :root[data-theme="retro"] .t-submit {
   @apply border-black text-black;
 }
-:root[data-theme="retro"] .t-pager {
-  @apply border-[#0b0810];
+
+/* arcade coin button */
+:root[data-theme="retro"] .t-blog {
+  background: #ffd23f; color: #171310; border: 3px solid #000; text-transform: uppercase;
+  box-shadow: inset 0 0 0 2px #ff3b1f, 6px 6px 0 #ff3b1f;
 }
-:root[data-theme="retro"] .t-pager-on {
-  @apply text-black;
-}
-:root[data-theme="retro"] .t-pager-off {
-  @apply text-black;
-}
-:root[data-theme="retro"] .t-search {
-  @apply border-[#0b0810] bg-[#fffdf5];
-}
-:root[data-theme="retro"] .t-post-row {
-  @apply border-black/60;
-}
-:root[data-theme="retro"] .t-post-date {
-  @apply font-body bg-black text-[#ffd23f];
-}
-:root[data-theme="retro"] .t-post-heading {
-  @apply text-black;
-}
-:root[data-theme="retro"] .t-post-meta {
-  @apply border-black/50 font-body;
-}
-:root[data-theme="retro"] .t-toc {
-  @apply border-accent2;
-}
+:root[data-theme="retro"] .t-blog-label { font-size: 1.2rem; }
+:root[data-theme="retro"] .t-blog-hint { font-weight: 700; letter-spacing: 0.16em; color: #a3170a; opacity: 1; }
+:root[data-theme="retro"] .t-blog:hover { background: #ff8b0e; transform: translate(2px, 2px); box-shadow: inset 0 0 0 2px #ffd23f, 4px 4px 0 #ff3b1f; }
+:root[data-theme="retro"] .t-blog:hover .t-blog-hint { color: #171310; }
+:root[data-theme="retro"] .t-blog:active { transform: translate(6px, 6px); box-shadow: inset 0 0 0 2px #ffd23f, 0 0 0 #ff3b1f; }
+
+/* maximized: the window fills the screen and scrolls inside */
+:root[data-theme="retro"] .t-window[data-window="max"] { position: fixed; inset: 8px; z-index: 40; display: flex; flex-direction: column; box-shadow: none; }
+:root[data-theme="retro"] .t-window[data-window="max"] > [data-panelbody] { flex: 1; min-height: 0; overflow-y: auto; }
+/* closed: what is left is the file on the desktop */
+:root[data-theme="retro"] .t-reopen { border: 3px solid #000; background: #ffd23f; color: #171310; padding: 10px 16px; font-family: var(--font-mono); text-transform: uppercase; box-shadow: 5px 5px 0 #ff3b1f; }

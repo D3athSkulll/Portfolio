@@ -214,30 +214,13 @@
 :root[data-theme="vim"] .t-submit {
   @apply border-line rounded bg-accent text-[var(--on-accent)];
 }
-:root[data-theme="vim"] .t-pager {
-  @apply border-line rounded;
+
+/* a command waiting to be run */
+:root[data-theme="vim"] .t-blog {
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1px dashed var(--accent); border-radius: 4px; text-align: left;
 }
-:root[data-theme="vim"] .t-pager-on {
-  @apply text-[var(--on-accent)];
-}
-:root[data-theme="vim"] .t-pager-off {
-  @apply hover:text-accent hover:border-accent;
-}
-:root[data-theme="vim"] .t-search {
-  @apply border border-line bg-[var(--field-bg)];
-}
-:root[data-theme="vim"] .t-post-row {
-  @apply border-line;
-}
-:root[data-theme="vim"] .t-post-date {
-  @apply text-accent;
-}
-:root[data-theme="vim"] .t-post-heading {
-  @apply text-accent;
-}
-:root[data-theme="vim"] .t-post-meta {
-  @apply border-line;
-}
-:root[data-theme="vim"] .t-toc {
-  @apply border-line;
-}
+:root[data-theme="vim"] .t-blog-label::after { content: "▌"; margin-left: 4px; animation: blink 1.3s step-end infinite; }
+:root[data-theme="vim"] .t-blog-hint { color: var(--muted); opacity: 1; }
+:root[data-theme="vim"] .t-blog:hover { background: var(--accent); color: var(--on-accent); border-style: solid; }
+:root[data-theme="vim"] .t-blog:hover .t-blog-hint { color: var(--on-accent); }

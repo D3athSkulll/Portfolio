@@ -17,6 +17,7 @@
     "blog:edit": "node scripts/blog.mjs edit",
     "blog:publish": "node scripts/blog.mjs publish",
     "blog:unpublish": "node scripts/blog.mjs unpublish",
+    "blog:add-chapter": "node scripts/blog.mjs add-chapter",
     "blog:add-image": "node scripts/blog.mjs add-image",
     "blog:rm-image": "node scripts/blog.mjs rm-image",
     "blog:rm": "node scripts/blog.mjs rm",

@@ -1,14 +1,15 @@
 //! Build-time static blog generator.
 //!
-//! Scans `content/blog/*/index.md`, renders each post, copies its images into
-//! `frontend/public/blog-assets/<slug>/`, and writes:
+//! Scans `content/blog/{articles,projects}/*/index.md`, renders each post,
+//! copies its images into `frontend/public/blog-assets/<slug>/`, and writes:
 //!   .gen/blog-index.json         — array of IndexEntry (newest first)
 //!   .gen/blog/<slug>.json        — full Post
 //!
 //! Pass `--dev` to include drafts.
 
-use portfolio_backend::blog::{render_post, IndexEntry};
+use portfolio_backend::blog::{render_post, IndexEntry, Kind};
 use portfolio_backend::{blog_assets_dir, content_root, gen_dir};
+use std::collections::HashSet;
 
 fn main() {
     let include_drafts = std::env::args().any(|a| a == "--dev");
@@ -27,37 +28,54 @@ fn run(include_drafts: bool) -> portfolio_backend::blog::Result<()> {
     std::fs::create_dir_all(gen.join("blog"))?;
     std::fs::create_dir_all(&assets)?;
 
-    let mut dirs: Vec<_> = std::fs::read_dir(&blog_dir)
-        .map(|rd| {
-            rd.filter_map(|e| e.ok())
-                .map(|e| e.path())
-                .filter(|p| p.join("index.md").is_file())
-                .collect::<Vec<_>>()
-        })
-        .unwrap_or_default();
-    dirs.sort();
-
     let mut index: Vec<IndexEntry> = Vec::new();
-    for dir in &dirs {
-        let post = render_post(dir, &assets)?;
-        if post.front_matter.draft && !include_drafts {
-            println!("skip (draft): {}", post.front_matter.slug);
-            continue;
+    let mut slugs = HashSet::new();
+    for (folder, kind) in [("articles", Kind::Article), ("projects", Kind::Project)] {
+        let mut dirs: Vec<_> = std::fs::read_dir(blog_dir.join(folder))
+            .map(|rd| {
+                rd.filter_map(|e| e.ok())
+                    .map(|e| e.path())
+                    .filter(|p| p.join("index.md").is_file())
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default();
+        dirs.sort();
+
+        for dir in &dirs {
+            let post = render_post(dir, &assets, kind)?;
+            let fm = &post.front_matter;
+            if fm.draft && !include_drafts {
+                println!("skip (draft): {}", fm.slug);
+                continue;
+            }
+            if !slugs.insert(fm.slug.clone()) {
+                return Err(format!("duplicate slug: {}", fm.slug).into());
+            }
+            index.push(IndexEntry {
+                title: fm.title.clone(),
+                date: fm.date.clone(),
+                slug: fm.slug.clone(),
+                summary: fm.summary.clone(),
+                tags: fm.tags.clone(),
+                cover: fm.cover.clone(),
+                kind,
+                chapter_count: post.chapters.len() as u32,
+            });
+            std::fs::write(
+                gen.join("blog").join(format!("{}.json", fm.slug)),
+                serde_json::to_vec_pretty(&post)?,
+            )?;
+            println!("rendered: {folder}/{}", fm.slug);
         }
-        let fm = &post.front_matter;
-        index.push(IndexEntry {
-            title: fm.title.clone(),
-            date: fm.date.clone(),
-            slug: fm.slug.clone(),
-            summary: fm.summary.clone(),
-            tags: fm.tags.clone(),
-            cover: fm.cover.clone(),
-        });
-        std::fs::write(
-            gen.join("blog").join(format!("{}.json", fm.slug)),
-            serde_json::to_vec_pretty(&post)?,
-        )?;
-        println!("rendered: {}", fm.slug);
+    }
+
+    // Drop JSON left behind by deleted, renamed or unpublished posts.
+    for entry in std::fs::read_dir(gen.join("blog"))?.filter_map(|e| e.ok()) {
+        let path = entry.path();
+        let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("");
+        if path.extension().is_some_and(|x| x == "json") && !slugs.contains(stem) {
+            std::fs::remove_file(&path)?;
+        }
     }
 
     index.sort_by(|a, b| b.date.cmp(&a.date));

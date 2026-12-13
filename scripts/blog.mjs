@@ -5,7 +5,11 @@
 //   npm run blog
 //
 // Or use it as a plain command:
-//   node scripts/blog.mjs new "Post Title"
+//   node scripts/blog.mjs new "Post Title"              # an article
+//   node scripts/blog.mjs new "Project Name" --project  # a project (chapters)
+//   node scripts/blog.mjs add-chapter <slug> "Title" [--under <number>]
+//
+// Posts live in content/blog/articles/ and content/blog/projects/.
 //   node scripts/blog.mjs list
 //   node scripts/blog.mjs edit <slug>
 //   node scripts/blog.mjs publish <slug>        # clears draft:
@@ -30,18 +34,34 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BLOG_DIR = join(ROOT, "content", "blog");
 const NO_GEN = process.argv.includes("--no-gen");
 
+const KINDS = ["articles", "projects"];
+const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
+/** Every post folder as { dir, name, kind }. */
+const postDirs = () =>
+  KINDS.flatMap((kind) => {
+    const root = join(BLOG_DIR, kind);
+    if (!isDir(root)) return [];
+    return readdirSync(root)
+      .map((name) => ({ dir: join(root, name), name, kind }))
+      .filter((p) => isDir(p.dir));
+  });
+/** index.md plus, for projects, the chapter files. */
+const markdownFiles = (dir) => readdirSync(dir).filter((f) => f.endsWith(".md")).sort();
+
 const slugify = (s) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const today = () => new Date().toISOString().slice(0, 10);
 
 function findPostDir(slug) {
-  if (!existsSync(BLOG_DIR)) return null;
-  for (const name of readdirSync(BLOG_DIR)) {
-    const p = join(BLOG_DIR, name);
-    if (statSync(p).isDirectory() && (name === slug || name.endsWith("-" + slug)))
-      return p;
-  }
-  return null;
+  if (!slug) return null;
+  const all = postDirs();
+  const hit =
+    all.find((p) => p.name === slug || p.name.replace(/^\d{4}-\d{2}-\d{2}-/, "") === slug) ??
+    all.find((p) => {
+      const idx = join(p.dir, "index.md");
+      return existsSync(idx) && parseFrontMatter(readFileSync(idx, "utf8")).data.slug === slug;
+    });
+  return hit?.dir ?? null;
 }
 
 function parseFrontMatter(md) {
@@ -62,15 +82,12 @@ function parseFrontMatter(md) {
 
 /** All posts, newest first: [{ slug, dir, name, data }]. */
 function listPosts() {
-  if (!existsSync(BLOG_DIR)) return [];
   const posts = [];
-  for (const name of readdirSync(BLOG_DIR)) {
-    const dir = join(BLOG_DIR, name);
-    if (!statSync(dir).isDirectory()) continue;
+  for (const { dir, name, kind } of postDirs()) {
     const idx = join(dir, "index.md");
     if (!existsSync(idx)) continue;
     const { data } = parseFrontMatter(readFileSync(idx, "utf8"));
-    posts.push({ slug: data.slug || name, dir, name, data });
+    posts.push({ slug: data.slug || name, dir, name, kind, data });
   }
   return posts.sort((a, b) => String(b.data.date).localeCompare(String(a.data.date)));
 }
@@ -106,11 +123,11 @@ function setDraft(slug, draft) {
   console.log(`${slug}: draft = ${draft}`);
 }
 
-function cmdNew(title) {
+function cmdNew(title, project = false) {
   if (!title) throw new Error('usage: blog.mjs new "Post Title"');
   const slug = slugify(title);
-  const dir = join(BLOG_DIR, `${today()}-${slug}`);
-  if (existsSync(dir)) throw new Error(`already exists: ${dir}`);
+  const dir = join(BLOG_DIR, project ? "projects" : "articles", `${today()}-${slug}`);
+  if (findPostDir(slug) || existsSync(dir)) throw new Error(`already exists: ${slug}`);
   mkdirSync(join(dir, "images"), { recursive: true });
   writeFileSync(join(dir, "images", ".gitkeep"), "");
   writeFileSync(
@@ -119,6 +136,27 @@ function cmdNew(title) {
   );
   console.log("created", dir);
   return join(dir, "index.md");
+}
+
+/** 01-name.md is a top-level chapter, 01.1-name.md sits under chapter 01. */
+function cmdAddChapter(slug, title, under) {
+  const dir = findPostDir(slug);
+  if (!dir) throw new Error(`no post for slug: ${slug}`);
+  if (!dir.includes(join("blog", "projects"))) throw new Error("only projects have chapters");
+  if (!title) throw new Error('usage: blog.mjs add-chapter <slug> "Title" [--under <number>]');
+  const numbers = markdownFiles(dir)
+    .map((f) => f.match(/^([\d.]+)-/)?.[1])
+    .filter(Boolean);
+  const prefix = under ? `${String(under).padStart(2, "0")}.` : "";
+  if (under && !numbers.includes(prefix.slice(0, -1))) throw new Error(`no chapter numbered ${prefix.slice(0, -1)}`);
+  const siblings = numbers
+    .filter((n) => n.startsWith(prefix) && !n.slice(prefix.length).includes("."))
+    .map((n) => Number(n.slice(prefix.length)));
+  const next = Math.max(0, ...siblings) + 1;
+  const number = prefix + (under ? next : String(next).padStart(2, "0"));
+  const file = join(dir, `${number}-${slugify(title)}.md`);
+  writeFileSync(file, `---\ntitle: ${title}\n---\n\n## ${title}\n\nWrite the chapter here.\n`);
+  console.log("created", file);
 }
 
 function cmdAddImage(slug, src, cover) {
@@ -163,7 +201,7 @@ function cmdList() {
   if (!posts.length) return console.log("no posts yet — `npm run blog` then [n]ew");
   for (const [i, p] of posts.entries()) {
     const flag = String(p.data.draft) === "true" ? "  \x1b[33m[draft]\x1b[0m" : "";
-    console.log(`  ${String(i + 1).padStart(2)}) ${p.slug.padEnd(34)} ${p.data.date}${flag}`);
+    console.log(`  ${String(i + 1).padStart(2)}) ${p.slug.padEnd(34)} ${p.kind.slice(0, -1).padEnd(8)} ${p.data.date}${flag}`);
   }
 }
 
@@ -174,29 +212,44 @@ function cmdCheck() {
     console.log("no content/blog yet — ok");
     return;
   }
-  for (const name of readdirSync(BLOG_DIR)) {
-    const dir = join(BLOG_DIR, name);
-    if (!statSync(dir).isDirectory()) continue;
+  for (const name of readdirSync(BLOG_DIR))
+    if (!KINDS.includes(name) && isDir(join(BLOG_DIR, name)))
+      errors.push(`${name}: move it into content/blog/articles/ or content/blog/projects/`);
+
+  const slugs = new Set();
+  for (const { dir, name, kind } of postDirs()) {
     const idx = join(dir, "index.md");
     if (!existsSync(idx)) { errors.push(`${name}: missing index.md`); continue; }
-    const { data, body } = parseFrontMatter(readFileSync(idx, "utf8"));
+    const { data } = parseFrontMatter(readFileSync(idx, "utf8"));
     for (const f of ["title", "date", "slug", "summary"])
       if (!data[f]) errors.push(`${name}: front-matter '${f}' missing`);
     if (data.date && Number.isNaN(Date.parse(data.date)))
       errors.push(`${name}: date '${data.date}' does not parse`);
+    if (data.slug && slugs.has(data.slug)) errors.push(`${name}: slug '${data.slug}' is used twice`);
+    slugs.add(data.slug);
+
     const imgDir = join(dir, "images");
     const files = existsSync(imgDir)
       ? readdirSync(imgDir).filter((f) => f !== ".gitkeep")
       : [];
-    if (data.cover) {
-      const cn = basename(data.cover);
-      if (!files.includes(cn)) errors.push(`${name}: cover '${cn}' not in images/`);
+    if (data.cover && !files.includes(basename(data.cover)))
+      errors.push(`${name}: cover '${basename(data.cover)}' not in images/`);
+
+    const pages = markdownFiles(dir);
+    if (kind === "articles" && pages.length > 1)
+      warnings.push(`${name}: only index.md is shown for articles`);
+    const refs = new Set();
+    for (const file of pages) {
+      // code samples may mention paths that are not real references
+      const md = readFileSync(join(dir, file), "utf8").replace(/```[\s\S]*?```|`[^`\n]*`/g, "");
+      for (const m of md.matchAll(/(?:\]\(|src=["'])(?:\.\/)?images\/([^)"'\s]+)/g)) refs.add(m[1]);
+      for (const m of md.matchAll(/\]\((?:\.\/)?([\w.-]+\.md)(?:#[^)]*)?\)/g))
+        if (!pages.includes(m[1])) errors.push(`${name}/${file}: link to missing '${m[1]}'`);
     }
-    const refs = [...body.matchAll(/!\[[^\]]*\]\(\.\/images\/([^)]+)\)/g)].map((m) => m[1]);
     for (const r of refs)
       if (!files.includes(r)) errors.push(`${name}: image ref '${r}' missing`);
     for (const f of files)
-      if (!refs.includes(f) && basename(data.cover || "") !== f)
+      if (!refs.has(f) && basename(data.cover || "") !== f)
         warnings.push(`${name}: orphan image '${f}' (not referenced)`);
   }
   for (const w of warnings) console.warn("warn:", w);
@@ -232,7 +285,8 @@ async function menu() {
       else if (op === "n" || op === "new") {
         const title = (await rl.question("  title: ")).trim();
         if (!title) { console.log("  (cancelled)"); continue; }
-        const file = cmdNew(title);
+        const project = (await rl.question("  [a]rticle or [p]roject? [a] ")).trim().toLowerCase().startsWith("p");
+        const file = cmdNew(title, project);
         if ((await rl.question("  open in editor? [Y/n] ")).trim().toLowerCase() !== "n") openEditor(file);
         regen();
       } else if (op === "e" || op === "edit") {
@@ -280,7 +334,7 @@ try {
       cmdList();
       break;
     case "new":
-      cmdNew(pos.join(" "));
+      cmdNew(pos.join(" "), flags.has("--project"));
       regen();
       break;
     case "edit":
@@ -296,6 +350,14 @@ try {
       setDraft(pos[0], true);
       regen();
       break;
+    case "add-chapter": {
+      const at = args.indexOf("--under");
+      const under = at >= 0 ? args[at + 1] : undefined;
+      const rest = args.filter((a, n) => a !== "--under" && (at < 0 || n !== at + 1));
+      cmdAddChapter(rest[0], rest.slice(1).join(" "), under);
+      regen();
+      break;
+    }
     case "add-image":
       cmdAddImage(pos[0], pos[1], flags.has("--cover"));
       regen();
@@ -312,7 +374,7 @@ try {
       cmdCheck();
       break;
     default:
-      console.error("commands: (no args = menu) | list | new | edit | publish | unpublish | add-image | rm-image | rm | check");
+      console.error("commands: (no args = menu) | list | new | add-chapter | edit | publish | unpublish | add-image | rm-image | rm | check");
       process.exit(1);
   }
 } catch (e) {
