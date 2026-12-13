@@ -6,10 +6,10 @@ One folder per theme. Folders are discovered automatically.
 |---|---|
 | `meta.json` | switcher label, order, base layout, boot-loader colours and text |
 | `theme.css` | colour tokens, fonts, background and any extra CSS |
-| `theme.ts` | wording: menu labels, headings, status bar, optional background component |
+| `theme.ts` | all wording: menu labels, headings, status bar, ticker, optional background component |
 
-Shared pieces live in `base/`: `vim.css` (layout rules for `"base": "vim"`) and
-`strings.ts` (default wording). `types.ts` documents every setting.
+Each folder is self-contained; nothing is shared between themes. `types.ts` documents every setting.
+The blog does not use these themes: it has its own in [`../blog/`](../blog/).
 
 ## Add a theme
 

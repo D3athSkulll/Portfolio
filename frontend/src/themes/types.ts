@@ -40,17 +40,20 @@ export interface ThemeStrings {
   statusBar: { items: [label: string, value: string][]; right: string };
   /** Marker in front of card bullet points. */
   bullet: string;
+  /** Set this to make the window's three title-bar buttons work; the words label them. */
+  windowControls?: { minimize: string; restore: string; maximize: string; close: string; reopen: string };
   /** Scrolling ribbon under the header; leave out for none. */
   ticker?: string[];
   /** All other interface wording. */
   text: {
+    /** The separate button that leads to the blog. */
+    blog: string; blogHint: string;
     switcher: string; tagline: string; menu: string; all: string; allRoles: string;
     noEntries: string; collabIntro: string; noCollabs: string; noDesigns: string; noNotes: string; empty: string;
     resumeIntro: string; typstSource: string; latexSource: string;
     mailer: string; direct: string; networks: string;
     fields: Record<"name" | "email" | "message", [label: string, placeholder: string]>;
     ready: string; send: string; sending: string; sent: string; failed: string; useEmail: string;
-    prev: string; next: string; search: string; noPosts: string; toc: string; backToBlog: string;
     notFound: string; backHome: string;
   };
   /** Full-screen layer drawn outside the page. Use React.lazy to code-split it. */

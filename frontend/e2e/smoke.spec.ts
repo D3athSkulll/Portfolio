@@ -14,7 +14,6 @@ const ROUTES = [
   "/likes",
   "/resume",
   "/contact",
-  "/blog",
 ];
 
 for (const theme of ["retro", "vim", "space"] as const) {
@@ -38,26 +37,74 @@ for (const theme of ["retro", "vim", "space"] as const) {
   }
 }
 
-test("blog post opens from the index", async ({ page }) => {
-  await page.goto("/blog");
-  const firstPost = page.locator('a[href^="/blog/"]').first();
-  await firstPost.click();
-  await expect(page).toHaveURL(/\/blog\/[a-z0-9-]+$/);
-  await expect(page.locator(".prose")).toBeVisible();
-  const img = page.locator(".prose img").first();
-  if (await img.count()) {
-    const ok = await img.evaluate(
-      (el: HTMLImageElement) => el.complete && el.naturalWidth > 0,
-    );
-    expect(ok).toBeTruthy();
-  }
+for (const theme of ["retro", "vim", "space"] as const) {
+  test(`${theme} has its own blog button`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("theme", t as string), theme);
+    await page.goto("/");
+    // the desktop one; the phone one sits beside the menu button
+    await page.locator("aside a.t-blog").click();
+    await expect(page).toHaveURL(/\/blog$/);
+  });
+}
+
+test("retro window buttons minimize, maximize and close", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "retro"));
+  await page.goto("/");
+  const body = page.locator("[data-panelbody]");
+  await page.getByRole("button", { name: "Minimize window" }).click();
+  await expect(body).toBeHidden();
+  await page.getByRole("button", { name: "Restore window" }).click();
+  await expect(body).toBeVisible();
+  await page.getByRole("button", { name: "Maximize window" }).click();
+  await expect(page.locator(".t-window")).toHaveCSS("position", "fixed");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".t-window")).not.toHaveCSS("position", "fixed");
+  await page.getByRole("button", { name: "Close window" }).click();
+  await expect(body).toBeHidden();
+  await page.locator(".t-reopen").click();
+  await expect(body).toBeVisible();
 });
 
-test("blog search filters the list", async ({ page }) => {
+test("blog entry offers projects and articles", async ({ page }) => {
   await page.goto("/blog");
-  await expect(page.locator('a[href^="/blog/"]').first()).toBeVisible();
-  await page.getByPlaceholder("grep posts...").fill("nonsense-xyz");
-  await expect(page.getByText("no posts match.")).toBeVisible();
+  await expect(page.locator("a.b-choice")).toHaveCount(2);
+  await page.locator("a.b-choice", { hasText: "Articles" }).click();
+  await expect(page).toHaveURL(/\/blog\/articles$/);
+  await page.getByPlaceholder("Search…").fill("nonsense-xyz");
+  await expect(page.getByText("Nothing matches.")).toBeVisible();
+});
+
+test("project chapters, search and image viewer work", async ({ page }) => {
+  await page.goto("/blog/projects/band-attention");
+  await expect(page.locator(".b-side li").first()).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(/band-attention\/the-landscape/);
+  await page.keyboard.press("/");
+  await page.getByPlaceholder("Search this project…").fill("blind spot");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/band-attention\/inside-simpletm.*#/);
+  await page.locator(".b-prose img").first().click();
+  await expect(page.locator(".b-viewer img")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".b-viewer")).toHaveCount(0);
+});
+
+test("old post links redirect to the new section", async ({ page }) => {
+  await page.goto("/blog/race-to-break");
+  await expect(page).toHaveURL(/\/blog\/articles\/race-to-break$/);
+  const img = page.locator(".b-prose img").first();
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+});
+
+test("leaving the blog restores the portfolio theme", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "RETRO", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "retro");
+  await page.goto("/blog/articles");
+  await expect(page.locator("html")).toHaveAttribute("data-blog", /light|dark/);
+  await page.getByRole("link", { name: "Portfolio" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "retro");
+  await expect(page.locator("html")).not.toHaveAttribute("data-blog", /.*/);
 });
 
 test("unknown route shows the 404 section", async ({ page }) => {

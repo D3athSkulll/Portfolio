@@ -3,6 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::hash_map::DefaultHasher;
+use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::path::Path;
 
@@ -29,8 +30,30 @@ pub struct TocItem {
     pub id: String,
 }
 
+/// Which section of the blog a post belongs to, decided by its parent folder.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Kind {
+    Article,
+    Project,
+}
+
+/// One entry in a project's sidebar.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Chapter {
+    pub slug: String,
+    pub title: String,
+    /// Sidebar depth, from the file name: `02-a.md` is 1, `02.1-b.md` is 2.
+    pub level: u8,
+    pub html: String,
+    pub toc: Vec<TocItem>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Post {
+    pub kind: Kind,
+    /// Projects only; empty for articles.
+    pub chapters: Vec<Chapter>,
     #[serde(flatten)]
     pub front_matter: FrontMatter,
     /// Full post HTML (every page concatenated) — used for SEO / no-JS fallback.
@@ -78,6 +101,9 @@ pub struct IndexEntry {
     pub summary: String,
     pub tags: Vec<String>,
     pub cover: Option<String>,
+    pub kind: Kind,
+    #[serde(rename = "chapterCount")]
+    pub chapter_count: u32,
 }
 
 fn slugify(s: &str) -> String {
@@ -164,9 +190,56 @@ fn hashed_name(bytes: &[u8], name: &str) -> String {
     format!("{}-{:08x}.{}", slugify(stem), (h.finish() as u32), ext)
 }
 
+/// Markdown files of a project besides index.md, in file-name order.
+fn chapter_files(dir: &Path) -> Result<Vec<String>> {
+    let mut names: Vec<String> = std::fs::read_dir(dir)?
+        .filter_map(|e| e.ok())
+        .filter(|e| e.path().is_file())
+        .map(|e| e.file_name().to_string_lossy().to_string())
+        .filter(|n| n.ends_with(".md") && n != "index.md")
+        .collect();
+    names.sort();
+    Ok(names)
+}
+
+/// Depth given by a `02.1.3-` style file-name prefix.
+fn chapter_level(name: &str) -> u8 {
+    let number: String = name
+        .chars()
+        .take_while(|c| c.is_ascii_digit() || *c == '.')
+        .collect();
+    number.split('.').filter(|p| !p.is_empty()).count().max(1) as u8
+}
+
+/// Value of the title line in an optional chapter front matter.
+fn chapter_title(fm: &str) -> Option<String> {
+    fm.lines()
+        .filter_map(|l| l.split_once(':'))
+        .find(|(k, _)| k.trim() == "title")
+        .map(|(_, v)| v.trim().trim_matches(|c| c == '"' || c == '\'').to_string())
+        .filter(|v| !v.is_empty())
+}
+
+/// Text of the first heading in a markdown chunk (ignoring fenced code).
+fn first_heading(md: &str) -> Option<String> {
+    let (_, toc) = markdown_to_html(md, &mut HashSet::new(), &HashMap::new());
+    toc.first().map(|t| t.text.clone())
+}
+
+fn unique(base: &str, used: &mut HashSet<String>) -> String {
+    let base = if base.is_empty() { "section" } else { base };
+    let mut id = base.to_string();
+    let mut n = 1;
+    while !used.insert(id.clone()) {
+        n += 1;
+        id = format!("{base}-{n}");
+    }
+    id
+}
+
 /// Render one post directory. Copies its images into `assets_out/<slug>/` and
 /// rewrites relative `./images/...` links to `/blog-assets/<slug>/<hashed>`.
-pub fn render_post(dir: &Path, assets_out: &Path) -> Result<Post> {
+pub fn render_post(dir: &Path, assets_out: &Path, kind: Kind) -> Result<Post> {
     let raw = std::fs::read_to_string(dir.join("index.md"))?;
     let (fm_raw, body) = split_front_matter(&raw);
     let fm = parse_front_matter(&fm_raw)?;
@@ -196,40 +269,103 @@ pub fn render_post(dir: &Path, assets_out: &Path) -> Result<Post> {
             rewrites.push((format!("images/{name}"), public));
         }
     }
+    let rewrite = |text: &str| {
+        rewrites
+            .iter()
+            .fold(text.to_string(), |acc, (from, to)| acc.replace(from, to))
+    };
 
-    let mut body = body;
-    for (from, to) in &rewrites {
-        body = body.replace(from, to);
-    }
-    let cover = fm.cover.as_ref().map(|c| {
-        let mut v = c.clone();
-        for (from, to) in &rewrites {
-            v = v.replace(from, to);
-        }
-        v
-    });
+    let cover = fm.cover.as_deref().map(rewrite);
+    let body = rewrite(&body);
+    let mut words = body.split_whitespace().count();
 
-    let words = body.split_whitespace().count() as u32;
-    let reading_minutes = (words / 200).max(1);
-
-    // Render each page separately; the table of contents spans the whole post.
+    let mut ids = HashSet::new();
     let mut pages: Vec<String> = Vec::new();
     let mut toc: Vec<TocItem> = Vec::new();
-    for src in split_pages(&body) {
-        let (h, mut t) = markdown_to_html(&src);
-        pages.push(h);
-        toc.append(&mut t);
+    let mut chapters: Vec<Chapter> = Vec::new();
+
+    match kind {
+        Kind::Article => {
+            // Render each page separately; the table of contents spans the whole post.
+            for src in split_pages(&body) {
+                let (h, mut t) = markdown_to_html(&src, &mut ids, &HashMap::new());
+                pages.push(h);
+                toc.append(&mut t);
+            }
+        }
+        Kind::Project => {
+            // Every page of every markdown file is one chapter:
+            // (file name, title, markdown).
+            let mut sources: Vec<(String, String, String)> = Vec::new();
+            // index.md is always the first, top-level chapter
+            for (i, part) in split_pages(&body).into_iter().enumerate() {
+                let title = first_heading(&part).unwrap_or_else(|| {
+                    if i == 0 {
+                        "Introduction".into()
+                    } else {
+                        format!("Part {}", i + 1)
+                    }
+                });
+                sources.push(("index.md".into(), title, part));
+            }
+            for name in chapter_files(dir)? {
+                let (fm_ch, text) = split_front_matter(&std::fs::read_to_string(dir.join(&name))?);
+                let text = rewrite(&text);
+                words += text.split_whitespace().count();
+                let stem = name.trim_end_matches(".md").trim_start_matches(|c: char| {
+                    c.is_ascii_digit() || matches!(c, '-' | '_' | '.')
+                });
+                for (i, part) in split_pages(&text).into_iter().enumerate() {
+                    let title = chapter_title(&fm_ch)
+                        .filter(|_| i == 0)
+                        .or_else(|| first_heading(&part))
+                        .unwrap_or_else(|| stem.replace(['-', '_'], " "));
+                    sources.push((name.clone(), title, part));
+                }
+            }
+
+            // Slugs first, so chapters can link to each other by file name.
+            let mut slugs = HashSet::new();
+            let mut by_file: HashMap<String, String> = HashMap::new();
+            let named: Vec<(u8, String, String, String)> = sources
+                .into_iter()
+                .map(|(file_name, title, md)| {
+                    let slug = unique(&slugify(&title), &mut slugs);
+                    by_file
+                        .entry(file_name.clone())
+                        .or_insert_with(|| format!("/blog/projects/{}/{}", fm.slug, slug));
+                    (chapter_level(&file_name), slug, title, md)
+                })
+                .collect();
+            for (level, slug, title, md) in named {
+                // ids only need to be unique within the chapter being shown
+                let (html, toc) = markdown_to_html(&md, &mut HashSet::new(), &by_file);
+                chapters.push(Chapter {
+                    slug,
+                    title,
+                    level,
+                    html,
+                    toc,
+                });
+            }
+        }
     }
-    let html = pages.join("\n");
+
+    let html = match kind {
+        Kind::Article => pages.join("\n"),
+        Kind::Project => String::new(),
+    };
     let page_count = pages.len() as u32;
 
     Ok(Post {
+        kind,
+        chapters,
         front_matter: FrontMatter { cover, ..fm },
         html,
         pages,
         page_count,
         toc,
-        reading_minutes,
+        reading_minutes: (words as u32 / 200).max(1),
     })
 }
 
@@ -238,6 +374,7 @@ fn esc(c: char, out: &mut String) {
         '&' => out.push_str("&amp;"),
         '<' => out.push_str("&lt;"),
         '>' => out.push_str("&gt;"),
+        '"' => out.push_str("&quot;"),
         _ => out.push(c),
     }
 }
@@ -251,91 +388,138 @@ const KEYWORDS: &[&str] = &[
     "class", "import", "export", "from", "def", "None", "True", "False", "null", "true", "false",
 ];
 
-/// Tiny, language-agnostic highlighter: escapes HTML, then wraps line comments,
-/// strings, numbers and a shared keyword set. Good enough for blog snippets.
-fn highlight(_lang: &str, src: &str) -> String {
+/// Tiny highlighter: escapes HTML, then wraps comments, strings, numbers and a
+/// shared keyword set. `diff` blocks colour added / removed lines instead.
+fn highlight(lang: &str, src: &str) -> String {
     let mut out = String::with_capacity(src.len() * 2);
+    if matches!(lang, "" | "text" | "txt" | "console" | "output") {
+        src.chars().for_each(|c| esc(c, &mut out));
+        return out;
+    }
+    if lang == "diff" {
+        for line in src.split_inclusive('\n') {
+            let class = match line.chars().next() {
+                Some('+') => Some("tok-add"),
+                Some('-') => Some("tok-del"),
+                _ => None,
+            };
+            if let Some(class) = class {
+                out.push_str(&format!("<span class=\"{class}\">"));
+            }
+            line.chars().for_each(|c| esc(c, &mut out));
+            if class.is_some() {
+                out.push_str("</span>");
+            }
+        }
+        return out;
+    }
+
+    let hash_comments = matches!(
+        lang,
+        "python"
+            | "py"
+            | "sh"
+            | "bash"
+            | "shell"
+            | "toml"
+            | "yaml"
+            | "yml"
+            | "make"
+            | "makefile"
+            | "cmake"
+            | "ruby"
+            | "dockerfile"
+    );
+    let dash_comments = matches!(lang, "sql" | "lua" | "haskell");
+    let slash_comments = !hash_comments && !dash_comments;
+
     let b: Vec<char> = src.chars().collect();
+    let at = |i: usize| b.get(i).copied().unwrap_or('\0');
+    let span = |out: &mut String, class: &str, chars: &[char]| {
+        out.push_str(&format!("<span class=\"{class}\">"));
+        chars.iter().for_each(|&c| esc(c, out));
+        out.push_str("</span>");
+    };
     let mut i = 0;
     while i < b.len() {
         let c = b[i];
-        // line comment: // or #
-        if (c == '/' && i + 1 < b.len() && b[i + 1] == '/') || c == '#' {
-            out.push_str("<span class=\"tok-com\">");
+        let start = i;
+        if (slash_comments && c == '/' && at(i + 1) == '/')
+            || (hash_comments && c == '#')
+            || (dash_comments && c == '-' && at(i + 1) == '-')
+        {
             while i < b.len() && b[i] != '\n' {
-                esc(b[i], &mut out);
                 i += 1;
             }
-            out.push_str("</span>");
-            continue;
-        }
-        // string literal
-        if c == '"' || c == '\'' {
-            let q = c;
-            out.push_str("<span class=\"tok-str\">");
-            esc(c, &mut out);
+            span(&mut out, "tok-com", &b[start..i]);
+        } else if slash_comments && c == '/' && at(i + 1) == '*' {
+            i += 2;
+            while i < b.len() && !(b[i] == '*' && at(i + 1) == '/') {
+                i += 1;
+            }
+            i = (i + 2).min(b.len());
+            span(&mut out, "tok-com", &b[start..i]);
+        } else if c == '"'
+            // In Rust a lone quote is usually a lifetime, not a string.
+            || (c == '\''
+                && (!matches!(lang, "rust" | "rs") || at(i + 1) == '\\' || at(i + 2) == '\''))
+        {
             i += 1;
-            while i < b.len() {
-                esc(b[i], &mut out);
-                if b[i] == '\\' && i + 1 < b.len() {
-                    i += 1;
-                    esc(b[i], &mut out);
-                    i += 1;
-                    continue;
-                }
-                if b[i] == q {
-                    i += 1;
-                    break;
-                }
-                i += 1;
+            while i < b.len() && b[i] != c {
+                i += if b[i] == '\\' { 2 } else { 1 };
             }
-            out.push_str("</span>");
-            continue;
-        }
-        // number
-        if c.is_ascii_digit() {
-            out.push_str("<span class=\"tok-num\">");
+            i = (i + 1).min(b.len());
+            span(&mut out, "tok-str", &b[start..i]);
+        } else if c.is_ascii_digit() {
             while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == '.' || b[i] == '_') {
-                esc(b[i], &mut out);
                 i += 1;
             }
-            out.push_str("</span>");
-            continue;
-        }
-        // identifier / keyword
-        if c.is_ascii_alphabetic() || c == '_' {
-            let start = i;
+            span(&mut out, "tok-num", &b[start..i]);
+        } else if c.is_ascii_alphabetic() || c == '_' {
             while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == '_') {
                 i += 1;
             }
             let word: String = b[start..i].iter().collect();
-            let is_call = i < b.len() && b[i] == '(';
             if KEYWORDS.contains(&word.as_str()) {
-                out.push_str("<span class=\"tok-kw\">");
-                out.push_str(&word);
-                out.push_str("</span>");
-            } else if is_call {
-                out.push_str("<span class=\"tok-fn\">");
-                out.push_str(&word);
-                out.push_str("</span>");
+                span(&mut out, "tok-kw", &b[start..i]);
+            } else if at(i) == '(' {
+                span(&mut out, "tok-fn", &b[start..i]);
             } else {
                 out.push_str(&word);
             }
-            continue;
+        } else {
+            esc(c, &mut out);
+            i += 1;
         }
-        esc(c, &mut out);
-        i += 1;
     }
     out
 }
 
-fn markdown_to_html(md: &str) -> (String, Vec<TocItem>) {
+/// `rust,ignore` / `c title` -> `rust` / `c`, safe to use inside an attribute.
+fn code_lang(info: &str) -> String {
+    info.split([',', ' ', '{'])
+        .next()
+        .unwrap_or("")
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '+' | '_'))
+        .collect::<String>()
+        .to_ascii_lowercase()
+}
+
+fn markdown_to_html(
+    md: &str,
+    ids: &mut HashSet<String>,
+    links: &HashMap<String, String>,
+) -> (String, Vec<TocItem>) {
     use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 
     let mut opts = Options::empty();
     opts.insert(Options::ENABLE_TABLES);
     opts.insert(Options::ENABLE_STRIKETHROUGH);
     opts.insert(Options::ENABLE_FOOTNOTES);
+    opts.insert(Options::ENABLE_TASKLISTS);
+    // > [!NOTE] style callouts
+    opts.insert(Options::ENABLE_GFM);
 
     let level_num = |level: HeadingLevel| match level {
         HeadingLevel::H1 => 1u8,
@@ -354,13 +538,38 @@ fn markdown_to_html(md: &str) -> (String, Vec<TocItem>) {
     let mut out: Vec<Event> = Vec::new();
 
     for event in Parser::new_ext(md, opts) {
+        // [text](./02-other.md#part) -> the other chapter's page
+        let event = match event {
+            Event::Start(Tag::Link {
+                link_type,
+                dest_url,
+                title,
+                id,
+            }) => {
+                let (path, hash) = match dest_url.split_once('#') {
+                    Some((p, h)) => (p, format!("#{h}")),
+                    None => (&*dest_url, String::new()),
+                };
+                let dest_url = match links.get(path.trim_start_matches("./")) {
+                    Some(to) => format!("{to}{hash}").into(),
+                    None => dest_url,
+                };
+                Event::Start(Tag::Link {
+                    link_type,
+                    dest_url,
+                    title,
+                    id,
+                })
+            }
+            other => other,
+        };
         match event {
             Event::Start(Tag::Heading { level, .. }) => {
                 in_heading = Some((level_num(level), String::new(), Vec::new()));
             }
             Event::End(TagEnd::Heading(_)) => {
                 if let Some((lvl, text, inner)) = in_heading.take() {
-                    let id = slugify(&text);
+                    let id = unique(&slugify(&text), ids);
                     out.push(Event::Html(format!("<h{lvl} id=\"{id}\">").into()));
                     out.extend(inner);
                     out.push(Event::Html(format!("</h{lvl}>").into()));
@@ -371,8 +580,8 @@ fn markdown_to_html(md: &str) -> (String, Vec<TocItem>) {
                     });
                 }
             }
-            Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(lang))) => {
-                in_code = Some((lang.trim().to_string(), String::new()));
+            Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info))) => {
+                in_code = Some((code_lang(&info), String::new()));
             }
             Event::Start(Tag::CodeBlock(CodeBlockKind::Indented)) => {
                 in_code = Some((String::new(), String::new()));
@@ -381,8 +590,7 @@ fn markdown_to_html(md: &str) -> (String, Vec<TocItem>) {
                 if let Some((lang, src)) = in_code.take() {
                     out.push(Event::Html(
                         format!(
-                            "<pre><code class=\"language-{}\">{}</code></pre>",
-                            lang,
+                            "<pre data-lang=\"{lang}\"><code class=\"language-{lang}\">{}</code></pre>",
                             highlight(&lang, &src)
                         )
                         .into(),
@@ -424,7 +632,7 @@ mod tests {
         let fm = parse_front_matter(&fm_raw).unwrap();
         assert_eq!(fm.slug, "t");
         assert_eq!(fm.tags, vec!["a", "b"]);
-        let (html, toc) = markdown_to_html(&body);
+        let (html, toc) = markdown_to_html(&body, &mut HashSet::new(), &HashMap::new());
         assert!(html.contains("<h2 id=\"hi\">Hi</h2>"), "got: {html}");
         assert_eq!(toc[0].id, "hi");
         assert_eq!(toc[0].text, "Hi");
@@ -439,5 +647,38 @@ mod tests {
         assert_eq!(p[2], "page three");
         // no content at all still yields one (empty) page
         assert_eq!(split_pages("").len(), 1);
+    }
+
+    #[test]
+    fn repeated_headings_get_distinct_ids() {
+        let (_, toc) = markdown_to_html("## A\n## A", &mut HashSet::new(), &HashMap::new());
+        assert_eq!((toc[0].id.as_str(), toc[1].id.as_str()), ("a", "a-2"));
+    }
+
+    #[test]
+    fn highlighter_respects_the_language() {
+        assert!(!highlight("rust", "#[derive(Debug)]").contains("tok-com"));
+        assert!(!highlight("rust", "fn f<'a>(x: &'a u8) {}").contains("tok-str"));
+        assert!(highlight("rust", "let c = 'x';").contains("tok-str"));
+        assert!(highlight("python", "# hi").contains("tok-com"));
+        assert!(highlight("diff", "+a\n-b\n").contains("tok-add"));
+        assert_eq!(highlight("", "# <b>"), "# &lt;b&gt;");
+    }
+
+    #[test]
+    fn file_prefix_sets_the_chapter_depth() {
+        assert_eq!(chapter_level("index.md"), 1);
+        assert_eq!(chapter_level("02-a.md"), 1);
+        assert_eq!(chapter_level("02.1.3-a.md"), 3);
+    }
+
+    #[test]
+    fn links_between_chapters_are_rewritten() {
+        let links = HashMap::from([("02-b.md".to_string(), "/blog/projects/p/b".to_string())]);
+        let (html, _) = markdown_to_html("[n](./02-b.md#x)", &mut HashSet::new(), &links);
+        assert!(
+            html.contains("href=\"/blog/projects/p/b#x\""),
+            "got: {html}"
+        );
     }
 }

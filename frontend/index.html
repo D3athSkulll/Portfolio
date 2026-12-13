@@ -94,7 +94,12 @@
     </div>
     <script>
       var theme = window.__THEMES__[document.documentElement.dataset.theme];
-      document.getElementById("boot-text").textContent = theme.boot.text;
+      var isBlog = /^\/blog(\/|$)/.test(location.pathname);
+      if (isBlog) {
+        document.documentElement.style.setProperty("--boot-bg", "#121018");
+        document.documentElement.style.setProperty("--boot-fg", "#c3ee55");
+      }
+      document.getElementById("boot-text").textContent = isBlog ? "Loading blog…" : theme.boot.text;
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

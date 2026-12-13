@@ -339,33 +339,6 @@ html.space-play { overflow: hidden; }
 :root[data-theme="space"] .t-submit {
   @apply border-line rounded bg-accent text-[var(--on-accent)];
 }
-:root[data-theme="space"] .t-pager {
-  @apply border-line rounded;
-}
-:root[data-theme="space"] .t-pager-on {
-  @apply text-[var(--on-accent)];
-}
-:root[data-theme="space"] .t-pager-off {
-  @apply hover:text-accent hover:border-accent;
-}
-:root[data-theme="space"] .t-search {
-  @apply border border-line bg-[var(--field-bg)];
-}
-:root[data-theme="space"] .t-post-row {
-  @apply border-line;
-}
-:root[data-theme="space"] .t-post-date {
-  @apply text-accent;
-}
-:root[data-theme="space"] .t-post-heading {
-  @apply text-accent;
-}
-:root[data-theme="space"] .t-post-meta {
-  @apply border-line;
-}
-:root[data-theme="space"] .t-toc {
-  @apply border-line;
-}
 :root[data-theme="space"] .t-greeting {
   @apply font-body tracking-[0.28em] text-hud text-[clamp(0.8rem,2.6vw,1.1rem)];
 }
@@ -417,3 +390,19 @@ html.space-play { overflow: hidden; }
 :root[data-theme="space"] .t-filter-box {
   @apply border border-accent2/40;
 }
+
+/* incoming-signal panel with a live beacon */
+:root[data-theme="space"] .t-blog {
+  position: relative; text-align: left; padding-left: 30px; color: var(--hud);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 24%, var(--panel-2)), var(--panel-2) 75%);
+  border: 1px solid var(--accent);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+:root[data-theme="space"] .t-blog::before {
+  content: ""; position: absolute; left: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 10px 2px var(--accent); animation: blink 1.3s step-end infinite;
+}
+:root[data-theme="space"] .t-blog-label { font-size: 13px; letter-spacing: 0.14em; }
+:root[data-theme="space"] .t-blog-hint { font-family: var(--font-body); color: var(--ink); }
+:root[data-theme="space"] .t-blog:hover { background: color-mix(in srgb, var(--accent) 38%, var(--panel-2)); border-color: var(--hud); }
+@media (prefers-reduced-motion: reduce) { :root[data-theme="space"] .t-blog::before { animation: none; } }

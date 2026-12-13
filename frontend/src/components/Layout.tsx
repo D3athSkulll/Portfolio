@@ -1,4 +1,4 @@
-import { Fragment, useEffect, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { routes } from "../routes.config";
 import { THEMES, useTheme } from "../theme";
@@ -35,6 +35,23 @@ export default function Layout({ children }: { children: ReactNode }) {
   const { def } = useTheme();
   const { data } = useProfile();
   const loc = useLocation();
+  const [win, setWin] = useState<"normal" | "min" | "max" | "closed">("normal");
+  const controls = def.windowControls;
+  const toggle = (to: "min" | "max") => setWin((w) => (w === to ? "normal" : to));
+
+  // another page or theme always opens in an ordinary window
+  useEffect(() => setWin("normal"), [loc.pathname, def]);
+  useEffect(() => {
+    if (win !== "max") return;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setWin("normal");
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [win]);
 
   const idx = routes.findIndex(
     (r) => r.path === loc.pathname || (r.path !== "/" && loc.pathname.startsWith(r.path)),
@@ -94,8 +111,15 @@ export default function Layout({ children }: { children: ReactNode }) {
         <SideMenu />
 
         <main className="min-w-0 flex-1">
+          {controls && win === "closed" && (
+            <button type="button" className="t-reopen" onClick={() => setWin("normal")}>
+              {controls.reopen} {fileLabel}
+            </button>
+          )}
           <div
             style={{ ["--frame" as string]: activeColor }}
+            hidden={win === "closed"}
+            data-window={win}
             className="scanlines space-chamfer space-panel overflow-hidden border-2 transition-[box-shadow] duration-300 t-window "
           >
             <div className="flex items-center justify-between gap-2 border-b-2 t-titlebar bg-[var(--banner-bg)] px-2.5 py-1.5 font-mono text-[13px] uppercase tracking-wider text-[var(--banner-fg)] ">
@@ -109,13 +133,24 @@ export default function Layout({ children }: { children: ReactNode }) {
                     {def.titlebarStatus}
                   </span>
                 )}
-                <i className="space-led inline-block size-2.5 border t-led " />
-                <i className="space-led inline-block size-2.5 border t-led " />
-                <i className="space-led inline-block size-2.5 border t-led " />
+                {controls ? (
+                  <>
+                    <button type="button" className="t-led" onClick={() => toggle("min")} aria-label={win === "min" ? controls.restore : controls.minimize} />
+                    <button type="button" className="t-led" onClick={() => toggle("max")} aria-label={win === "max" ? controls.restore : controls.maximize} />
+                    <button type="button" className="t-led" onClick={() => setWin("closed")} aria-label={controls.close} />
+                  </>
+                ) : (
+                  <>
+                    <i className="space-led inline-block size-2.5 border t-led " />
+                    <i className="space-led inline-block size-2.5 border t-led " />
+                    <i className="space-led inline-block size-2.5 border t-led " />
+                  </>
+                )}
               </span>
             </div>
             <div
               data-panelbody
+              hidden={win === "min"}
               className="max-w-full overflow-x-hidden break-words bg-panel px-4 py-5 text-fg sm:px-6"
             >
               {children}

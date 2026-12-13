@@ -23,8 +23,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const timers = useRef<number[]>([]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.base = findTheme(theme).base;
+    // the blog owns <html> while it is open and restores these on the way out
+    if (!/^\/blog(\/|$)/.test(window.location.pathname)) {
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.dataset.base = findTheme(theme).base;
+    }
     try {
       localStorage.setItem("theme", theme);
     } catch {

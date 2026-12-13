@@ -175,7 +175,9 @@ Same actions as plain commands (each regenerates `.gen/`; add `--no-gen` to skip
 | Task | Command |
 |---|---|
 | List posts | `npm run blog:list` |
-| New post | `npm run blog:new "My Post Title"` |
+| New article | `npm run blog:new "My Post Title"` |
+| New project | `npm run blog:new "My Project" -- --project` |
+| New chapter in a project | `npm run blog:add-chapter <slug> "Title"` |
 | Edit a post | `npm run blog:edit <slug>` |
 | Publish / unpublish (toggle `draft:`) | `npm run blog:publish <slug>` · `npm run blog:unpublish <slug>` |
 | Add an image | `npm run blog:add-image <slug> ./path/to/img.png [--cover]` |
@@ -189,9 +191,19 @@ Same actions as plain commands (each regenerates `.gen/`; add `--no-gen` to skip
 | Replace a résumé PDF/source | drop it in `content/resumes/` as `Shivam_Resume_SDE.pdf` / `Shivam_Resume_Embedded.pdf` / `Shivam_Resume.typ`; `npm run dev` / `build` copies it to `frontend/public/` |
 | Regenerate TS types from the Rust model | `npm run gen:types` |
 
+### Articles and projects
+
+The blog at `/blog` has its own layout and light/dark theme ([`frontend/src/blog/`](frontend/src/blog/)).
+
+- `content/blog/articles/<date-slug>/index.md`: a single article.
+- `content/blog/projects/<date-slug>/`: `index.md` is the first chapter, and each extra
+  `.md` file is another one, ordered by file name. `02-setup.md` is a top-level chapter,
+  `02.1-linux.md` sits under it. Link between chapters with `[text](./02-setup.md)`.
+- Images go in the post's `images/` folder. Callouts use `> [!NOTE]`, `> [!WARNING]` and so on.
+
 ### How the blog is built (fully static)
 
-`cargo run --bin bloggen` scans `content/blog/*/index.md`, renders Markdown → HTML
+`cargo run --bin bloggen` scans `content/blog/{articles,projects}/*/`, renders Markdown → HTML
 (code highlighted, headings get `id` anchors), copies each post's `images/` into
 `frontend/public/blog-assets/<slug>/` with content-hashed names, rewrites the relative
 `./images/...` links, and writes `.gen/blog-index.json` + `.gen/blog/<slug>.json`. The
@@ -200,8 +212,8 @@ build (`bloggen --dev` includes it).
 
 **Pagination.** A line containing only `<!-- pagebreak -->` (or `+++`) splits a post
 into pages: `bloggen` emits `pages: string[]` + `pageCount` alongside the full `html`,
-and the post view shows Prev / Next controls. The `/blog` index list is paginated too
-(`?page=N`, `POSTS_PER_PAGE` in `frontend/src/pages.tsx`).
+and the post view shows Prev / Next controls. The article and project lists show every
+post on one page, newest first.
 
 ---
 

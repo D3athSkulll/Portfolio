@@ -1,5 +1,5 @@
-import { Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "./components/Layout";
 import { useTheme } from "./theme";
 import {
@@ -16,8 +16,6 @@ import {
   Wins,
   Resume,
   Contact,
-  BlogIndex,
-  BlogPost,
   NotFound,
 } from "./pages";
 
@@ -33,9 +31,22 @@ function ThemeBackground() {
   );
 }
 
-export default function App() {
+// The blog has its own layout and theme, so it lives outside the portfolio shell.
+const BlogApp = lazy(() => import("./blog/BlogApp"));
+
+function Site() {
+  const { pathname } = useLocation();
+  if (pathname === "/blog" || pathname.startsWith("/blog/")) {
+    return (
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/blog/*" element={<BlogApp />} />
+        </Routes>
+      </Suspense>
+    );
+  }
   return (
-    <BrowserRouter>
+    <>
       <ThemeBackground />
       <Layout>
         <Routes>
@@ -52,11 +63,17 @@ export default function App() {
           <Route path="/likes" element={<Likes />} />
           <Route path="/resume" element={<Resume />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/blog" element={<BlogIndex />} />
-          <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Layout>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Site />
     </BrowserRouter>
   );
 }
