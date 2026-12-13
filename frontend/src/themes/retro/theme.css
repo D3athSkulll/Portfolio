@@ -147,7 +147,7 @@
   @apply text-[#ffd23f];
 }
 :root[data-theme="retro"] .t-nav-item {
-  @apply border-2 border-[#0b0810] bg-panel2 text-black mt-1.5 text-center uppercase font-bold;
+  @apply border-2 border-[#0b0810] bg-panel2 mt-1.5 text-center uppercase font-bold;
 }
 :root[data-theme="retro"] .t-nav-item-shape {
   @apply [clip-path:polygon(0_0,82%_0,100%_14%,100%_100%,0_100%)] hover:!bg-[var(--mc)] hover:!text-white;
