@@ -51,11 +51,14 @@ Run from the repo root unless noted.
 profile.json                 all site content (single source of truth)
 content/blog/articles/       one folder per article: index.md + images/
 content/blog/projects/       one folder per project: index.md + more chapter .md files + images/
+content/blog/articles/       one folder per article: index.md + images/
+content/blog/projects/       one folder per project: index.md + more chapter .md files + images/
 content/resumes/             .typ / .ltx sources and PDFs
 backend/
   Cargo.toml                 bins: portfolio-backend, bloggen
   src/main.rs                Axum server + contact mail
   src/model.rs               serde types for profile.json (source of TS types)
+  src/blog.rs                markdown -> HTML, front matter, pages/chapters, TOC, highlighter
   src/blog.rs                markdown -> HTML, front matter, pages/chapters, TOC, highlighter
   src/lib.rs                 content root / output dirs
   src/bin/bloggen.rs         static blog generator
@@ -73,11 +76,15 @@ frontend/
     App.tsx                  portfolio shell (routes, background) and the lazy blog app
     pages.tsx                every portfolio page component
     blog/                    the whole blog UI, see section 8
+    App.tsx                  portfolio shell (routes, background) and the lazy blog app
+    pages.tsx                every portfolio page component
+    blog/                    the whole blog UI, see section 8
     routes.config.ts         nav entries (path, label, file, space name, colour)
     theme.tsx                ThemeProvider, useTheme() -> { theme, def, setTheme, toggle, switching }
     api.ts                   useProfile / useBlogIndex / useBlogPost
     boot.ts                  dismisses the boot loader
     types.ts                 app types; types/profile.gen.ts is generated
+    index.css                shared portfolio styles, Tailwind variants
     index.css                shared portfolio styles, Tailwind variants
     assets/                  fonts, retro-collage.svg
     components/              Layout, Menu, Section, Accordion, Chip, FilterBar, Icon
@@ -91,6 +98,8 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
 
 ## 5. How it works
 - The app fetches `/api/profile`, `/api/blog`, `/api/blog/:slug`. When built with `VITE_STATIC_DATA=true`
+  (Vercel) it fetches `/profile.json`, `/blog-index.json`, `/blog/<slug>.json` instead. `prepare-static.mjs`
+  parses `profile.json` and fails the build if it is not valid JSON (a trailing comma once broke the live site).
   (Vercel) it fetches `/profile.json`, `/blog-index.json`, `/blog/<slug>.json` instead. `prepare-static.mjs`
   parses `profile.json` and fails the build if it is not valid JSON (a trailing comma once broke the live site).
 - Axum: `/api/health`, `/api/profile` (re-reads the file each request), `/api/blog[/:slug]` (from `.gen/`),
@@ -135,12 +144,21 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
 - Projects: `content/blog/projects/<date-slug>/`. `index.md` is the first chapter; each other `*.md` is a
   chapter, ordered by file name. `02-x.md` is top level, `02.1-y.md` nests under it. Page breaks also split
   chapters. `[text](./02-x.md)` links between chapters.
+**Content**
+- Articles: `content/blog/articles/<YYYY-MM-DD>-<slug>/index.md` + `images/`.
+- Projects: `content/blog/projects/<date-slug>/`. `index.md` is the first chapter; each other `*.md` is a
+  chapter, ordered by file name. `02-x.md` is top level, `02.1-y.md` nests under it. Page breaks also split
+  chapters. `[text](./02-x.md)` links between chapters.
 - Front matter: `title`, `date`, `slug`, `summary` (required), `tags: [a, b]`, `cover`, `draft`.
+  Slugs must be unique across both folders.
   Slugs must be unique across both folders.
 - Page break: a line with only `<!-- pagebreak -->` or `+++`. Images: `./images/<file>`.
   Callouts `> [!NOTE]` / `[!WARNING]` and task lists work.
+  Callouts `> [!NOTE]` / `[!WARNING]` and task lists work.
 - `bloggen` writes `.gen/` and hashed images into `frontend/public/blog-assets/<slug>/`. Commit both,
   because Vercel does not run Rust. `--dev` includes drafts.
+- CLI: `npm run blog` (menu), `blog:new "Title"` (add `-- --project` for a project),
+  `blog:add-chapter <slug> "Title" [-- --under <n>]`, `blog:list`, `blog:edit|publish|unpublish|rm <slug>`,
 - CLI: `npm run blog` (menu), `blog:new "Title"` (add `-- --project` for a project),
   `blog:add-chapter <slug> "Title" [-- --under <n>]`, `blog:list`, `blog:edit|publish|unpublish|rm <slug>`,
   `blog:add-image <slug> <path> [--cover]`, `blog:rm-image <slug> <name>`, `blog:check`.
@@ -162,8 +180,27 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
 
 Layout ideas came from the Rust Embedded Book, philippflenker.com/hecto and a "Workspace" portfolio
 screenshot. The owner plans to build the blog out further.
+- Current: articles finding-my-ikigai, race-to-break, i-do-remember; project band-attention (5 chapters).
+
+**UI** (`frontend/src/blog/`, loaded only on `/blog*`, outside the portfolio layout and themes)
+| File | Holds |
+|---|---|
+| `BlogApp.tsx` | routes; old `/blog/<slug>` links redirect |
+| `theme.css` | all blog styling: own "Archives" palette (violet-black + lime dark, white/lavender + violet light); articles lime (dark) / teal (light), projects violet. Owner asked that it not look copied |
+| `text.ts` | all blog wording |
+| `Shell.tsx` | top bar, light/dark mode (`localStorage.blog-mode`, else system) |
+| `Workspace.tsx` | side menu on entry and list pages (tab row on phones) |
+| `Lists.tsx` | two big buttons + latest; one card per post (`PostCards`: title, subtitle, date only; the owner wants no icons, tag pills or chapters on cards), grouped by year, no pagination; search and tags. Font: JetBrains Mono (`@fontsource-variable/jetbrains-mono`) |
+| `Article.tsx` | article reader |
+| `Project.tsx` | book-style reader: chapter sidebar (drawer on narrow screens), arrows, ←/→, `/` search |
+| `Search.tsx` | search inside one project |
+| `Prose.tsx`, `Lightbox.tsx` | rendered HTML, copy buttons; full-screen scrollable, zoomable images |
+
+Layout ideas came from the Rust Embedded Book, philippflenker.com/hecto and a "Workspace" portfolio
+screenshot. The owner plans to build the blog out further.
 
 ## 9. Themes
+Only three: **VIM, RETRO, SPACE**. Don't add more unless asked. They do not affect the blog.
 Only three: **VIM, RETRO, SPACE**. Don't add more unless asked. They do not affect the blog.
 
 `frontend/src/themes/`
@@ -175,6 +212,8 @@ retro/  meta.json theme.css theme.ts doodles.svg
 space/  meta.json theme.css theme.ts PlayHint.tsx SpaceScene.tsx spaceGames.ts
 README.md        how to edit
 ```
+- Each folder is self-contained: all of that theme's CSS and wording. Components carry only `t-*` class
+  hooks and read text from the theme.
 - Each folder is self-contained: all of that theme's CSS and wording. Components carry only `t-*` class
   hooks and read text from the theme.
 - `meta.json`: id, label, base (`retro` | `vim`), order, boot {bg, fg, text}.
@@ -210,6 +249,7 @@ frames; blue title shadow; tilted title with a version line. The owner prefers s
 - `SpaceScene.tsx`: star-field, canvas, input, buttons. `spaceGames.ts`: `createInvaders`, `createBreakout`.
 - Keys: `SPACE` play/retry, `TAB` switch game, `ESC` quit. Touch: drag to move, tap to fire.
 - On touch screens the paddle and ship sit above the on-screen buttons (`env.inset()`).
+- On touch screens the paddle and ship sit above the on-screen buttons (`env.inset()`).
 - **Phones** (`PHONE` query: width ≤767px, or touch with height ≤500px): the ambient game is not drawn;
   it starts only from the small "Play Game" button in the bottom-right corner.
 - `prefers-reduced-motion` stops the animation loop.
@@ -220,6 +260,7 @@ frames; blue title shadow; tilted title with a version line. The owner prefers s
 | Any text about experience, projects, skills, etc. | `profile.json` |
 | Colours, fonts, background of a theme | `themes/<id>/theme.css` |
 | Theme wording, menu style, status bar, ticker | `themes/<id>/theme.ts` |
+| Theme wording, menu style, status bar, ticker | `themes/<id>/theme.ts` |
 | Theme button label/order, boot loader | `themes/<id>/meta.json` |
 | Nav entries, order, names, accent colour | `routes.config.ts` (new page also needs `App.tsx`, `pages.tsx`, e2e routes) |
 | Space section heading names | `sectionNames` in `themes/space/theme.ts` |
@@ -227,6 +268,8 @@ frames; blue title shadow; tilted title with a version line. The owner prefers s
 | Blog button | wording in `theme.ts`, looks in `theme.css` |
 | Category tag colours | `CATEGORY_VARIANT` in `components/Chip.tsx` |
 | Link icons / link text | `components/Icon.tsx` / `LINK_LABELS` in `pages.tsx` |
+| Blog colours and article styling | `blog/theme.css` |
+| Blog wording | `blog/text.ts` |
 | Blog colours and article styling | `blog/theme.css` |
 | Blog wording | `blog/text.ts` |
 
@@ -262,6 +305,7 @@ Some files are only partly staged, and new ones (`doodles.svg`, the font package
 `package-lock.json`) must go in too, so commit with `git add -A`.
 
 Four extra portfolio themes were tried and removed at the owner's request.
+Four extra portfolio themes were tried and removed at the owner's request.
 
 ## 15. Open items and gotchas
 - `cargo fmt --check` fails on a few lines in `backend/src/main.rs` (not from these changes), so CI's backend
@@ -279,5 +323,7 @@ Four extra portfolio themes were tried and removed at the owner's request.
 
 ## 16. Routes
 `/` `/experience` `/projects` `/collaborations` `/skills` `/designs` `/education` `/test-scores`
+`/extracurricular` `/wins` `/likes` `/resume` `/contact`, plus a 404 page.
+Blog: `/blog` `/blog/articles[/:slug]` `/blog/projects[/:slug[/:chapter]]`; `/blog/:slug` redirects.
 `/extracurricular` `/wins` `/likes` `/resume` `/contact`, plus a 404 page.
 Blog: `/blog` `/blog/articles[/:slug]` `/blog/projects[/:slug[/:chapter]]`; `/blog/:slug` redirects.
