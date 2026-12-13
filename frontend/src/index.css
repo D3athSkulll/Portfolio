@@ -144,6 +144,28 @@ body { overscroll-behavior-y: none; }
 /* real monospace for code, independent of the retro display font */
 :root { --font-code: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", "Consolas", "Courier New", monospace; }
 
+/* ---- window buttons: a hit area only, each theme paints them ---- */
+.t-led { display: inline-grid; place-items: center; width: 24px; height: 22px; padding: 0; border: 1px solid; font-style: normal; line-height: 0; }
+.t-led:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* maximized: the window fills the screen and scrolls inside */
+.t-window[data-window="max"] { position: fixed; inset: 8px; z-index: 40; display: flex; flex-direction: column; background: var(--bg); }
+.t-window[data-window="max"] > [data-panelbody] { flex: 1; min-height: 0; overflow-y: auto; }
+/* closed: only the button that opens it again is left */
+.t-reopen { border: 1px solid var(--accent); border-radius: 6px; background: transparent; color: var(--accent); padding: 10px 16px; font-family: var(--font-mono); }
+
+/* ---- home screen (MENU): shape only, each theme paints it ---- */
+.t-home { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 18px 8px; padding: 4px 0; }
+@media (min-width: 640px) { .t-home { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 26px 12px; } }
+button.t-menu-title:hover { filter: brightness(1.3); }
+.t-app { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; text-decoration: none; font-family: var(--font-mono); }
+.t-app-icon { display: grid; place-items: center; width: 60px; height: 60px; border: 2px solid; }
+.t-app-icon svg { width: 28px; height: 28px; }
+@media (min-width: 640px) { .t-app-icon { width: 72px; height: 72px; } .t-app-icon svg { width: 34px; height: 34px; } }
+.t-app-label { max-width: 100%; text-align: center; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.t-app:active .t-app-icon { transform: translate(2px, 2px); }
+/* floating corner buttons (the space game) must not sit on top of the icons */
+html:has(.t-home) .space-ui-buttons--idle { display: none; }
+
 /* ---- the blog button: shape only, each theme paints it ---- */
 .t-blog { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 9px 12px; text-align: center; text-decoration: none; font-family: var(--font-mono); transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s, border-color 0.12s; }
 .t-blog-label { font-weight: 700; letter-spacing: 0.06em; line-height: 1.3; }

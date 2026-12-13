@@ -14,7 +14,7 @@ Contents: [Overview](#1-overview) · [Setup](#2-setup) · [Commands](#3-commands
 ## 1. Overview
 - Shivam's personal portfolio (handle **D3athSkulll**). Three themes (VIM default, RETRO, SPACE) over one data file,
   plus a separate blog area at `/blog` ("D3athSkulll Archives") with its own light/dark look.
-- Frontend: React 18, TypeScript ~5.6, Vite 6, Tailwind v4, react-query, react-router 6, lucide icons, tsparticles.
+- Frontend: React 18, TypeScript ~5.6, Vite 6, Tailwind v4, react-query, react-router 6, lucide icons, tsparticles, KaTeX.
 - Backend: Rust 2021 (Axum 0.7, Tokio, pulldown-cmark, lettre). Vercel function uses nodemailer.
 - Two ways to run in production: Vercel (static files + one mail function) or one Rust binary / Docker.
 
@@ -51,14 +51,11 @@ Run from the repo root unless noted.
 profile.json                 all site content (single source of truth)
 content/blog/articles/       one folder per article: index.md + images/
 content/blog/projects/       one folder per project: index.md + more chapter .md files + images/
-content/blog/articles/       one folder per article: index.md + images/
-content/blog/projects/       one folder per project: index.md + more chapter .md files + images/
 content/resumes/             .typ / .ltx sources and PDFs
 backend/
   Cargo.toml                 bins: portfolio-backend, bloggen
   src/main.rs                Axum server + contact mail
   src/model.rs               serde types for profile.json (source of TS types)
-  src/blog.rs                markdown -> HTML, front matter, pages/chapters, TOC, highlighter
   src/blog.rs                markdown -> HTML, front matter, pages/chapters, TOC, highlighter
   src/lib.rs                 content root / output dirs
   src/bin/bloggen.rs         static blog generator
@@ -76,15 +73,11 @@ frontend/
     App.tsx                  portfolio shell (routes, background) and the lazy blog app
     pages.tsx                every portfolio page component
     blog/                    the whole blog UI, see section 8
-    App.tsx                  portfolio shell (routes, background) and the lazy blog app
-    pages.tsx                every portfolio page component
-    blog/                    the whole blog UI, see section 8
-    routes.config.ts         nav entries (path, label, file, space name, colour)
+    routes.config.ts         nav entries (path, label, file, space name, colour, icon)
     theme.tsx                ThemeProvider, useTheme() -> { theme, def, setTheme, toggle, switching }
     api.ts                   useProfile / useBlogIndex / useBlogPost
     boot.ts                  dismisses the boot loader
     types.ts                 app types; types/profile.gen.ts is generated
-    index.css                shared portfolio styles, Tailwind variants
     index.css                shared portfolio styles, Tailwind variants
     assets/                  fonts, retro-collage.svg
     components/              Layout, Menu, Section, Accordion, Chip, FilterBar, Icon
@@ -98,8 +91,6 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
 
 ## 5. How it works
 - The app fetches `/api/profile`, `/api/blog`, `/api/blog/:slug`. When built with `VITE_STATIC_DATA=true`
-  (Vercel) it fetches `/profile.json`, `/blog-index.json`, `/blog/<slug>.json` instead. `prepare-static.mjs`
-  parses `profile.json` and fails the build if it is not valid JSON (a trailing comma once broke the live site).
   (Vercel) it fetches `/profile.json`, `/blog-index.json`, `/blog/<slug>.json` instead. `prepare-static.mjs`
   parses `profile.json` and fails the build if it is not valid JSON (a trailing comma once broke the live site).
 - Axum: `/api/health`, `/api/profile` (re-reads the file each request), `/api/blog[/:slug]` (from `.gen/`),
@@ -144,21 +135,15 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
 - Projects: `content/blog/projects/<date-slug>/`. `index.md` is the first chapter; each other `*.md` is a
   chapter, ordered by file name. `02-x.md` is top level, `02.1-y.md` nests under it. Page breaks also split
   chapters. `[text](./02-x.md)` links between chapters.
-**Content**
-- Articles: `content/blog/articles/<YYYY-MM-DD>-<slug>/index.md` + `images/`.
-- Projects: `content/blog/projects/<date-slug>/`. `index.md` is the first chapter; each other `*.md` is a
-  chapter, ordered by file name. `02-x.md` is top level, `02.1-y.md` nests under it. Page breaks also split
-  chapters. `[text](./02-x.md)` links between chapters.
 - Front matter: `title`, `date`, `slug`, `summary` (required), `tags: [a, b]`, `cover`, `draft`.
-  Slugs must be unique across both folders.
   Slugs must be unique across both folders.
 - Page break: a line with only `<!-- pagebreak -->` or `+++`. Images: `./images/<file>`.
   Callouts `> [!NOTE]` / `[!WARNING]` and task lists work.
-  Callouts `> [!NOTE]` / `[!WARNING]` and task lists work.
+- Formulas are LaTeX: `$inline$` and `$$display$$` (write `\$` for a literal dollar). `bloggen` marks them up
+  (`ENABLE_MATH` in `blog.rs`); `blog/Prose.tsx` typesets them with KaTeX, loaded only on pages that have math.
+  Long display formulas scroll sideways. After editing posts run `npm run bloggen` from the root.
 - `bloggen` writes `.gen/` and hashed images into `frontend/public/blog-assets/<slug>/`. Commit both,
   because Vercel does not run Rust. `--dev` includes drafts.
-- CLI: `npm run blog` (menu), `blog:new "Title"` (add `-- --project` for a project),
-  `blog:add-chapter <slug> "Title" [-- --under <n>]`, `blog:list`, `blog:edit|publish|unpublish|rm <slug>`,
 - CLI: `npm run blog` (menu), `blog:new "Title"` (add `-- --project` for a project),
   `blog:add-chapter <slug> "Title" [-- --under <n>]`, `blog:list`, `blog:edit|publish|unpublish|rm <slug>`,
   `blog:add-image <slug> <path> [--cover]`, `blog:rm-image <slug> <name>`, `blog:check`.
@@ -180,27 +165,8 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
 
 Layout ideas came from the Rust Embedded Book, philippflenker.com/hecto and a "Workspace" portfolio
 screenshot. The owner plans to build the blog out further.
-- Current: articles finding-my-ikigai, race-to-break, i-do-remember; project band-attention (5 chapters).
-
-**UI** (`frontend/src/blog/`, loaded only on `/blog*`, outside the portfolio layout and themes)
-| File | Holds |
-|---|---|
-| `BlogApp.tsx` | routes; old `/blog/<slug>` links redirect |
-| `theme.css` | all blog styling: own "Archives" palette (violet-black + lime dark, white/lavender + violet light); articles lime (dark) / teal (light), projects violet. Owner asked that it not look copied |
-| `text.ts` | all blog wording |
-| `Shell.tsx` | top bar, light/dark mode (`localStorage.blog-mode`, else system) |
-| `Workspace.tsx` | side menu on entry and list pages (tab row on phones) |
-| `Lists.tsx` | two big buttons + latest; one card per post (`PostCards`: title, subtitle, date only; the owner wants no icons, tag pills or chapters on cards), grouped by year, no pagination; search and tags. Font: JetBrains Mono (`@fontsource-variable/jetbrains-mono`) |
-| `Article.tsx` | article reader |
-| `Project.tsx` | book-style reader: chapter sidebar (drawer on narrow screens), arrows, ←/→, `/` search |
-| `Search.tsx` | search inside one project |
-| `Prose.tsx`, `Lightbox.tsx` | rendered HTML, copy buttons; full-screen scrollable, zoomable images |
-
-Layout ideas came from the Rust Embedded Book, philippflenker.com/hecto and a "Workspace" portfolio
-screenshot. The owner plans to build the blog out further.
 
 ## 9. Themes
-Only three: **VIM, RETRO, SPACE**. Don't add more unless asked. They do not affect the blog.
 Only three: **VIM, RETRO, SPACE**. Don't add more unless asked. They do not affect the blog.
 
 `frontend/src/themes/`
@@ -214,19 +180,30 @@ README.md        how to edit
 ```
 - Each folder is self-contained: all of that theme's CSS and wording. Components carry only `t-*` class
   hooks and read text from the theme.
-- Each folder is self-contained: all of that theme's CSS and wording. Components carry only `t-*` class
-  hooks and read text from the theme.
 - `meta.json`: id, label, base (`retro` | `vim`), order, boot {bg, fg, text}.
 - `theme.css`: colour tokens, fonts, scrollbars, cursors, backgrounds, `t-*` rules. Theme rules are unlayered,
   so they beat Tailwind utilities.
-- `theme.ts`: menu labels, file names, headings, status bar, `bullet`, `ticker`, `text{...}`, optional
-  `windowControls`, `Background` and `Footnote`.
+- `theme.ts`: menu labels, file names, headings, status bar, `bullet`, `ticker`, `text{...}`, 
+  `windowControls`, optional `Background` and `Footnote`.
 - Tailwind variants (in `index.css`): `retro:` and `vim:` follow `data-base` (SPACE is vim-based);
   `space:` follows `data-theme`.
 
 **Blog button** (all themes): not a menu row. `BlogButton` in `components/Menu.tsx` sits above the side menu
 (beside MENU on phones). Wording is `text.blog` / `text.blogHint` in each `theme.ts` (the owner rewords these);
 looks are `.t-blog` in each `theme.css`, shared shape in `index.css`.
+
+**Home screen** (all themes, all screen sizes): MENU turns the content window into a grid of app icons, one per
+route (`HomeScreen` in `components/Menu.tsx`, state in `Layout.tsx`). The button is MENU on phones and tablets and
+the side menu's title on desktop (the side links stay). The site always opens on About, never on the grid; picking
+an app, changing page or Escape closes it. Icons are `icon` in `routes.config.ts`; shape is `.t-home` / `.t-app` in
+`index.css`, looks in each `theme.css`. It replaced the old drop-down drawer.
+
+The menu buttons have no icon; the whole title or MENU is the button, filled while the grid is open.
+
+**Window buttons** (all themes): minimize, maximize and close work; Escape leaves maximized; changing page or theme
+resets; close leaves an "Open <file>" button. Logic in `components/Layout.tsx`, labels in `windowControls` in each
+`theme.ts`, hit area `.t-led` in `index.css`, looks in each `theme.css` (Win9x buttons with symbols in RETRO;
+plain coloured dots, no symbols, in VIM and SPACE, as the owner asked).
 
 ### RETRO today (all in `themes/retro/`)
 - **Page background:** flat dark ground with dot and line grid, plus a very faint doodle wallpaper
@@ -237,8 +214,7 @@ looks are `.t-blog` in each `theme.css`, shared shape in `index.css`.
 - **Wordmark:** level brush lettering, red → orange → yellow, black outline and black drop shadow, modelled on
   the owner's Abhishar v15 magazine cover.
 - **Ticker:** 2px orange border.
-- **Content window:** working minimize / maximize / close buttons (`windowControls` in `theme.ts`, logic in
-  `components/Layout.tsx`); Escape leaves maximized; changing page or theme resets; close leaves an "Open" button.
+- **Content window:** Win9x-style title-bar buttons (see Window buttons above).
 
 **Tried and rejected for RETRO, don't bring back:** sunset sky with perspective grid floor; large objects in
 the margins; collage of copyrighted posters; striped poster-wall title box; teal title box; notched 8-bit
@@ -248,7 +224,6 @@ frames; blue title shadow; tilted title with a version line. The owner prefers s
 - Mounted only for SPACE, lazy-loaded, outside `Layout`.
 - `SpaceScene.tsx`: star-field, canvas, input, buttons. `spaceGames.ts`: `createInvaders`, `createBreakout`.
 - Keys: `SPACE` play/retry, `TAB` switch game, `ESC` quit. Touch: drag to move, tap to fire.
-- On touch screens the paddle and ship sit above the on-screen buttons (`env.inset()`).
 - On touch screens the paddle and ship sit above the on-screen buttons (`env.inset()`).
 - **Phones** (`PHONE` query: width ≤767px, or touch with height ≤500px): the ambient game is not drawn;
   it starts only from the small "Play Game" button in the bottom-right corner.
@@ -260,7 +235,6 @@ frames; blue title shadow; tilted title with a version line. The owner prefers s
 | Any text about experience, projects, skills, etc. | `profile.json` |
 | Colours, fonts, background of a theme | `themes/<id>/theme.css` |
 | Theme wording, menu style, status bar, ticker | `themes/<id>/theme.ts` |
-| Theme wording, menu style, status bar, ticker | `themes/<id>/theme.ts` |
 | Theme button label/order, boot loader | `themes/<id>/meta.json` |
 | Nav entries, order, names, accent colour | `routes.config.ts` (new page also needs `App.tsx`, `pages.tsx`, e2e routes) |
 | Space section heading names | `sectionNames` in `themes/space/theme.ts` |
@@ -268,8 +242,6 @@ frames; blue title shadow; tilted title with a version line. The owner prefers s
 | Blog button | wording in `theme.ts`, looks in `theme.css` |
 | Category tag colours | `CATEGORY_VARIANT` in `components/Chip.tsx` |
 | Link icons / link text | `components/Icon.tsx` / `LINK_LABELS` in `pages.tsx` |
-| Blog colours and article styling | `blog/theme.css` |
-| Blog wording | `blog/text.ts` |
 | Blog colours and article styling | `blog/theme.css` |
 | Blog wording | `blog/text.ts` |
 
@@ -283,11 +255,17 @@ frames; blue title shadow; tilted title with a version line. The owner prefers s
 ## 13. Testing and CI
 - CI jobs: content (validate, blog check), backend (fmt, clippy, test, generated types up to date),
   frontend (typecheck, build), e2e, lighthouse (Performance and Accessibility ≥ 0.9 on `/` and `/blog`).
-- e2e covers every route × 3 themes, the blog button per theme, the retro window buttons, the blog (entry,
+- e2e covers every route × 3 themes, the blog button per theme, the window buttons and home screen, the blog (entry,
   chapters, search, image viewer, old links, theme restore), 404 and theme persistence. Locally it uses system
   Chrome and reuses or starts a server on :8080.
-- Last run 2026-12-13: typecheck, build and 49/49 e2e passed. Clippy and 19 Rust tests passed after the last
-  Rust change. Lighthouse run locally on `/blog` only (before the latest retro work). Not tried on a physical phone.
+- Last run 2026-12-13: typecheck, build and 54/54 e2e passed. Clippy and 20 Rust tests passed after the last
+  Rust change (the math support). Lighthouse run locally on `/blog` only (before the latest retro work). Not tried on a physical phone.
+- The home screen was checked by screenshot at 320, 390, 768 and 1440px in all three themes; the window buttons
+  at 320 and 1280px. A full audit of every page at eight widths (320 to 2560px) has not finished yet.
+- **Unfinished: blog on small screens** (asked for, then stopped by the owner). Only finding so far: at 320px the
+  tab row on `/blog`, `/blog/projects` and `/blog/articles` is 356px wide, so it scrolls sideways by 36px
+  (`.b-menu` in `blog/theme.css`). Article and project reader pages were not checked, and the typeset formulas have
+  not been looked at by eye (the e2e test only checks that KaTeX renders them without errors).
 
 ## 14. Recent changes (2026-12-13)
 Committed (`02683c8`, `8614549`, `1a5a05e`):
@@ -296,15 +274,17 @@ Committed (`02683c8`, `8614549`, `1a5a05e`):
 3. Space game hidden on phones; Breakout paddle kept above the touch buttons.
 4. Vercel fix: removed a trailing comma in `profile.json`, added the build check.
 
-Not committed when this was written (check `git status`):
+Committed (`f60333c`, `ea13521`, merge `294a910`):
 5. Separate blog area with articles and projects; generator, CLI and README changes (sections 4 and 8).
 6. Blog redesign: JetBrains Mono, one card per post, separated sidebars, own colour palette.
 7. Blog button in every theme; RETRO refresh and working window buttons (section 9).
 
-Some files are only partly staged, and new ones (`doodles.svg`, the font package in `package.json` /
-`package-lock.json`) must go in too, so commit with `git add -A`.
+After that (check `git status`):
+8. MENU home screen; smaller wordmark minimum and full-width theme switcher on narrow phones; the Space
+   "Play Game" button is hidden while the home screen is open.
+9. Window buttons work in VIM and SPACE too.
+10. LaTeX formulas in the blog; the BandAttention post's formulas rewritten in LaTeX (new `katex` package).
 
-Four extra portfolio themes were tried and removed at the owner's request.
 Four extra portfolio themes were tried and removed at the owner's request.
 
 ## 15. Open items and gotchas
@@ -323,7 +303,5 @@ Four extra portfolio themes were tried and removed at the owner's request.
 
 ## 16. Routes
 `/` `/experience` `/projects` `/collaborations` `/skills` `/designs` `/education` `/test-scores`
-`/extracurricular` `/wins` `/likes` `/resume` `/contact`, plus a 404 page.
-Blog: `/blog` `/blog/articles[/:slug]` `/blog/projects[/:slug[/:chapter]]`; `/blog/:slug` redirects.
 `/extracurricular` `/wins` `/likes` `/resume` `/contact`, plus a 404 page.
 Blog: `/blog` `/blog/articles[/:slug]` `/blog/projects[/:slug[/:chapter]]`; `/blog/:slug` redirects.

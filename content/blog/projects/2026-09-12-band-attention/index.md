@@ -28,15 +28,15 @@ Every modern forecasting model answers the same underlying question differently:
 
 | Model | How it represents the input | Attention-stage cost |
 |---|---|---|
-| **Informer** | Sparsifies attention over raw time steps ("ProbSparse") and distills the sequence at each layer | O(L log L · d) |
-| **Autoformer** | Splits the series into trend + seasonal parts, replaces attention with auto-correlation | O(L log L · d) |
-| **FEDformer** | Does the trend/seasonal split in the *frequency* domain, over a sparse set of Fourier modes | O(L log L · d) |
-| **PatchTST** | Groups adjacent time steps into patches, treats each channel independently | O(N_p² · d) |
-| **iTransformer** | Inverts the usual layout — each *variable* becomes one token, attention runs across variables | O(N² · L · d) |
-| **TimeMixer** | No attention at all — mixes information across multiple temporal scales with MLPs | O(L · d) |
-| **SimpleTM** | Tokenises each channel with a wavelet transform, applies attention over the resulting time-frequency tokens | O(S · L′² · C) |
+| **Informer** | Sparsifies attention over raw time steps ("ProbSparse") and distills the sequence at each layer | $O(L \log L \cdot d)$ |
+| **Autoformer** | Splits the series into trend + seasonal parts, replaces attention with auto-correlation | $O(L \log L \cdot d)$ |
+| **FEDformer** | Does the trend/seasonal split in the *frequency* domain, over a sparse set of Fourier modes | $O(L \log L \cdot d)$ |
+| **PatchTST** | Groups adjacent time steps into patches, treats each channel independently | $O(N_p^2 \cdot d)$ |
+| **iTransformer** | Inverts the usual layout — each *variable* becomes one token, attention runs across variables | $O(N^2 \cdot L \cdot d)$ |
+| **TimeMixer** | No attention at all — mixes information across multiple temporal scales with MLPs | $O(L \cdot d)$ |
+| **SimpleTM** | Tokenises each channel with a wavelet transform, applies attention over the resulting time-frequency tokens | $O(S \cdot L'^2 \cdot C)$ |
 
-*(L = sequence length, d = model width, N = number of variables, N_p = number of patches, S = number of wavelet bands, L′ = token length per band, C = model dimension.)*
+*($L$ = sequence length, $d$ = model width, $N$ = number of variables, $N_p$ = number of patches, $S$ = number of wavelet bands, $L'$ = token length per band, $C$ = model dimension.)*
 
 A quick tour of what each one is actually good at:
 
@@ -56,35 +56,39 @@ The wavelet choice is what makes SimpleTM interesting for household load specifi
 
 Let's actually trace what happens to the input as it flows through SimpleTM, layer by layer, with shapes.
 
-**1. Lookback window.** You start with a window of `L` time steps across `N` variables — shape `[L, N]` (or `[B, L, N]` with a batch dimension). For the household-load setup here, `L = 96` (a 96-hour lookback at hourly resolution), and all channels are fed in, but only the load channel is scored at the output (this is called the *multivariate-to-univariate* setting).
+**1. Lookback window.** You start with a window of $L$ time steps across $N$ variables — shape `[L, N]` (or `[B, L, N]` with a batch dimension). For the household-load setup here, $L = 96$ (a 96-hour lookback at hourly resolution), and all channels are fed in, but only the load channel is scored at the output (this is called the *multivariate-to-univariate* setting).
 
-**2. Linear projection.** A linear layer lifts each time step from `N` raw channels to `d_model` hidden channels. Shape becomes `[L, d_model]`. In the configuration used for the experiments here, `d_model = 256`.
+**2. Linear projection.** A linear layer lifts each time step from $N$ raw channels to `d_model` hidden channels. Shape becomes `[L, d_model]`. In the configuration used for the experiments here, `d_model = 256`.
 
-**3. Stationary Wavelet Transform (SWT).** This is the heart of SimpleTM's design. A normal (discrete) wavelet transform downsamples at every level, which shifts the phase alignment between levels and makes it awkward to use for forecasting, where the exact timing of an event matters. The *stationary* wavelet transform instead keeps every level at full resolution and dilates the filter instead of shrinking the signal. Concretely, starting from `a₀ = x` and using a low-pass filter `h₀` and high-pass filter `h₁`:
+**3. Stationary Wavelet Transform (SWT).** This is the heart of SimpleTM's design. A normal (discrete) wavelet transform downsamples at every level, which shifts the phase alignment between levels and makes it awkward to use for forecasting, where the exact timing of an event matters. The *stationary* wavelet transform instead keeps every level at full resolution and dilates the filter instead of shrinking the signal. Concretely, starting from $a_0 = x$ and using a low-pass filter $h_0$ and high-pass filter $h_1$:
 
-```
-dℓ = h₁ *₂^(ℓ-1) a_{ℓ-1}      (detail band at level ℓ)
-aℓ = h₀ *₂^(ℓ-1) a_{ℓ-1}      (smoothed approximation at level ℓ)
-```
+$$
+\begin{aligned}
+d_\ell &= h_1 \ast_{2^{\ell-1}} a_{\ell-1} && \text{(detail)} \\
+a_\ell &= h_0 \ast_{2^{\ell-1}} a_{\ell-1} && \text{(smooth)}
+\end{aligned}
+$$
 
-Run this for `m` levels and you're left with `S = m + 1` bands, ordered from smoothest to finest:
+Run this for $m$ levels and you're left with $S = m + 1$ bands, ordered from smoothest to finest:
 
-```
-{ a_m, d_m, d_{m-1}, ..., d_1 }  ∈  ℝ^(S × D)
-```
+$$
+\{\, a_m,\ d_m,\ d_{m-1},\ \dots,\ d_1 \,\} \in \mathbb{R}^{S \times D}
+$$
 
-`a_m` is the smooth, low-frequency approximation — think of it as the daily envelope. `d_1` is the finest detail band — appliance switching, metering noise, the spiky stuff. In the experiments, `m = 3` detail levels (a Haar/`db1` wavelet basis), giving `S = 4` bands total. Shape is now `[S, L′, D]` where `L′` is the token length per band (here `L′ = 256`, since the SWT doesn't downsample).
+$a_m$ is the smooth, low-frequency approximation — think of it as the daily envelope. $d_1$ is the finest detail band — appliance switching, metering noise, the spiky stuff. In the experiments, $m = 3$ detail levels (a Haar/`db1` wavelet basis), giving $S = 4$ bands total. Shape is now $[S, L', D]$ where $L'$ is the token length per band (here $L' = 256$, since the SWT doesn't downsample).
 
-**4. Query/Key/Value projections.** Each band is treated as its own stream of tokens, and standard linear layers produce `Q, K, V ∈ ℝ^(L′ × C)` per band.
+**4. Query/Key/Value projections.** Each band is treated as its own stream of tokens, and standard linear layers produce $Q, K, V \in \mathbb{R}^{L' \times C}$ per band.
 
-**5. Geometric-product attention.** This is SimpleTM's other headline idea. Instead of the usual dot-product attention, it replaces the inner product between two tokens `α` and `β` with the full *geometric product* from geometric algebra: `αβ = α·β + α∧β`. The first term (`α·β`, the dot product) is the familiar "how similar are these two tokens" scalar. The second term (`α∧β`, the wedge product) captures the *oriented area* the two tokens span — information a plain dot product throws away entirely. Written as an attention block:
+**5. Geometric-product attention.** This is SimpleTM's other headline idea. Instead of the usual dot-product attention, it replaces the inner product between two tokens $\alpha$ and $\beta$ with the full *geometric product* from geometric algebra: $\alpha\beta = \alpha \cdot \beta + \alpha \wedge \beta$. The first term ($\alpha \cdot \beta$, the dot product) is the familiar "how similar are these two tokens" scalar. The second term ($\alpha \wedge \beta$, the wedge product) captures the *oriented area* the two tokens span — information a plain dot product throws away entirely. Written as an attention block:
 
-```
-GPA(Q, K, V) = softmax(dot(Q,K) / √C) · V + ζ(wedge(Q,K) / √C) · V
-                └────── scalar branch ──────┘   └── bivector branch ──┘
-```
+$$
+\begin{aligned}
+\mathrm{GPA}(Q, K, V) ={} & \underbrace{\mathrm{softmax}\!\left(\frac{Q \cdot K}{\sqrt{C}}\right) V}_{\text{scalar branch}} \\
+{}+{} & \underbrace{\zeta\!\left(\frac{Q \wedge K}{\sqrt{C}}\right) V}_{\text{bivector branch}}
+\end{aligned}
+$$
 
-Both branches run per band, independently, and are fused elementwise (`ζ(·)` just reduces the bivector part down to a scalar — its magnitude). This runs once per band, so all `S` bands get attended over separately, each at cost `O(L′² · C)` — giving the total `O(S · L′² · C)` from the table above.
+Both branches run per band, independently, and are fused elementwise ($\zeta(\cdot)$ just reduces the bivector part down to a scalar — its magnitude). This runs once per band, so all $S$ bands get attended over separately, each at cost $O(L'^2 \cdot C)$ — giving the total $O(S \cdot L'^2 \cdot C)$ from the table above.
 
 **6. Inverse SWT (ISWT).** The attended bands are transformed back into the time domain using the paired reconstruction filters, undoing step 3.
 
@@ -98,7 +102,7 @@ Both branches run per band, independently, and are fused elementwise (`ζ(·)` j
 
 SimpleTM's strength is exactly the wavelet tokenization we just walked through: it hands the model separate, phase-aligned streams for "slow trend" and "fast detail," instead of forcing everything through one undifferentiated representation. That's a genuinely good match for a signal that *is* a slow envelope plus fast bursts, which is precisely what household load looks like.
 
-But look again at step 5. Every band — `a_m` down to `d_1` — enters attention with **exactly the same weight**, for every input window, and for every forecast horizon you ask it for. SimpleTM never revisits that assumption. And there's good reason to think it shouldn't hold:
+But look again at step 5. Every band — $a_m$ down to $d_1$ — enters attention with **exactly the same weight**, for every input window, and for every forecast horizon you ask it for. SimpleTM never revisits that assumption. And there's good reason to think it shouldn't hold:
 
 - If you're forecasting **one hour ahead**, the fine detail bands are genuinely useful — an appliance that's running right now is very likely to still be running in an hour.
 - If you're forecasting **forty-eight hours ahead**, those same fine bands are close to useless. By then, appliance-level detail has no persistence, and the only band still carrying real signal is the smooth daily envelope.
@@ -119,39 +123,42 @@ The fix is deliberately small. BandAttention is a single lightweight module inse
 <img src="./images/bandattention-dataflow.png" alt="BandAttention four-step dataflow: squeeze, excite, normalise, rescale" />
 </div>
 
-Let `C ∈ ℝ^(B×N×S×D)` be the SWT coefficient tensor for one of the Q, K, or V streams.
+Let $C \in \mathbb{R}^{B \times N \times S \times D}$ be the SWT coefficient tensor for one of the Q, K, or V streams.
 
 **Step 1 — Squeeze.** Each band gets collapsed down to a single number per sample, by averaging over the variable and feature axes:
 
-```
-g_i = (1 / N·D) · Σ_n Σ_d  C[b, n, i, d]        g ∈ ℝ^(B×S)
-```
+$$
+\begin{gathered}
+g_i = \frac{1}{N \cdot D} \sum_{n} \sum_{d} C[b, n, i, d] \\
+g \in \mathbb{R}^{B \times S}
+\end{gathered}
+$$
 
 Now instead of a big tensor, you have one short descriptor vector per sample — one number summarizing "how much is going on" in each band.
 
 **Step 2 — Excite.** That descriptor vector is passed, *as a whole*, through a small two-layer network:
 
-```
-z = W₂ · GELU(W₁·g + b₁) + b₂
-```
+$$
+z = W_2 \cdot \mathrm{GELU}(W_1 \cdot g + b_1) + b_2
+$$
 
-This is the important bit: because all `S` band descriptors go through the network *together*, the model can compare bands against each other — "band 1 looks busy relative to band 3" — rather than judging each band in isolation. That's what actually lets it express a preference.
+This is the important bit: because all $S$ band descriptors go through the network *together*, the model can compare bands against each other — "band 1 looks busy relative to band 3" — rather than judging each band in isolation. That's what actually lets it express a preference.
 
-**Step 3 — Normalise.** The raw scores `z` get turned into a proper weight vector via softmax (the default, and what's used for every result in this post):
+**Step 3 — Normalise.** The raw scores $z$ get turned into a proper weight vector via softmax (the default, and what's used for every result in this post):
 
-```
-α_i = exp(z_i) / Σ_j exp(z_j)
-```
+$$
+\alpha_i = \frac{\exp(z_i)}{\sum_j \exp(z_j)}
+$$
 
 **Step 4 — Rescale.** The weights broadcast back out and multiply the *original* coefficient tensor, band by band:
 
-```
-Ĉ[b, n, i, d] = α[b, i] · C[b, n, i, d]
-```
+$$
+\hat{C}[b, n, i, d] = \alpha[b, i] \cdot C[b, n, i, d]
+$$
 
 Those rescaled coefficients are what actually get read out into Q, K and V. Because α is applied to all three, the effect compounds inside attention itself — the score between two tokens ends up scaled by the *product* of their bands' weights, and the value stream is scaled by a third. In effect, the module doesn't just turn a band's amplitude up or down: it controls how strongly that band gets to interact with everything else, for this specific input.
 
-**What this costs.** Two small weight matrices and two bias vectors — about **40 extra parameters per layer** in this configuration (`S = 4` bands, hidden width `h = 4`). For reference, that's smaller than a single row of any projection matrix already in the backbone. In complexity terms, the band-level computation is `O(S²·d)` against the backbone's `O(S·L′²·C)` — for the exact sizes used here, that's **512 versus roughly 67 million**, a ratio of about **131,000 to 1**, or a **0.00076%** relative overhead. In plain terms: this module is asymptotically and practically free next to the cost of the attention it's sitting next to.
+**What this costs.** Two small weight matrices and two bias vectors — about **40 extra parameters per layer** in this configuration ($S = 4$ bands, hidden width $h = 4$). For reference, that's smaller than a single row of any projection matrix already in the backbone. In complexity terms, the band-level computation is $O(S^2 \cdot d)$ against the backbone's $O(S \cdot L'^2 \cdot C)$ — for the exact sizes used here, that's **512 versus roughly 67 million**, a ratio of about **131,000 to 1**, or a **0.00076%** relative overhead. In plain terms: this module is asymptotically and practically free next to the cost of the attention it's sitting next to.
 
 One thing worth being explicit about, since it's easy to read too much into a paper's "Future Work" section: this describes the module **exactly as it was built and evaluated** — signed average pooling in the squeeze step, softmax normalization in step 3, applied independently to each of Q, K and V. There are some refinements we identified afterwards (pooling *energy* instead of a signed average, rescaling the softmax output, sharing one weight vector across Q/K/V) that we believe would make the gain even larger — but those are proposed next steps, not something that was already built. Every number in the next section is from the module as described above.
 
@@ -178,7 +185,7 @@ For context against other published models on the same setup: **Autoformer** is 
 
 MSE and MAE are the headline numbers, but the companion B.Tech thesis this work is drawn from also tracks eight further metrics — RMSE, MAPE, MSPE, SMAPE, R², explained variance, median absolute error, and maximum error — across the same five horizons, mainly to check that the MSE/MAE story isn't an artefact of those two metrics specifically. It mostly isn't:
 
-- **RMSE** is just √MSE, so it tells exactly the same story by construction: about **0.87% lower on average** (≈1.011 vs ≈1.020), widening to roughly **0.7% lower at the 1-hour horizon**.
+- **RMSE** is just $\sqrt{\mathrm{MSE}}$, so it tells exactly the same story by construction: about **0.87% lower on average** (≈1.011 vs ≈1.020), widening to roughly **0.7% lower at the 1-hour horizon**.
 - **Median absolute error (MedAE)** — which ignores outliers entirely and reports the *typical* error — is markedly lower for BandAttention at short horizons (roughly **14% lower at 1 hour**) and converges with the unmodified branch by the longest horizon. This matters because it rules out the possibility that the MSE/MAE gain is just a few lucky, well-predicted spikes dragging the average down — the *typical* prediction genuinely got better too.
 - **R² and explained variance** both jump noticeably at the 1-hour horizon roughly **21% improvement** for the unmodified branch — several times more of the target's variance explained, then decay toward the same small value both models reach by 48 hours. Same horizon-dependent story as MSE, just on a variance-explained scale instead of an error scale.
 - **Maximum error** is the one metric that *doesn't* fully agree — BandAttention's worst single point-wise miss tracks close to the unmodified branch rather than clearly improving on it. A model can get better on average while leaving its single worst mistake basically unchanged, and that's what happens here. It's a useful reminder that "better on average" and "safer in the worst case" are different claims.

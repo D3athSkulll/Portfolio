@@ -40,8 +40,8 @@ export interface ThemeStrings {
   statusBar: { items: [label: string, value: string][]; right: string };
   /** Marker in front of card bullet points. */
   bullet: string;
-  /** Set this to make the window's three title-bar buttons work; the words label them. */
-  windowControls?: { minimize: string; restore: string; maximize: string; close: string; reopen: string };
+  /** Labels for the window's three title-bar buttons and the button that reopens it. */
+  windowControls: { minimize: string; restore: string; maximize: string; close: string; reopen: string };
   /** Scrolling ribbon under the header; leave out for none. */
   ticker?: string[];
   /** All other interface wording. */

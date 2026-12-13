@@ -37,6 +37,13 @@ export default {
   loading: "▚ acquiring signal…",
   broken: (msg) => `⚠ TELEMETRY FAULT — ${msg}`,
   titlebarStatus: "TELEMETRY NOMINAL",
+  windowControls: {
+    minimize: "Minimize window",
+    restore: "Restore window",
+    maximize: "Maximize window",
+    close: "Close window",
+    reopen: "Open",
+  },
   statusBar: {
     items: [
       ["LIFE SUPPORT", "NOMINAL"],

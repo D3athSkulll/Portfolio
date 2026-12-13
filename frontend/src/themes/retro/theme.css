@@ -227,9 +227,7 @@
 :root[data-theme="retro"] .t-menu-button {
   @apply border-accent2 text-[#ffd23f] shadow-[4px_4px_0_#ff3b1f];
 }
-:root[data-theme="retro"] .t-menu-drawer {
-  @apply border-black;
-}
+:root[data-theme="retro"] :is(.t-menu-title, .t-menu-button)[aria-expanded="true"] { background: #ffd23f; color: #171310; border-color: #000; }
 :root[data-theme="retro"] .t-heading-rule {
   @apply border-black;
 }
@@ -332,8 +330,12 @@
 :root[data-theme="retro"] .t-blog:hover .t-blog-hint { color: #171310; }
 :root[data-theme="retro"] .t-blog:active { transform: translate(6px, 6px); box-shadow: inset 0 0 0 2px #ffd23f, 0 0 0 #ff3b1f; }
 
-/* maximized: the window fills the screen and scrolls inside */
-:root[data-theme="retro"] .t-window[data-window="max"] { position: fixed; inset: 8px; z-index: 40; display: flex; flex-direction: column; box-shadow: none; }
-:root[data-theme="retro"] .t-window[data-window="max"] > [data-panelbody] { flex: 1; min-height: 0; overflow-y: auto; }
+:root[data-theme="retro"] .t-window[data-window="max"] { box-shadow: none; }
 /* closed: what is left is the file on the desktop */
 :root[data-theme="retro"] .t-reopen { border: 3px solid #000; background: #ffd23f; color: #171310; padding: 10px 16px; font-family: var(--font-mono); text-transform: uppercase; box-shadow: 5px 5px 0 #ff3b1f; }
+
+/* home screen: chunky desktop icons */
+:root[data-theme="retro"] .t-app { color: #171310; text-transform: uppercase; font-weight: 700; }
+:root[data-theme="retro"] .t-app-icon { background: var(--mc); color: #fff; border: 3px solid #000; box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.45), inset -2px -2px 0 rgba(0, 0, 0, 0.3), 4px 4px 0 #000; }
+:root[data-theme="retro"] .t-app:active .t-app-icon { box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.3), 2px 2px 0 #000; }
+:root[data-theme="retro"] .t-app[aria-current="page"] .t-app-label { background: #000; color: #ffd23f; padding: 0 6px; }

@@ -118,9 +118,10 @@
 :root[data-theme="vim"] .t-titlebar {
   @apply border-line bg-[var(--chrome-bg)] text-accent2;
 }
-:root[data-theme="vim"] .t-led {
-  @apply rounded-full border-muted;
-}
+:root[data-theme="vim"] .t-led { width: 18px; height: 18px; border: 0; border-radius: 9999px; background: #ffbd2e; }
+:root[data-theme="vim"] .t-led:nth-of-type(2) { background: #28c840; }
+:root[data-theme="vim"] .t-led:nth-of-type(3) { background: #ff5f57; }
+:root[data-theme="vim"] .t-led:hover { filter: brightness(1.25); }
 :root[data-theme="vim"] .t-statusbar {
   @apply border-line;
 }
@@ -131,14 +132,12 @@
   @apply !bg-accent !text-[var(--on-accent)] !border-accent font-bold;
 }
 :root[data-theme="vim"] .t-menu-title {
-  @apply border-0 text-accent2;
+  @apply rounded border-line bg-panel2 text-accent2;
 }
 :root[data-theme="vim"] .t-menu-button {
   @apply border-line rounded;
 }
-:root[data-theme="vim"] .t-menu-drawer {
-  @apply border border-line rounded;
-}
+:root[data-theme="vim"] :is(.t-menu-title, .t-menu-button)[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 :root[data-theme="vim"] .t-heading-rule {
   @apply border-b border-line;
 }
@@ -224,3 +223,8 @@
 :root[data-theme="vim"] .t-blog-hint { color: var(--muted); opacity: 1; }
 :root[data-theme="vim"] .t-blog:hover { background: var(--accent); color: var(--on-accent); border-style: solid; }
 :root[data-theme="vim"] .t-blog:hover .t-blog-hint { color: var(--on-accent); }
+
+/* home screen: outlined terminal tiles */
+:root[data-theme="vim"] .t-app { color: var(--panel-fg); }
+:root[data-theme="vim"] .t-app-icon { color: var(--accent); border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 6px; }
+:root[data-theme="vim"] .t-app[aria-current="page"] .t-app-icon { background: var(--accent); color: var(--on-accent); }

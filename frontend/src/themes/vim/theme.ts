@@ -33,6 +33,13 @@ export default {
   eof: "EOF. waiting for input...",
   loading: "> loading...",
   broken: (msg) => `▓ UNDER CONSTRUCTION — ${msg}`,
+  windowControls: {
+    minimize: "Minimize window",
+    restore: "Restore window",
+    maximize: "Maximize window",
+    close: "Close window",
+    reopen: "Open",
+  },
   statusBar: {
     items: [
       ["UPTIME", "99.9%"],

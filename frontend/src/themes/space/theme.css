@@ -163,15 +163,6 @@
   background-size: 38px 38px;
 }
 /* status LEDs in the window title bar */
-:root[data-theme="space"] .space-led {
-  border-radius: 9999px;
-  border-color: var(--hud) !important;
-  background: color-mix(in srgb, var(--hud) 55%, transparent);
-  box-shadow: 0 0 6px var(--hud);
-}
-:root[data-theme="space"] .space-led:nth-child(2) { border-color: var(--accent) !important; background: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 6px var(--accent); }
-:root[data-theme="space"] .space-led:nth-child(3) { border-color: var(--accent-2) !important; background: color-mix(in srgb, var(--accent-2) 55%, transparent); box-shadow: 0 0 6px var(--accent-2); }
-
 /* play mode: hide the portfolio UI, hand the screen to the game */
 html.space-play #root > div:not([data-space-ui]) { opacity: 0.05; filter: blur(3px); pointer-events: none; transition: opacity .25s ease, filter .25s ease; }
 html.space-play [data-space-ui] { opacity: 1 !important; filter: none !important; pointer-events: auto !important; }
@@ -243,9 +234,10 @@ html.space-play { overflow: hidden; }
 :root[data-theme="space"] .t-titlebar {
   @apply border-line bg-[var(--chrome-bg)] text-accent2;
 }
-:root[data-theme="space"] .t-led {
-  @apply rounded-full border-muted;
-}
+:root[data-theme="space"] .t-led { width: 18px; height: 18px; border-radius: 9999px; border-color: transparent; background: #ffb454; color: #04101c; box-shadow: 0 0 8px color-mix(in srgb, #ffb454 70%, transparent); }
+:root[data-theme="space"] .t-led:nth-of-type(2) { background: #38bdf8; box-shadow: 0 0 8px color-mix(in srgb, #38bdf8 70%, transparent); }
+:root[data-theme="space"] .t-led:nth-of-type(3) { background: #ff6b6b; box-shadow: 0 0 8px color-mix(in srgb, #ff6b6b 70%, transparent); }
+:root[data-theme="space"] .t-led:hover { filter: brightness(1.25); }
 :root[data-theme="space"] .t-statusbar {
   @apply border-line;
 }
@@ -256,14 +248,12 @@ html.space-play { overflow: hidden; }
   @apply !bg-accent !text-[var(--on-accent)] !border-accent font-bold;
 }
 :root[data-theme="space"] .t-menu-title {
-  @apply border-0 text-accent2;
+  @apply rounded border-line bg-panel2 text-accent2;
 }
 :root[data-theme="space"] .t-menu-button {
   @apply border-line rounded;
 }
-:root[data-theme="space"] .t-menu-drawer {
-  @apply border border-line rounded;
-}
+:root[data-theme="space"] :is(.t-menu-title, .t-menu-button)[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 :root[data-theme="space"] .t-heading-rule {
   @apply border-b border-line;
 }
@@ -406,3 +396,8 @@ html.space-play { overflow: hidden; }
 :root[data-theme="space"] .t-blog-hint { font-family: var(--font-body); color: var(--ink); }
 :root[data-theme="space"] .t-blog:hover { background: color-mix(in srgb, var(--accent) 38%, var(--panel-2)); border-color: var(--hud); }
 @media (prefers-reduced-motion: reduce) { :root[data-theme="space"] .t-blog::before { animation: none; } }
+
+/* home screen: instrument tiles lit in each page's colour */
+:root[data-theme="space"] .t-app { color: var(--panel-fg); text-transform: uppercase; letter-spacing: 0.04em; }
+:root[data-theme="space"] .t-app-icon { border: 1px solid color-mix(in srgb, var(--mc) 75%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--mc) 18%, transparent); color: color-mix(in srgb, var(--mc) 40%, #fff); }
+:root[data-theme="space"] .t-app[aria-current="page"] .t-app-icon { background: color-mix(in srgb, var(--mc) 55%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--mc) 70%, transparent); color: #fff; }

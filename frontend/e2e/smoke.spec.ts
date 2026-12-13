@@ -47,8 +47,29 @@ for (const theme of ["retro", "vim", "space"] as const) {
   });
 }
 
-test("retro window buttons minimize, maximize and close", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("theme", "retro"));
+for (const [device, width, height] of [["phone", 390, 844], ["desktop", 1280, 800]] as const) {
+  test(`MENU opens the home screen on ${device}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const home = page.getByRole("navigation", { name: "home screen" });
+    // the site always opens on About, not on the home screen
+    await expect(home).toHaveCount(0);
+    const menu = page.locator("button.t-menu-title:visible, button.t-menu-button:visible");
+    await menu.click();
+    await expect(home).toBeVisible();
+    await home.getByRole("link", { name: "Projects" }).click();
+    await expect(page).toHaveURL(/\/projects$/);
+    await expect(home).toHaveCount(0);
+    // picking the page you are already on just closes it
+    await menu.click();
+    await home.getByRole("link", { name: "Projects" }).click();
+    await expect(home).toHaveCount(0);
+  });
+}
+
+for (const theme of ["retro", "vim", "space"] as const) {
+test(`${theme} window buttons minimize, maximize and close`, async ({ page }) => {
+  await page.addInitScript((t) => localStorage.setItem("theme", t as string), theme);
   await page.goto("/");
   const body = page.locator("[data-panelbody]");
   await page.getByRole("button", { name: "Minimize window" }).click();
@@ -64,6 +85,7 @@ test("retro window buttons minimize, maximize and close", async ({ page }) => {
   await page.locator(".t-reopen").click();
   await expect(body).toBeVisible();
 });
+}
 
 test("blog entry offers projects and articles", async ({ page }) => {
   await page.goto("/blog");
@@ -87,6 +109,12 @@ test("project chapters, search and image viewer work", async ({ page }) => {
   await expect(page.locator(".b-viewer img")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".b-viewer")).toHaveCount(0);
+});
+
+test("LaTeX formulas are typeset", async ({ page }) => {
+  await page.goto("/blog/projects/band-attention/inside-simpletm-following-the-tensor-shapes");
+  await expect(page.locator(".b-prose .katex").first()).toBeVisible();
+  await expect(page.locator(".b-prose .katex-error")).toHaveCount(0);
 });
 
 test("old post links redirect to the new section", async ({ page }) => {

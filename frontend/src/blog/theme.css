@@ -265,6 +265,11 @@
 .b-prose .markdown-alert-caution { border-color: #dc2626; }
 .b-prose .markdown-alert-caution::before { content: "Caution"; color: #dc2626; }
 
+/* formulas: a long one scrolls by itself instead of stretching the page */
+.b-prose .math-display { display: block; overflow-x: auto; overflow-y: hidden; }
+.b-prose .katex-display { margin: 0.2em 0; padding: 4px 1px; }
+.b-prose .katex { font-size: 1.1em; }
+
 /* images: centred, never wider than the column, tap to open */
 .b-prose img { display: block; max-width: 100%; height: auto; margin-left: auto; margin-right: auto; border-radius: 4px; }
 .b-prose img[role="button"] { cursor: zoom-in; }

@@ -1,6 +1,4 @@
-import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu as MenuIcon, X } from "lucide-react";
+import { Link, NavLink } from "react-router-dom";
 import { routes } from "../routes.config";
 import { useTheme } from "../theme";
 
@@ -44,44 +42,65 @@ function BlogButton({ className = "" }: { className?: string }) {
   );
 }
 
-export function SideMenu({ children }: { children?: React.ReactNode }) {
+type HomeToggle = { open: boolean; onToggle: () => void; onPick: () => void };
+
+export function SideMenu({ open, onToggle, onPick, children }: HomeToggle & { children?: React.ReactNode }) {
   const { def } = useTheme();
   return (
     <aside className="hidden w-52 shrink-0 lg:block">
       <BlogButton className="mb-4" />
-      <div className="mb-2 border-2 t-menu-title px-1.5 py-1.5 font-mono text-base tracking-widest">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="mb-2 block w-full border-2 t-menu-title px-1.5 py-2 text-center font-mono text-base tracking-widest"
+      >
         {def.menuTitle}
-      </div>
-      <Links />
+      </button>
+      <Links onNavigate={onPick} />
       {children}
     </aside>
   );
 }
 
-export function MobileMenu() {
-  const [open, setOpen] = useState(false);
-  const loc = useLocation();
-  useEffect(() => setOpen(false), [loc.pathname]);
+/** Phones and tablets have no side menu, only this button. */
+export function MobileMenu({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const { def } = useTheme();
   return (
-    <div className="lg:hidden">
-      <div className="flex items-stretch gap-3">
+    <div className="flex items-stretch gap-3 lg:hidden">
       <button
-        onClick={() => setOpen((o) => !o)}
+        type="button"
+        onClick={onToggle}
         aria-expanded={open}
         aria-label="menu"
-        className="flex items-center gap-2 border-2 t-menu-button px-3 py-2 font-mono text-sm uppercase tracking-wider"
+        className="border-2 t-menu-button px-4 py-2 font-mono text-sm uppercase tracking-wider"
       >
-        {open ? <X size={15} /> : <MenuIcon size={15} />}
         {def.text.menu}
       </button>
       <BlogButton className="min-w-0 flex-1" />
-      </div>
-      {open && (
-        <div className="mt-2 border-2 t-menu-drawer bg-panel2 p-2">
-          <Links onNavigate={() => setOpen(false)} />
-        </div>
-      )}
     </div>
+  );
+}
+
+/** MENU turns the main window into a home screen: one app icon per page. */
+export function HomeScreen({ onPick }: { onPick: () => void }) {
+  return (
+    <nav aria-label="home screen" className="t-home">
+      {routes.map((r) => (
+        <NavLink
+          key={r.path}
+          to={r.path}
+          end={r.path === "/"}
+          onClick={onPick}
+          style={{ ["--mc" as string]: r.color }}
+          className="t-app"
+        >
+          <span className="t-app-icon">
+            <r.icon aria-hidden="true" />
+          </span>
+          <span className="t-app-label">{r.label}</span>
+        </NavLink>
+      ))}
+    </nav>
   );
 }

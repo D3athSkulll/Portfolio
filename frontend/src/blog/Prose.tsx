@@ -3,7 +3,23 @@ import { useNavigate } from "react-router-dom";
 import { Lightbox, type Picture } from "./Lightbox";
 import { text } from "./text";
 
-/** Rendered markdown plus its behaviour: openable images, copy buttons, in-app links. */
+/** KaTeX is large, so it is only fetched for pages that actually have formulas. */
+function typeset(root: HTMLElement) {
+  const formulas = root.querySelectorAll<HTMLElement>(".math:not([data-tex])");
+  if (!formulas.length) return;
+  void Promise.all([import("katex"), import("katex/dist/katex.min.css")]).then(([{ default: katex }]) => {
+    formulas.forEach((el) => {
+      if (el.dataset.tex !== undefined) return;
+      el.dataset.tex = el.textContent ?? "";
+      katex.render(el.dataset.tex, el, {
+        displayMode: el.classList.contains("math-display"),
+        throwOnError: false,
+      });
+    });
+  });
+}
+
+/** Rendered markdown plus its behaviour: formulas, openable images, copy buttons, in-app links. */
 export function Prose({ html }: { html: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -13,6 +29,7 @@ export function Prose({ html }: { html: string }) {
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
+    typeset(root);
     root.querySelectorAll("img").forEach((img) => {
       if (img.closest("a")) return;
       img.tabIndex = 0;

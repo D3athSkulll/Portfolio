@@ -520,6 +520,8 @@ fn markdown_to_html(
     opts.insert(Options::ENABLE_TASKLISTS);
     // > [!NOTE] style callouts
     opts.insert(Options::ENABLE_GFM);
+    // $inline$ and $$display$$ LaTeX, typeset by KaTeX in the browser
+    opts.insert(Options::ENABLE_MATH);
 
     let level_num = |level: HeadingLevel| match level {
         HeadingLevel::H1 => 1u8,
@@ -604,7 +606,9 @@ fn markdown_to_html(
             }
             other => {
                 if let Some((_, ref mut text, ref mut inner)) = in_heading {
-                    if let Event::Text(ref t) | Event::Code(ref t) = other {
+                    if let Event::Text(ref t) | Event::Code(ref t) | Event::InlineMath(ref t) =
+                        other
+                    {
                         text.push_str(t);
                     }
                     inner.push(other);
@@ -636,6 +640,22 @@ mod tests {
         assert!(html.contains("<h2 id=\"hi\">Hi</h2>"), "got: {html}");
         assert_eq!(toc[0].id, "hi");
         assert_eq!(toc[0].text, "Hi");
+    }
+
+    #[test]
+    fn latex_is_marked_up_and_left_unparsed() {
+        let md = "a $x_i * y_i$ b\n\n$$\n\\sum_{i} a_i\n$$\n\ncost \\$5";
+        let (html, _) = markdown_to_html(md, &mut HashSet::new(), &HashMap::new());
+        assert!(
+            html.contains("<span class=\"math math-inline\">x_i * y_i</span>"),
+            "got: {html}"
+        );
+        assert!(
+            html.contains("<span class=\"math math-display\">"),
+            "got: {html}"
+        );
+        assert!(html.contains("\\sum_{i} a_i"), "got: {html}");
+        assert!(html.contains("cost $5"), "got: {html}");
     }
 
     #[test]
