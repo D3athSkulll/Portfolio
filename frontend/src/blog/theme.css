@@ -308,6 +308,9 @@
 /* wide diagrams keep a readable size and scroll sideways on phones */
 .b-prose .prose-diagram { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--b-line); border-radius: 6px; background: #fff; }
 .b-prose .prose-diagram img { width: 100%; min-width: 560px; max-width: none; border-radius: 0; }
+/* the same for a diagram written as a plain Markdown image */
+.b-prose p:has(> img:only-child[src$=".svg"]) { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--b-line); border-radius: 6px; background: #fff; }
+.b-prose p > img:only-child[src$=".svg"] { width: 100%; min-width: 720px; max-width: none; border-radius: 0; }
 
 .b-prose code { font-family: var(--b-mono); font-size: 0.875em; padding: 0.1em 0.3em; border-radius: 3px; background: var(--b-code-bg); }
 .b-code { position: relative; }
