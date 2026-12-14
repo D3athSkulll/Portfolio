@@ -182,7 +182,7 @@ pass `--dev`, so drafts are previewed in the studio. `bloggen` also removes imag
 | `Workspace.tsx` | side menu on entry and list pages (tab row on phones) |
 | `Lists.tsx` | two big buttons + latest; one card per post (`PostCards`: title, subtitle, date only; the owner wants no icons, tag pills or chapters on cards), grouped by year, no pagination; search and tags. Font: JetBrains Mono (`@fontsource-variable/jetbrains-mono`) |
 | `Article.tsx` | article reader |
-| `Project.tsx` | book-style reader: chapter sidebar (drawer on narrow screens), arrows, ←/→, `/` search |
+| `Project.tsx` | book-style reader: chapter list on the left (sub-chapters fold under their parent; the branch being read is open), the chapter's sub-headings ("On this page") on the right (drawers from each side: left ≤900px, right ≤1100px), arrows, ←/→, `/` search |
 | `Search.tsx` | search inside one project |
 | `Prose.tsx`, `Lightbox.tsx` | rendered HTML, copy buttons; full-screen scrollable, zoomable images |
 

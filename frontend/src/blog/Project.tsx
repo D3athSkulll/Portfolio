@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Menu, Search as SearchIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, List, Menu, Search as SearchIcon } from "lucide-react";
 import { useBlogPost } from "../api";
 import type { Chapter } from "../types";
 import { Bar, Status, type Chrome } from "./Shell";
@@ -11,16 +11,19 @@ import { useCurrentHeading, usePostMeta, useScrollToHash } from "./hooks";
 import { sectionPath } from "./paths";
 import { text } from "./text";
 
-/** "1", "1.1", "1.1.2" … from each chapter's depth. */
-function numbers(chapters: Chapter[]) {
-  const counts: number[] = [];
+/** For each chapter, the slugs of the chapters it sits under. */
+function ancestors(chapters: Chapter[]) {
+  const open: Chapter[] = [];
   return chapters.map((c) => {
-    counts.length = c.level;
-    for (let i = 0; i < c.level - 1; i++) counts[i] ||= 1;
-    counts[c.level - 1] = (counts[c.level - 1] ?? 0) + 1;
-    return counts.join(".");
+    while (open.length && open[open.length - 1].level >= c.level) open.pop();
+    const above = open.map((p) => p.slug);
+    open.push(c);
+    return above;
   });
 }
+
+/** A chapter's sub-headings; its own title is already in the chapter list. */
+const subheads = (c?: Chapter) => c?.toc.filter((t) => t.level <= 3 && t.text !== c.title) ?? [];
 
 const narrow = () => window.matchMedia("(max-width: 900px)").matches;
 
@@ -31,6 +34,8 @@ export function ProjectReader(chrome: Chrome) {
   const { key } = useLocation();
   const [side, setSide] = useState(() => !narrow());
   const [searching, setSearching] = useState(false);
+  // only matters where the right panel is a drawer
+  const [outline, setOutline] = useState(false);
 
   const base = `${sectionPath("project")}/${slug}`;
   const chapters = post?.chapters ?? [];
@@ -38,17 +43,28 @@ export function ProjectReader(chrome: Chrome) {
   const i = Math.max(0, found);
   const current = chapters[i];
   const to = (n: number) => `${base}/${chapters[n].slug}`;
-  const nums = numbers(chapters);
-  // the chapter's own title is already listed, so skip that heading
-  const heads = current?.toc.filter((t) => t.level <= 3 && t.text !== current.title) ?? [];
+  const above = ancestors(chapters);
+  // the branch being read is open by default; a click on its arrow overrides that
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const reached = current ? [...above[i], current.slug] : [];
+  const isOpen = (s: string) => toggled[s] ?? reached.includes(s);
+  const heads = subheads(current);
+  // keep the column on every chapter so the text does not shift sideways
+  const hasOutline = chapters.some((c) => subheads(c).length > 0);
   const reading = useCurrentHeading(heads.map((t) => t.id));
 
   usePostMeta(post, current?.title);
+  // arriving in a branch that was closed by hand opens it again
+  const path = reached.join(" ");
+  useEffect(() => {
+    setToggled((t) => Object.fromEntries(Object.entries(t).filter(([s, v]) => v || !path.split(" ").includes(s))));
+  }, [path]);
   useScrollToHash(current?.slug);
 
-  // the drawer closes after picking something on a phone
+  // drawers close after picking something
   useEffect(() => {
     if (narrow()) setSide(false);
+    setOutline(false);
   }, [key]);
 
   useEffect(() => {
@@ -57,7 +73,8 @@ export function ProjectReader(chrome: Chrome) {
       // leave form fields, the image viewer and scrollable blocks alone
       if ((e.target as HTMLElement).closest?.("input, textarea, [role=dialog], pre, table")) return;
       if (document.querySelector(".b-viewer")) return;
-      if (e.key === "/" || e.key === "s") {
+      if (e.key === "Escape") setOutline(false);
+      else if (e.key === "/" || e.key === "s") {
         e.preventDefault();
         setSearching(true);
       } else if (e.key === "ArrowLeft" && i > 0) navigate(to(i - 1));
@@ -71,7 +88,7 @@ export function ProjectReader(chrome: Chrome) {
   if (post && chapter && found < 0) return <Navigate to={base} replace />;
 
   return (
-    <div className={`b-reader${side ? " b-has-side" : ""}`}>
+    <div className={`b-reader${side ? " b-has-side" : ""}${hasOutline ? " b-has-outline" : ""}`}>
       {side && post && (
         <>
           <button className="b-scrim" aria-label={text.close} onClick={() => setSide(false)} />
@@ -81,25 +98,26 @@ export function ProjectReader(chrome: Chrome) {
             </Link>
             <p className="b-side-label">{text.contents}</p>
             <ol className="b-chapters">
-              {chapters.map((c, n) => (
-                <li key={c.slug} style={{ marginLeft: (c.level - 1) * 20 }}>
-                  <Link to={to(n)} aria-current={n === i ? "page" : undefined}>
-                    <span className="b-num">{nums[n]}.</span>
-                    <span>{c.title}</span>
-                  </Link>
-                  {n === i && heads.length > 0 && (
-                    <ol className="b-heads">
-                      {heads.map((t) => (
-                        <li key={t.id} style={{ marginLeft: Math.max(0, t.level - 2) * 16 }}>
-                          <Link to={`${to(n)}#${t.id}`} aria-current={t.id === reading ? "location" : undefined}>
-                            {t.text}
-                          </Link>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </li>
-              ))}
+              {chapters.map((c, n) =>
+                above[n].every(isOpen) ? (
+                  <li key={c.slug} style={{ marginLeft: (c.level - 1) * 20 }}>
+                    <Link to={to(n)} aria-current={n === i ? "page" : undefined}>
+                      <span>{c.title}</span>
+                    </Link>
+                    {(chapters[n + 1]?.level ?? 0) > c.level && (
+                      <button
+                        type="button"
+                        className="b-drop"
+                        onClick={() => setToggled((t) => ({ ...t, [c.slug]: !isOpen(c.slug) }))}
+                        aria-expanded={isOpen(c.slug)}
+                        aria-label={`${text.subchapters} ${c.title}`}
+                      >
+                        <ChevronRight size={16} />
+                      </button>
+                    )}
+                  </li>
+                ) : null,
+              )}
             </ol>
           </nav>
         </>
@@ -117,6 +135,18 @@ export function ProjectReader(chrome: Chrome) {
             <button className="b-icon" onClick={() => setSearching(true)} aria-label={text.searchChapters}>
               <SearchIcon size={18} />
             </button>
+          }
+          right={
+            heads.length > 0 && (
+              <button
+                className="b-icon b-outline-toggle"
+                onClick={() => setOutline((o) => !o)}
+                aria-expanded={outline}
+                aria-label={text.onThisPage}
+              >
+                <List size={18} />
+              </button>
+            )
           }
         />
         {isLoading ? (
@@ -161,6 +191,27 @@ export function ProjectReader(chrome: Chrome) {
           </main>
         )}
       </div>
+      {hasOutline && (
+        <>
+          {outline && <button className="b-scrim b-scrim-outline" aria-label={text.close} onClick={() => setOutline(false)} />}
+          <nav className={`b-outline${outline ? " is-open" : ""}`} aria-label={text.onThisPage}>
+            {heads.length > 0 && (
+              <>
+                <p className="b-side-label">{text.onThisPage}</p>
+                <ol>
+                  {heads.map((t) => (
+                    <li key={t.id} style={{ marginLeft: Math.max(0, t.level - 2) * 14 }}>
+                      <Link to={`${to(i)}#${t.id}`} aria-current={t.id === reading ? "location" : undefined}>
+                        {t.text}
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </nav>
+        </>
+      )}
       {searching && <Search base={base} chapters={chapters} onClose={() => setSearching(false)} />}
     </div>
   );

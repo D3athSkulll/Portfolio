@@ -71,7 +71,8 @@ export function Bar({
   title = text.brand,
   start,
   end,
-}: Chrome & { title?: string; start?: ReactNode; end?: ReactNode }) {
+  right,
+}: Chrome & { title?: string; start?: ReactNode; end?: ReactNode; right?: ReactNode }) {
   return (
     <header className="b-bar">
       <div className="b-tools">
@@ -85,6 +86,7 @@ export function Bar({
         <Link to="/blog">{title === text.brand ? <Brand /> : title}</Link>
       </p>
       <div className="b-tools">
+        {right}
         <Link className="b-icon" to="/" aria-label={text.portfolio}>
           <Home size={18} />
           <span className="b-wide">{text.portfolio}</span>

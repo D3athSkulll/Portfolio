@@ -23,6 +23,7 @@ export const text = {
   prev: "Previous",
   next: "Next",
   contents: "Contents",
+  subchapters: "Sub-chapters of",
   copy: "Copy",
   copied: "Copied",
   zoomIn: "Zoom in",
