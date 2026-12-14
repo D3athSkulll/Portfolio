@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="270" fill="#fff"/>
+<rect x="16" y="30" width="200" height="56" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="116" y="54.5" font-size="13" fill="#1971c2" text-anchor="middle" font-weight="700">server 1</text><text x="116" y="71.5" font-size="13" fill="#1e1e1e" text-anchor="middle">small local cache</text>
+<rect x="16" y="100" width="200" height="56" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="116" y="124.5" font-size="13" fill="#1971c2" text-anchor="middle" font-weight="700">server 2</text><text x="116" y="141.5" font-size="13" fill="#1e1e1e" text-anchor="middle">small local cache</text>
+<rect x="16" y="170" width="200" height="56" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="116" y="194.5" font-size="13" fill="#1971c2" text-anchor="middle" font-weight="700">server 3</text><text x="116" y="211.5" font-size="13" fill="#1e1e1e" text-anchor="middle">small local cache</text>
+<rect x="330" y="90" width="160" height="76" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="410" y="124.5" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">shared cache</text><text x="410" y="141.5" font-size="13" fill="#1e1e1e" text-anchor="middle">Redis / Valkey</text>
+<rect x="600" y="90" width="144" height="76" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="672" y="133" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">database</text>
+<line x1="220" y1="58" x2="326" y2="108" stroke="#1e1e1e" stroke-width="2"/><polygon points="326,108 319.5,100.4 316.0,107.8" fill="#1e1e1e"/>
+<line x1="220" y1="128" x2="326" y2="128" stroke="#1e1e1e" stroke-width="2"/><polygon points="326,128 316.9,123.9 316.9,132.1" fill="#1e1e1e"/>
+<line x1="220" y1="198" x2="326" y2="148" stroke="#1e1e1e" stroke-width="2"/><polygon points="326,148 316.0,148.2 319.5,155.6" fill="#1e1e1e"/>
+<line x1="494" y1="128" x2="596" y2="128" stroke="#c92a2a" stroke-width="2"/><polygon points="596,128 586.9,123.9 586.9,132.1" fill="#c92a2a"/>
+<text x="545" y="118" font-size="13" fill="#c92a2a" text-anchor="middle">miss</text>
+<text x="116" y="254" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">microseconds, per server</text>
+<text x="410" y="254" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">one network hop, shared</text>
+<text x="672" y="254" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">the real query</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 224" width="760" height="224" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="224" fill="#fff"/>
+<rect x="16" y="20" width="150" height="46" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="91" y="48" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">1.sql  tables</text>
+<rect x="16" y="82" width="150" height="46" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="91" y="110" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">2.sql  seed</text>
+<rect x="16" y="144" width="150" height="46" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="91" y="172" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">3.sql  indexes</text>
+<rect x="270" y="62" width="160" height="86" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="350" y="93" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">Migration tool</text><text x="350" y="110" font-size="13" fill="#1e1e1e" text-anchor="middle">dbmate</text><text x="350" y="127" font-size="13" fill="#1e1e1e" text-anchor="middle">in order</text>
+<rect x="534" y="20" width="210" height="74" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="639" y="53.5" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Database</text><text x="639" y="70.5" font-size="13" fill="#1e1e1e" text-anchor="middle">tables, data, indexes</text>
+<rect x="534" y="116" width="210" height="74" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="639" y="149.5" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">schema_migrations</text><text x="639" y="166.5" font-size="13" fill="#1e1e1e" text-anchor="middle">which files have run</text>
+<line x1="170" y1="43" x2="266" y2="82" stroke="#1e1e1e" stroke-width="2"/><polygon points="266,82 259.1,74.8 256.0,82.3" fill="#1e1e1e"/>
+<line x1="170" y1="105" x2="266" y2="105" stroke="#1e1e1e" stroke-width="2"/><polygon points="266,105 256.9,100.9 256.9,109.1" fill="#1e1e1e"/>
+<line x1="170" y1="167" x2="266" y2="128" stroke="#1e1e1e" stroke-width="2"/><polygon points="266,128 256.0,127.7 259.1,135.2" fill="#1e1e1e"/>
+<line x1="434" y1="84" x2="530" y2="58" stroke="#1e1e1e" stroke-width="2"/><polygon points="530,58 520.1,56.5 522.3,64.3" fill="#1e1e1e"/>
+<line x1="434" y1="126" x2="530" y2="150" stroke="#1e1e1e" stroke-width="2"/><polygon points="530,150 522.1,143.8 520.2,151.7" fill="#1e1e1e"/>
+<text x="380" y="214" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">up applies a file; down reverts it</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="240" fill="#fff"/>
+<rect x="16" y="56" width="140" height="70" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="86" y="96" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Client</text>
+<rect x="280" y="30" width="200" height="122" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="380" y="87.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">Server</text><text x="380" y="104.5" font-size="13" fill="#1e1e1e" text-anchor="middle">handles the request</text>
+<line x1="160" y1="76" x2="276" y2="76" stroke="#1971c2" stroke-width="2"/><polygon points="276,76 266.9,71.9 266.9,80.1" fill="#1971c2"/>
+<text x="218" y="66" font-size="13" fill="#1e1e1e" text-anchor="middle">request</text>
+<line x1="276" y1="108" x2="160" y2="108" stroke="#2f9e44" stroke-width="2"/><polygon points="160,108 169.1,112.1 169.1,103.9" fill="#2f9e44"/>
+<text x="218" y="128" font-size="13" fill="#1e1e1e" text-anchor="middle">response</text>
+<rect x="580" y="56" width="164" height="70" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="662" y="87.5" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">Background task</text><text x="662" y="104.5" font-size="13" fill="#1e1e1e" text-anchor="middle">finishes later</text>
+<line x1="484" y1="91" x2="576" y2="91" stroke="#e8590c" stroke-width="2"/><polygon points="576,91 566.9,86.9 566.9,95.1" fill="#e8590c"/>
+<text x="530" y="80" font-size="13" fill="#1e1e1e" text-anchor="middle">hand off</text>
+<text x="248" y="184" font-size="13" fill="#1971c2" text-anchor="middle" font-style="italic">request-response life cycle: the client waits</text>
+<text x="624" y="184" font-size="13" fill="#e8590c" text-anchor="middle" font-style="italic">nobody waits for this</text>
+</svg>

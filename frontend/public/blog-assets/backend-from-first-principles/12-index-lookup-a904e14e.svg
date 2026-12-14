@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 308" width="760" height="308" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="308" fill="#fff"/>
+<text x="190" y="26" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">Without an index</text>
+<text x="570" y="26" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">With an index</text>
+<line x1="380" y1="14" x2="380" y2="292" stroke="#6b7280" stroke-dasharray="4 6"/>
+<rect x="100" y="42" width="180" height="30" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="190" y="62" font-size="13" fill="#c92a2a" text-anchor="middle" font-weight="700">row: task 1</text>
+<rect x="100" y="80" width="180" height="30" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="190" y="100" font-size="13" fill="#c92a2a" text-anchor="middle" font-weight="700">row: task 2</text>
+<rect x="100" y="118" width="180" height="30" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="190" y="138" font-size="13" fill="#c92a2a" text-anchor="middle" font-weight="700">row: task 3</text>
+<rect x="100" y="156" width="180" height="30" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="190" y="176" font-size="13" fill="#c92a2a" text-anchor="middle" font-weight="700">row: task 4</text>
+<rect x="100" y="194" width="180" height="30" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="190" y="214" font-size="13" fill="#c92a2a" text-anchor="middle" font-weight="700">row: task 5</text>
+<rect x="100" y="232" width="180" height="30" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="190" y="252" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">row: task 6</text>
+<line x1="72" y1="46" x2="72" y2="262" stroke="#c92a2a" stroke-width="2"/><polygon points="72,262 76.1,252.9 67.9,252.9" fill="#c92a2a"/>
+<text x="190" y="292" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">check every row until it matches</text>
+<rect x="420" y="42" width="130" height="30" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="485" y="62" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="700">id 1 → loc</text>
+<rect x="420" y="80" width="130" height="30" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="485" y="100" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="700">id 2 → loc</text>
+<rect x="420" y="118" width="130" height="30" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="485" y="138" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="700">id 3 → loc</text>
+<rect x="420" y="156" width="130" height="30" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="485" y="176" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="700">id 4 → loc</text>
+<rect x="420" y="194" width="130" height="30" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="485" y="214" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="700">id 5 → loc</text>
+<rect x="420" y="232" width="130" height="30" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="485" y="252" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">id 6 → loc</text>
+<rect x="620" y="232" width="120" height="30" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="680" y="252" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">row: task 6</text>
+<line x1="554" y1="247" x2="616" y2="247" stroke="#2f9e44" stroke-width="2"/><polygon points="616,247 606.9,242.9 606.9,251.1" fill="#2f9e44"/>
+<text x="570" y="292" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">look up the id, jump to the row</text>
+</svg>

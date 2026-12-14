@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="250" fill="#fff"/>
+<rect x="160" y="16" width="440" height="46" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="380" y="44" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">Observability: internal state from outputs</text>
+<line x1="260" y1="66" x2="130" y2="112" stroke="#1e1e1e" stroke-width="2"/><polygon points="130,112 140.0,112.8 137.2,105.1" fill="#1e1e1e"/>
+<line x1="380" y1="66" x2="380" y2="112" stroke="#1e1e1e" stroke-width="2"/><polygon points="380,112 384.1,102.9 375.9,102.9" fill="#1e1e1e"/>
+<line x1="500" y1="66" x2="630" y2="112" stroke="#1e1e1e" stroke-width="2"/><polygon points="630,112 622.8,105.1 620.0,112.8" fill="#1e1e1e"/>
+<rect x="20" y="116" width="220" height="100" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="130" y="154" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Logs</text><text x="130" y="171" font-size="13" fill="#1e1e1e" text-anchor="middle">what happened</text><text x="130" y="188" font-size="13" fill="#1e1e1e" text-anchor="middle">“query failed, user 81”</text>
+<rect x="270" y="116" width="220" height="100" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="380" y="154" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Metrics</text><text x="380" y="171" font-size="13" fill="#1e1e1e" text-anchor="middle">patterns and trends</text><text x="380" y="188" font-size="13" fill="#1e1e1e" text-anchor="middle">“errors up since 10:40”</text>
+<rect x="520" y="116" width="220" height="100" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="630" y="154" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">Traces</text><text x="630" y="171" font-size="13" fill="#1e1e1e" text-anchor="middle">how parts interacted</text><text x="630" y="188" font-size="13" fill="#1e1e1e" text-anchor="middle">“failed in repository”</text>
+<text x="380" y="240" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Examples in quotes are mine.</text>
+</svg>

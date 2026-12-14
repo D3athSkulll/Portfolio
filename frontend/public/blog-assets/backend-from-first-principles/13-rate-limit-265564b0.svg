@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="250" fill="#fff"/>
+<rect x="16" y="60" width="140" height="70" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="86" y="91.5" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Client</text><text x="86" y="108.5" font-size="13" fill="#1e1e1e" text-anchor="middle">10.12.…</text>
+<rect x="226" y="40" width="200" height="110" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="326" y="74.5" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">Rate limit</text><text x="326" y="91.5" font-size="13" fill="#1e1e1e" text-anchor="middle">middleware</text><text x="326" y="108.5" font-size="13" fill="#1e1e1e" text-anchor="middle">reads the IP from</text><text x="326" y="125.5" font-size="13" fill="#1e1e1e" text-anchor="middle">X-Forwarded-For</text>
+<rect x="584" y="60" width="160" height="70" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="664" y="91.5" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Routes and</text><text x="664" y="108.5" font-size="13" fill="#1e1e1e" text-anchor="middle">controllers</text>
+<line x1="160" y1="95" x2="222" y2="95" stroke="#1e1e1e" stroke-width="2"/><polygon points="222,95 212.9,90.9 212.9,99.1" fill="#1e1e1e"/>
+<line x1="430" y1="95" x2="580" y2="95" stroke="#2f9e44" stroke-width="2"/><polygon points="580,95 570.9,90.9 570.9,99.1" fill="#2f9e44"/>
+<text x="506" y="84" font-size="13" fill="#2f9e44" text-anchor="middle">within 50 / min</text>
+<rect x="226" y="186" width="200" height="52" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="326" y="208.5" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">Redis</text><text x="326" y="225.5" font-size="13" fill="#1e1e1e" text-anchor="middle">"10.12.…" : 1, 2, 3, 4</text>
+<line x1="300" y1="154" x2="300" y2="182" stroke="#1e1e1e" stroke-width="2"/><polygon points="300,182 304.1,172.9 295.9,172.9" fill="#1e1e1e"/>
+<line x1="352" y1="182" x2="352" y2="154" stroke="#1e1e1e" stroke-width="2"/><polygon points="352,154 347.9,163.1 356.1,163.1" fill="#1e1e1e"/>
+<rect x="500" y="176" width="244" height="62" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="622" y="203.5" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">429 Too Many Requests</text><text x="622" y="220.5" font-size="13" fill="#1e1e1e" text-anchor="middle">over the limit</text>
+<line x1="430" y1="140" x2="496" y2="190" stroke="#c92a2a" stroke-width="2"/><polygon points="496,190 491.2,181.2 486.3,187.7" fill="#c92a2a"/>
+</svg>

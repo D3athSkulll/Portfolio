@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 216" width="760" height="216" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="216" fill="#fff"/>
+<rect x="16" y="40" width="200" height="90" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="116" y="90" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">You need search</text>
+<rect x="280" y="40" width="210" height="90" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="385" y="73" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Postgres</text><text x="385" y="90" font-size="13" fill="#1e1e1e" text-anchor="middle">tsvector + GIN,</text><text x="385" y="107" font-size="13" fill="#1e1e1e" text-anchor="middle">pg_trgm for typos</text>
+<rect x="554" y="40" width="190" height="90" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="649" y="73" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">Elasticsearch</text><text x="649" y="90" font-size="13" fill="#1e1e1e" text-anchor="middle">rich ranking,</text><text x="649" y="107" font-size="13" fill="#1e1e1e" text-anchor="middle">fuzziness, huge scale</text>
+<line x1="220" y1="85" x2="276" y2="85" stroke="#1e1e1e" stroke-width="2"/><polygon points="276,85 266.9,80.9 266.9,89.1" fill="#1e1e1e"/>
+<line x1="494" y1="85" x2="550" y2="85" stroke="#1e1e1e" stroke-width="2"/><polygon points="550,85 540.9,80.9 540.9,89.1" fill="#1e1e1e"/>
+<text x="248" y="74" font-size="13" fill="#1e1e1e" text-anchor="middle">start</text>
+<text x="522" y="74" font-size="13" fill="#1e1e1e" text-anchor="middle">outgrown</text>
+<text x="380" y="170" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Already running Elasticsearch for logs (ELK)? Using it for search too makes sense.</text>
+<text x="380" y="196" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">A second store also means keeping it in step with the database.</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="260" fill="#fff"/>
+<rect x="16" y="20" width="170" height="66" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="101" y="41" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">Attacker</text><text x="101" y="58" font-size="13" fill="#1e1e1e" text-anchor="middle">posts a comment</text><text x="101" y="75" font-size="13" fill="#1e1e1e" text-anchor="middle">with script in it</text>
+<rect x="296" y="20" width="170" height="66" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="381" y="49.5" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">Server</text><text x="381" y="66.5" font-size="13" fill="#1e1e1e" text-anchor="middle">saves it unchanged</text>
+<rect x="576" y="20" width="168" height="66" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="660" y="58" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">Database</text>
+<line x1="190" y1="53" x2="292" y2="53" stroke="#c92a2a" stroke-width="2"/><polygon points="292,53 282.9,48.9 282.9,57.1" fill="#c92a2a"/>
+<line x1="470" y1="53" x2="572" y2="53" stroke="#c92a2a" stroke-width="2"/><polygon points="572,53 562.9,48.9 562.9,57.1" fill="#c92a2a"/>
+<rect x="296" y="160" width="170" height="66" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="381" y="189.5" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Victim</text><text x="381" y="206.5" font-size="13" fill="#1e1e1e" text-anchor="middle">opens the page</text>
+<line x1="381" y1="90" x2="381" y2="156" stroke="#c92a2a" stroke-width="2"/><polygon points="381,156 385.1,146.9 376.9,146.9" fill="#c92a2a"/>
+<text x="420" y="128" font-size="13" fill="#c92a2a" text-anchor="middle">served</text>
+<rect x="16" y="160" width="170" height="66" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="101" y="189.5" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">Attacker’s server</text><text x="101" y="206.5" font-size="13" fill="#1e1e1e" text-anchor="middle">receives the data</text>
+<line x1="292" y1="193" x2="190" y2="193" stroke="#c92a2a" stroke-width="2"/><polygon points="190,193 199.1,197.1 199.1,188.9" fill="#c92a2a"/>
+<text x="600" y="180" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">The script runs as the</text>
+<text x="600" y="200" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">victim, on your site.</text>
+</svg>

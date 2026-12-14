@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 244" width="760" height="244" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="244" fill="#fff"/>
+<rect x="16" y="24" width="260" height="66" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="146" y="53.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">PATCH /organizations/5</text><text x="146" y="70.5" font-size="13" fill="#1e1e1e" text-anchor="middle">{ "status": "archived" }</text>
+<line x1="280" y1="57" x2="356" y2="57" stroke="#1e1e1e" stroke-width="2"/><polygon points="356,57 346.9,52.9 346.9,61.1" fill="#1e1e1e"/>
+<rect x="360" y="24" width="200" height="66" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="460" y="62" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">one field changes</text>
+<rect x="16" y="140" width="260" height="66" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="146" y="169.5" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">POST /organizations/5/archive</text><text x="146" y="186.5" font-size="13" fill="#1e1e1e" text-anchor="middle">a custom action</text>
+<line x1="280" y1="173" x2="356" y2="173" stroke="#1e1e1e" stroke-width="2"/><polygon points="356,173 346.9,168.9 346.9,177.1" fill="#1e1e1e"/>
+<rect x="360" y="114" width="384" height="118" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="552" y="152.5" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">the server does several things</text><text x="552" y="169.5" font-size="13" fill="#1e1e1e" text-anchor="middle">sets status to archived</text><text x="552" y="186.5" font-size="13" fill="#1e1e1e" text-anchor="middle">removes its projects and their tasks</text><text x="552" y="203.5" font-size="13" fill="#1e1e1e" text-anchor="middle">notifies or emails the users</text>
+</svg>

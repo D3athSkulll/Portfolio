@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="240" fill="#fff"/>
+<rect x="20" y="70" width="170" height="80" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="105" y="98" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Guest with a</text><text x="105" y="115" font-size="13" fill="#1e1e1e" text-anchor="middle">key card</text><text x="105" y="132" font-size="13" fill="#1e1e1e" text-anchor="middle">(logged in)</text>
+<rect x="270" y="70" width="170" height="80" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="355" y="98" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">Front door</text><text x="355" y="115" font-size="13" fill="#1e1e1e" text-anchor="middle">“a guest? come in”</text><text x="355" y="132" font-size="13" fill="#1e1e1e" text-anchor="middle">route check</text>
+<rect x="540" y="24" width="200" height="70" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="640" y="55.5" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Room 204, theirs</text><text x="640" y="72.5" font-size="13" fill="#1e1e1e" text-anchor="middle">opens</text>
+<rect x="540" y="134" width="200" height="70" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="640" y="165.5" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">Room 205, not theirs</text><text x="640" y="182.5" font-size="13" fill="#1e1e1e" text-anchor="middle">must stay shut</text>
+<line x1="194" y1="110" x2="266" y2="110" stroke="#1e1e1e" stroke-width="2"/><polygon points="266,110 256.9,105.9 256.9,114.1" fill="#1e1e1e"/>
+<line x1="444" y1="96" x2="536" y2="62" stroke="#2f9e44" stroke-width="2"/><polygon points="536,62 526.0,61.3 528.8,69.0" fill="#2f9e44"/>
+<line x1="444" y1="126" x2="536" y2="162" stroke="#c92a2a" stroke-width="2"/><polygon points="536,162 529.0,154.9 526.0,162.5" fill="#c92a2a"/>
+<text x="380" y="228" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">The check that matters is on each room’s lock: the query for each object.</text>
+</svg>

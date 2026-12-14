@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="210" fill="#fff"/>
+<rect x="20" y="30" width="300" height="100" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="170" y="68" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">Master key = password</text><text x="170" y="85" font-size="13" fill="#1e1e1e" text-anchor="middle">drives, opens boot and glovebox,</text><text x="170" y="102" font-size="13" fill="#1e1e1e" text-anchor="middle">copies itself</text>
+<rect x="440" y="30" width="300" height="100" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="590" y="68" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Valet key = token</text><text x="590" y="85" font-size="13" fill="#1e1e1e" text-anchor="middle">starts the car</text><text x="590" y="102" font-size="13" fill="#1e1e1e" text-anchor="middle">and nothing else</text>
+<text x="380" y="82" font-size="18" fill="#1e1e1e" text-anchor="middle" font-style="italic">vs</text>
+<text x="380" y="170" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Hand out the smallest key that does the job, and be able to take it back.</text>
+</svg>

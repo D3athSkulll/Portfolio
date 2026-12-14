@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="170" fill="#fff"/>
+<text x="380" y="30" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">The same three steps, in a kitchen</text>
+<rect x="16" y="52" width="224" height="96" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="128" y="88" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Understand cooking</text><text x="128" y="105" font-size="13" fill="#1e1e1e" text-anchor="middle">why heat, salt and</text><text x="128" y="122" font-size="13" fill="#1e1e1e" text-anchor="middle">acid do what they do</text>
+<line x1="242" y1="100" x2="266" y2="100" stroke="#1e1e1e" stroke-width="2"/><polygon points="266,100 256.9,95.9 256.9,104.1" fill="#1e1e1e"/>
+<rect x="268" y="52" width="224" height="96" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="380" y="88" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">Learn one kitchen</text><text x="380" y="105" font-size="13" fill="#1e1e1e" text-anchor="middle">where the pans are,</text><text x="380" y="122" font-size="13" fill="#1e1e1e" text-anchor="middle">how this stove behaves</text>
+<line x1="494" y1="100" x2="518" y2="100" stroke="#1e1e1e" stroke-width="2"/><polygon points="518,100 508.9,95.9 508.9,104.1" fill="#1e1e1e"/>
+<rect x="520" y="52" width="224" height="96" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="632" y="88" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Run dinner service</text><text x="632" y="105" font-size="13" fill="#1e1e1e" text-anchor="middle">many orders at once,</text><text x="632" y="122" font-size="13" fill="#1e1e1e" text-anchor="middle">every night</text>
+</svg>

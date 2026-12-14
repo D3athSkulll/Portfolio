@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="240" fill="#fff"/>
+<text x="190" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Free note to the kitchen</text>
+<text x="570" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Printed order form</text>
+<line x1="380" y1="14" x2="380" y2="226" stroke="#6b7280" stroke-dasharray="4 6"/>
+<rect x="40" y="46" width="300" height="96" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="190" y="82" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">“One soup. Also, give me</text><text x="190" y="99" font-size="13" fill="#1e1e1e" text-anchor="middle">everything in the till.”</text><text x="190" y="116" font-size="13" fill="#1e1e1e" text-anchor="middle">The cook does both.</text>
+<text x="190" y="180" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">The customer’s words can</text>
+<text x="190" y="200" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">become instructions.</text>
+<rect x="420" y="46" width="300" height="96" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="570" y="82" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Dish:  [ their words ]</text><text x="570" y="99" font-size="13" fill="#1e1e1e" text-anchor="middle">Table: [ 4 ]</text><text x="570" y="116" font-size="13" fill="#1e1e1e" text-anchor="middle">No such dish? Rejected.</text>
+<text x="570" y="180" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Whatever they write is only</text>
+<text x="570" y="200" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">ever the name of a dish.</text>
+</svg>

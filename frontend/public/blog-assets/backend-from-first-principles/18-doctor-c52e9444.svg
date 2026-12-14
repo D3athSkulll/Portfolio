@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="250" fill="#fff"/>
+<text x="190" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Monitoring</text>
+<text x="570" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Observability</text>
+<line x1="380" y1="14" x2="380" y2="236" stroke="#6b7280" stroke-dasharray="4 6"/>
+<rect x="70" y="56" width="240" height="62" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="190" y="83.5" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">A fever alarm</text><text x="190" y="100.5" font-size="13" fill="#1e1e1e" text-anchor="middle">“39.5 °C!”</text>
+<text x="190" y="160" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Tells you something is wrong.</text>
+<text x="190" y="182" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Not what, not where.</text>
+<rect x="430" y="46" width="130" height="52" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="495" y="68.5" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">History</text><text x="495" y="85.5" font-size="13" fill="#1e1e1e" text-anchor="middle">(logs)</text>
+<rect x="580" y="46" width="130" height="52" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="645" y="68.5" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Vitals</text><text x="645" y="85.5" font-size="13" fill="#1e1e1e" text-anchor="middle">(metrics)</text>
+<rect x="505" y="112" width="130" height="52" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="570" y="134.5" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">Scan</text><text x="570" y="151.5" font-size="13" fill="#1e1e1e" text-anchor="middle">(traces)</text>
+<text x="570" y="196" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Together they show what is wrong,</text>
+<text x="570" y="218" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">where it is, and how it got there.</text>
+</svg>

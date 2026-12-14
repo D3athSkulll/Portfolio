@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 344" width="760" height="344" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="344" fill="#fff"/>
+<rect x="20" y="100" width="140" height="66" rx="10" fill="#f4f4f5" stroke="#1e1e1e" stroke-width="2"/><text x="90" y="129.5" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Your phone</text><text x="90" y="146.5" font-size="13" fill="#1e1e1e" text-anchor="middle">you tap ♥</text>
+<rect x="290" y="40" width="210" height="190" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="395" y="106" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Server</text><text x="395" y="123" font-size="13" fill="#1e1e1e" text-anchor="middle">1. who is this?</text><text x="395" y="140" font-size="13" fill="#1e1e1e" text-anchor="middle">2. save the like</text><text x="395" y="157" font-size="13" fill="#1e1e1e" text-anchor="middle">3. whose post?</text><text x="395" y="174" font-size="13" fill="#1e1e1e" text-anchor="middle">4. notify them</text>
+<rect x="610" y="100" width="130" height="66" rx="10" fill="#f4f4f5" stroke="#1e1e1e" stroke-width="2"/><text x="675" y="129.5" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Friend's phone</text><text x="675" y="146.5" font-size="13" fill="#1e1e1e" text-anchor="middle">"… liked your post"</text>
+<line x1="162" y1="133" x2="286" y2="133" stroke="#1e1e1e" stroke-width="2"/><polygon points="286,133 276.9,128.9 276.9,137.1" fill="#1e1e1e"/>
+<text x="224" y="123" font-size="12" fill="#1e1e1e" text-anchor="middle">request</text>
+<line x1="502" y1="133" x2="606" y2="133" stroke="#1e1e1e" stroke-width="2"/><polygon points="606,133 596.9,128.9 596.9,137.1" fill="#1e1e1e"/>
+<text x="554" y="123" font-size="12" fill="#1e1e1e" text-anchor="middle">notification</text>
+<rect x="310" y="270" width="170" height="56" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="395" y="294.5" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Database</text><text x="395" y="311.5" font-size="13" fill="#1e1e1e" text-anchor="middle">everyone's data</text>
+<line x1="375" y1="232" x2="375" y2="268" stroke="#1e1e1e" stroke-width="2"/><polygon points="375,268 379.1,258.9 370.9,258.9" fill="#1e1e1e"/>
+<line x1="415" y1="268" x2="415" y2="232" stroke="#1e1e1e" stroke-width="2"/><polygon points="415,232 410.9,241.1 419.1,241.1" fill="#1e1e1e"/>
+</svg>

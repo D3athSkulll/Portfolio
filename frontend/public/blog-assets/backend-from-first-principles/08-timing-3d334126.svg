@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="260" fill="#fff"/>
+<rect x="16" y="20" width="220" height="60" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="126" y="55" font-size="14" fill="#1971c2" text-anchor="middle" font-weight="700">1. Find user</text><line x1="239" y1="50" x2="267" y2="50" stroke="#1e1e1e" stroke-width="2"/><polygon points="267,50 257.9,45.9 257.9,54.1" fill="#1e1e1e"/><rect x="270" y="20" width="220" height="60" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="380" y="55" font-size="14" fill="#1971c2" text-anchor="middle" font-weight="700">2. Locked?</text><line x1="493" y1="50" x2="521" y2="50" stroke="#1e1e1e" stroke-width="2"/><polygon points="521,50 511.9,45.9 511.9,54.1" fill="#1e1e1e"/><rect x="524" y="20" width="220" height="60" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="634" y="46.5" font-size="14" fill="#1971c2" text-anchor="middle" font-weight="700">3. Hash and compare</text><text x="634" y="63.5" font-size="13" fill="#1e1e1e" text-anchor="middle">the slow step</text>
+<text x="20" y="140" font-size="14" fill="#1e1e1e" text-anchor="start">wrong username</text>
+<rect x="170" y="123" width="120" height="26" rx="5" fill="#e8590c"/>
+<text x="304" y="141" font-size="13" fill="#1e1e1e" text-anchor="start" font-style="italic">stops at step 1: fast</text>
+<text x="20" y="190" font-size="14" fill="#1e1e1e" text-anchor="start">wrong password</text>
+<rect x="170" y="173" width="420" height="26" rx="5" fill="#c92a2a"/>
+<text x="604" y="191" font-size="13" fill="#1e1e1e" text-anchor="start" font-style="italic">slower</text>
+<text x="380" y="236" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">The difference in time gives away which usernames exist.</text>
+</svg>

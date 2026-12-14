@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="230" fill="#fff"/>
+<rect x="16" y="80" width="170" height="70" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="101" y="103" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Victim’s browser</text><text x="101" y="120" font-size="13" fill="#1e1e1e" text-anchor="middle">logged in to</text><text x="101" y="137" font-size="13" fill="#1e1e1e" text-anchor="middle">bank.com</text>
+<rect x="296" y="16" width="170" height="60" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="381" y="42.5" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">evil.com</text><text x="381" y="59.5" font-size="13" fill="#1e1e1e" text-anchor="middle">hidden form</text>
+<rect x="576" y="80" width="168" height="70" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="660" y="120" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">bank.com</text>
+<line x1="190" y1="92" x2="292" y2="56" stroke="#1e1e1e" stroke-width="2"/><polygon points="292,56 282.0,55.2 284.7,62.9" fill="#1e1e1e"/>
+<text x="226" y="62" font-size="13" fill="#1e1e1e" text-anchor="middle">1. visit</text>
+<line x1="190" y1="128" x2="572" y2="128" stroke="#c92a2a" stroke-width="2"/><polygon points="572,128 562.9,123.9 562.9,132.1" fill="#c92a2a"/>
+<text x="380" y="118" font-size="13" fill="#c92a2a" text-anchor="middle">2. POST /transfer, cookie attached by the browser</text>
+<line x1="381" y1="80" x2="381" y2="106" stroke="#c92a2a" stroke-width="2"/><polygon points="381,106 385.1,96.9 376.9,96.9" fill="#c92a2a"/>
+<text x="380" y="196" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">SameSite=Strict or Lax keeps the cookie off this cross-site POST.</text>
+</svg>

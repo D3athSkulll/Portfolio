@@ -4,7 +4,7 @@ date: 2026-12-14
 slug: backend-from-first-principles
 summary: Book-style study notes on Sriniously's "Backend from first principles" series, covering the concepts, examples and diagrams one video at a time.
 tags: [backend, notes, systems]
-draft: true
+draft: false
 ---
 
 ## About these notes
@@ -52,6 +52,13 @@ Boxes marked as notes or warnings often hold my own corrections and caveats.
 16. [Error handling and fault tolerance](./16-error-handling.md)
     - [Detecting and recovering from errors](./16.1-detecting-and-recovering.md)
     - [Global error handling and security](./16.2-global-error-handling.md)
+17. [Configuration management](./17-configuration-management.md)
+18. [Logging, monitoring and observability](./18-logging-monitoring-observability.md)
+19. [Graceful shutdown](./19-graceful-shutdown.md)
+20. [Backend security](./20-backend-security.md)
+    - [Securing authentication](./20.1-securing-authentication.md)
+    - [Securing authorization](./20.2-securing-authorization.md)
+    - [The browser, misconfiguration and the mindset](./20.3-browser-attacks-and-mindset.md)
 
 ## Appendix
 

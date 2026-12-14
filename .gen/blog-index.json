@@ -1,5 +1,19 @@
 [
   {
+    "title": "Backend from First Principles",
+    "date": "2026-12-14",
+    "slug": "backend-from-first-principles",
+    "summary": "Book-style study notes on Sriniously's \"Backend from first principles\" series, covering the concepts, examples and diagrams one video at a time.",
+    "tags": [
+      "backend",
+      "notes",
+      "systems"
+    ],
+    "cover": null,
+    "kind": "project",
+    "chapterCount": 43
+  },
+  {
     "title": "I Do Remember...",
     "date": "2026-11-20",
     "slug": "i-do-remember",

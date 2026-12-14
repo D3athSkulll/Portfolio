@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="230" fill="#fff"/>
+<text x="190" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Sunday evening: empty shop</text>
+<text x="570" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Tuesday lunch: a queue</text>
+<line x1="380" y1="14" x2="380" y2="216" stroke="#6b7280" stroke-dasharray="4 6"/>
+<rect x="40" y="60" width="100" height="70" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="90" y="91.5" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">server</text><text x="90" y="108.5" font-size="13" fill="#1e1e1e" text-anchor="middle">2 min</text>
+<rect x="220" y="60" width="100" height="70" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="270" y="100" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">you</text>
+<line x1="216" y1="95" x2="144" y2="95" stroke="#1e1e1e" stroke-width="2"/><polygon points="144,95 153.1,99.1 153.1,90.9" fill="#1e1e1e"/>
+<text x="190" y="164" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Wait 2 minutes.</text>
+<text x="190" y="188" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Low utilization, low latency.</text>
+<rect x="400" y="60" width="90" height="70" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="445" y="91.5" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">server</text><text x="445" y="108.5" font-size="13" fill="#1e1e1e" text-anchor="middle">2 min</text>
+<rect x="510" y="70" width="48" height="50" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="534" y="100" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">1</text>
+<rect x="564" y="70" width="48" height="50" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="588" y="100" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">2</text>
+<rect x="618" y="70" width="48" height="50" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="642" y="100" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">3</text>
+<rect x="672" y="70" width="56" height="50" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="700" y="100" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">you</text>
+<text x="570" y="164" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Same speed per cone, 8 minutes wait.</text>
+<text x="570" y="188" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">High utilization, high latency.</text>
+</svg>

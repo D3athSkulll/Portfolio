@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="250" fill="#fff"/>
+<text x="380" y="24" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">1,000 requests: 990 take 50 ms, 10 take 5 seconds</text>
+<rect x="16" y="50" width="728" height="40" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="380" y="75" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">990 requests at 50 ms</text>
+<rect x="16" y="100" width="90" height="40" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="61" y="125" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">10 at 5 s</text>
+<text x="430" y="126" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">the slow 1% (drawn wider than scale)</text>
+<rect x="16" y="160" width="232" height="56" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="132" y="184.5" font-size="14" fill="#1971c2" text-anchor="middle" font-weight="700">average ≈ 100 ms</text><text x="132" y="201.5" font-size="13" fill="#1e1e1e" text-anchor="middle">describes nobody</text>
+<rect x="264" y="160" width="232" height="56" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="380" y="184.5" font-size="14" fill="#2f9e44" text-anchor="middle" font-weight="700">P50 = 50 ms</text><text x="380" y="201.5" font-size="13" fill="#1e1e1e" text-anchor="middle">the typical request</text>
+<rect x="512" y="160" width="232" height="56" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="628" y="184.5" font-size="14" fill="#c92a2a" text-anchor="middle" font-weight="700">P99.5 = 5 s</text><text x="628" y="201.5" font-size="13" fill="#1e1e1e" text-anchor="middle">what the tail feels</text>
+<text x="380" y="238" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">P99 sits right at the edge here: exactly 99% are fast, so look above it too.</text>
+</svg>

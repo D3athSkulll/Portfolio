@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 136" width="760" height="136" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="136" fill="#fff"/>
+<rect x="16" y="20" width="224" height="96" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="128" y="56" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">1. Story and philosophy</text><text x="128" y="73" font-size="13" fill="#1e1e1e" text-anchor="middle">how and why it works</text><text x="128" y="90" font-size="13" fill="#1e1e1e" text-anchor="middle">language agnostic</text>
+<line x1="242" y1="68" x2="266" y2="68" stroke="#1e1e1e" stroke-width="2"/><polygon points="266,68 256.9,63.9 256.9,72.1" fill="#1e1e1e"/>
+<rect x="268" y="20" width="224" height="96" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="380" y="56" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">2. Implementation</text><text x="380" y="73" font-size="13" fill="#1e1e1e" text-anchor="middle">the same ideas in code</text><text x="380" y="90" font-size="13" fill="#1e1e1e" text-anchor="middle">Node.js and Go</text>
+<line x1="494" y1="68" x2="518" y2="68" stroke="#1e1e1e" stroke-width="2"/><polygon points="518,68 508.9,63.9 508.9,72.1" fill="#1e1e1e"/>
+<rect x="520" y="20" width="224" height="96" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="632" y="56" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">3. Production projects</text><text x="632" y="73" font-size="13" fill="#1e1e1e" text-anchor="middle">end to end</text><text x="632" y="90" font-size="13" fill="#1e1e1e" text-anchor="middle">industry standards</text>
+</svg>

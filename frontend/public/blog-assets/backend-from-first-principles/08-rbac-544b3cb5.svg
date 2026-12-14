@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="220" fill="#fff"/>
+<rect x="16" y="70" width="140" height="60" rx="10" fill="#f4f4f5" stroke="#1e1e1e" stroke-width="2"/><text x="86" y="96.5" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Request</text><text x="86" y="113.5" font-size="13" fill="#1e1e1e" text-anchor="middle">+ token</text>
+<rect x="206" y="60" width="170" height="80" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="291" y="88" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Find the role</text><text x="291" y="105" font-size="13" fill="#1e1e1e" text-anchor="middle">from token</text><text x="291" y="122" font-size="13" fill="#1e1e1e" text-anchor="middle">or database</text>
+<rect x="426" y="60" width="150" height="80" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="501" y="96.5" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">Permitted?</text><text x="501" y="113.5" font-size="13" fill="#1e1e1e" text-anchor="middle">role vs resource</text>
+<rect x="626" y="20" width="118" height="60" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="685" y="46.5" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Yes</text><text x="685" y="63.5" font-size="13" fill="#1e1e1e" text-anchor="middle">dead zone</text>
+<rect x="626" y="130" width="118" height="60" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="685" y="156.5" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">No</text><text x="685" y="173.5" font-size="13" fill="#1e1e1e" text-anchor="middle">403</text>
+<line x1="158" y1="100" x2="202" y2="100" stroke="#1e1e1e" stroke-width="2"/><polygon points="202,100 192.9,95.9 192.9,104.1" fill="#1e1e1e"/>
+<line x1="378" y1="100" x2="422" y2="100" stroke="#1e1e1e" stroke-width="2"/><polygon points="422,100 412.9,95.9 412.9,104.1" fill="#1e1e1e"/>
+<line x1="578" y1="84" x2="622" y2="54" stroke="#2f9e44" stroke-width="2"/><polygon points="622,54 612.2,55.8 616.8,62.5" fill="#2f9e44"/>
+<line x1="578" y1="116" x2="622" y2="156" stroke="#c92a2a" stroke-width="2"/><polygon points="622,156 618.0,146.8 612.5,152.9" fill="#c92a2a"/>
+</svg>
