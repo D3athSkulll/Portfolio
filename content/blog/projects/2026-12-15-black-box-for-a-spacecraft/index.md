@@ -48,7 +48,7 @@ It is also why the two are in different languages. C is what cFS is written in. 
 
 The parts build on each other. **A** is reading, **B** gets a real system running on your machine, and **C** and **D** are each a project of their own. If you already build cFS, you can start at C.
 
-Part A is the only part available so far.
+Parts A and B are available so far.
 
 ## What you need to know
 
@@ -57,3 +57,4 @@ You should be able to read a little code in some language. C gets a short warm-u
 ## Start here
 
 - [Part A: Before You Touch the Code](./01-before-you-touch-the-code.md)
+- [Part B: Getting cFS to Talk](./02-getting-cfs-to-talk.md), if you want to get your hands on it first

@@ -10,6 +10,8 @@ None of that is habit or nostalgia. This part explains where it comes from, so t
 
 It is written to be read in order, like the opening of a book. It assumes you can read a little code and know nothing about spacecraft. Don't worry if words like "mutex" or "telemetry" mean nothing to you yet. Each is explained when it matters, and they are all gathered in the [glossary](./01.7-glossary.md).
 
+> **Worth reading:** [Developing software for the space shuttle](https://www.nasa.gov/wp-content/uploads/static/history/computers/Ch4-5.html), a chapter from NASA's history *Computers in Spaceflight*. It tells how the Shuttle's software was specified, built and tested, and why that was so hard.
+
 ## Three names before you start
 
 You will meet these from the first chapter. A sentence each is enough for now.
@@ -51,6 +53,6 @@ The code lives in two kinds of place:
 
 Every link points at a fixed commit, so the line numbers will still be right when the projects move on.
 
-## Exercises
+## Tasks
 
-Most chapters end with a **Your turn** exercise. Try it before you open the solution. It's far more useful to be wrong for five minutes than to nod along.
+Most chapters end with a **Task**. Try it before you open the solution. It's far more useful to be wrong for five minutes than to nod along.
