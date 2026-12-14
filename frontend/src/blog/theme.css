@@ -275,6 +275,16 @@
 .b-prose h1 { font-size: 1.9rem; }
 .b-prose h2 { font-size: 1.5rem; }
 .b-prose h3 { font-size: 1.2rem; }
+/* headings and key terms stand out, so a page can be skimmed */
+.b-head { margin: 0 0 1.8rem; }
+.b-head .b-title { margin: 12px 0 0; }
+.b-subtitle { margin: 0.35rem 0 0.8rem; font-size: 1.1rem; color: var(--b-link); }
+.b-prose h2 { padding-bottom: 0.35rem; border-bottom: 1px solid var(--b-sep); }
+.b-prose h2::before { content: ""; display: inline-block; width: 0.35em; height: 0.95em; margin-right: 0.5em; vertical-align: -0.1em; border-radius: 2px; background: var(--b-accent); }
+.b-prose h3 { color: var(--b-link); }
+.b-prose strong { font-weight: 700; padding: 0 0.15em; border-radius: 3px; background: color-mix(in srgb, var(--b-accent) 17%, transparent); }
+/* an italic line straight under a picture is its caption */
+.b-prose p:has(> img:only-child) + p:has(> em:only-child) { margin-top: -0.6rem; font-size: 0.9em; text-align: center; color: var(--b-muted); }
 .b-prose ul { list-style: disc; padding-left: 2.4rem; }
 .b-prose ul ul { list-style: circle; }
 .b-prose ol { list-style: decimal; padding-left: 2.4rem; }
@@ -310,7 +320,7 @@
 .b-prose .prose-diagram img { width: 100%; min-width: 560px; max-width: none; border-radius: 0; }
 /* the same for a diagram written as a plain Markdown image */
 .b-prose p:has(> img:only-child[src$=".svg"]) { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--b-line); border-radius: 6px; background: #fff; }
-.b-prose p > img:only-child[src$=".svg"] { width: 100%; min-width: 720px; max-width: none; border-radius: 0; }
+.b-prose p > img:only-child[src$=".svg"] { width: 100%; min-width: 640px; max-width: none; border-radius: 0; }
 
 .b-prose code { font-family: var(--b-mono); font-size: 0.875em; padding: 0.1em 0.3em; border-radius: 3px; background: var(--b-code-bg); }
 .b-code { position: relative; }

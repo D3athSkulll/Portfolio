@@ -27,6 +27,17 @@ const subheads = (c?: Chapter) => c?.toc.filter((t) => t.level <= 3 && t.text !=
 
 const narrow = () => window.matchMedia("(max-width: 900px)").matches;
 
+/** "Main title: the rest" is shown as a title with a subtitle under it. */
+function Title({ text: full }: { text: string }) {
+  const cut = full.indexOf(": ");
+  return (
+    <header className="b-head">
+      <h1 className="b-title">{cut > 0 ? full.slice(0, cut) : full}</h1>
+      {cut > 0 && <p className="b-subtitle">{full.slice(cut + 2)}</p>}
+    </header>
+  );
+}
+
 export function ProjectReader(chrome: Chrome) {
   const { slug = "", chapter } = useParams();
   const { data: post, isLoading, error } = useBlogPost(slug);
@@ -157,10 +168,12 @@ export function ProjectReader(chrome: Chrome) {
           <main className="b-page">
             {i === 0 && (
               <>
-                <h1 className="b-title">{post.title}</h1>
+                <Title text={post.title} />
                 <Meta post={post} />
               </>
             )}
+            {/* chapters split from headings already begin with their title */}
+            {i > 0 && !/^\s*<h[1-6]/.test(current.html) && <Title text={current.title} />}
             <Prose key={`${slug}/${current.slug}`} html={current.html} />
             {i > 0 && (
               <Link className="b-arrow b-arrow-prev" to={to(i - 1)} aria-label={`${text.prev}: ${chapters[i - 1].title}`}>

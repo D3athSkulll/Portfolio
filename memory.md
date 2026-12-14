@@ -186,6 +186,10 @@ pass `--dev`, so drafts are previewed in the studio. `bloggen` also removes imag
 | `Search.tsx` | search inside one project |
 | `Prose.tsx`, `Lightbox.tsx` | rendered HTML, copy buttons; full-screen scrollable, zoomable images |
 
+**Reading aids (2026-12-15).** `Prose.tsx` opens links to other sites in a new tab. `Project.tsx` shows each chapter's
+title, splitting "Title: rest" into title and subtitle (skipped when the chapter's HTML starts with a heading).
+`theme.css` marks h2/h3 and bold terms, and styles an italic line under an image as its caption. These apply to every post.
+
 Layout ideas came from the Rust Embedded Book, philippflenker.com/hecto and a "Workspace" portfolio
 screenshot. The owner plans to build the blog out further.
 

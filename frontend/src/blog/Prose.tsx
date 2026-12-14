@@ -30,6 +30,12 @@ export function Prose({ html }: { html: string }) {
     const root = ref.current;
     if (!root) return;
     typeset(root);
+    // links that leave the site open in a new tab, so the reader keeps their place
+    root.querySelectorAll<HTMLAnchorElement>('a[href^="http"]').forEach((a) => {
+      if (a.host === window.location.host) return;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    });
     root.querySelectorAll("img").forEach((img) => {
       if (img.closest("a")) return;
       img.tabIndex = 0;
