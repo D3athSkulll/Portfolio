@@ -1,5 +1,5 @@
 ---
-title: Graceful shutdown
+title: 19. Graceful shutdown
 ---
 
 *Video: [19. Graceful Shutdown](https://www.youtube.com/watch?v=6rfBgphiCWM) (36 min)*

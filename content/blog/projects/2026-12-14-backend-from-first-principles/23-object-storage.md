@@ -1,5 +1,5 @@
 ---
-title: Object storage
+title: 23. Object storage
 ---
 
 *Video: [23. Object Storage - Everything You Need to Know: Part 1](https://www.youtube.com/watch?v=Ie0TjKI9cDI) (89 min)*

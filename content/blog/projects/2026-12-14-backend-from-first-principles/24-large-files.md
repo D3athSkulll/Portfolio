@@ -1,5 +1,5 @@
 ---
-title: Large files and multipart uploads
+title: 24. Large files and multipart uploads
 ---
 
 *Video: [24. Object Storage - Everything You Need to Know: Part 2](https://www.youtube.com/watch?v=iWrVCxexUWY) (50 min)*

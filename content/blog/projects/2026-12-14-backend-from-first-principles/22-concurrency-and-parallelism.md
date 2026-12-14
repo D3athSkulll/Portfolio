@@ -1,5 +1,5 @@
 ---
-title: Concurrency and parallelism
+title: 22. Concurrency and parallelism
 ---
 
 *Video: [22. Concurrency & Parallelism: IO Bound vs CPU Bound](https://www.youtube.com/watch?v=bs9MEYRTA30) (88 min)*

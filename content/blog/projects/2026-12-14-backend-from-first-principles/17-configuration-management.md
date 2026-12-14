@@ -1,5 +1,5 @@
 ---
-title: Configuration management
+title: 17. Configuration management
 ---
 
 *Video: [17. Production-grade Configuration Management](https://www.youtube.com/watch?v=GR9NtirPXyc) (36 min)*

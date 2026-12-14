@@ -1,5 +1,5 @@
 ---
-title: Logging, monitoring and observability
+title: 18. Logging, monitoring and observability
 ---
 
 *Video: [18. Logging, Monitoring and Observability](https://www.youtube.com/watch?v=5PEuwgLOQQM) (40 min)*
