@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="270" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Small, medium, large: what may a test touch?</text>
+<rect x="40" y="46" width="520" height="196" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="300" y="149" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700"></text>
+<text x="52" y="66" font-family="sans-serif" font-size="13" fill="#6741d9">large: anything</text>
+<rect x="80" y="80" width="440" height="146" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="300" y="158" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700"></text>
+<text x="92" y="100" font-family="sans-serif" font-size="13" fill="#e8590c">medium: one machine (local Postgres, Redis)</text>
+<rect x="120" y="116" width="360" height="92" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="300" y="167" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700"></text>
+<text x="132" y="136" font-family="sans-serif" font-size="13" fill="#2f9e44">small: one process</text>
+<text x="132" y="160" font-family="sans-serif" font-size="12" fill="#1e1e1e">no network, database, filesystem or sleeping</text>
+<text x="580" y="160" font-family="sans-serif" font-size="12" fill="#1e1e1e">A machine can check</text>
+<text x="580" y="178" font-family="sans-serif" font-size="12" fill="#1e1e1e">these lines. Nobody can</text>
+<text x="580" y="196" font-family="sans-serif" font-size="12" fill="#1e1e1e">check the word “unit”.</text>
+</svg>

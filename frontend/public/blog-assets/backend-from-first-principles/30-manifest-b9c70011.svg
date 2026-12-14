@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="250" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">An image is documents that point at blobs by hash</text>
+<rect x="20" y="56" width="200" height="60" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="120" y="74" font-size="12" fill="#6741d9" text-anchor="middle" font-weight="700">manifest (JSON)</text><text x="120" y="91" font-size="13" fill="#1e1e1e" text-anchor="middle">config hash, layer</text><text x="120" y="108" font-size="13" fill="#1e1e1e" text-anchor="middle">hashes and sizes</text>
+<rect x="280" y="56" width="200" height="60" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="380" y="74" font-size="12" fill="#1971c2" text-anchor="middle" font-weight="700">config (JSON)</text><text x="380" y="91" font-size="13" fill="#1e1e1e" text-anchor="middle">layer order, command,</text><text x="380" y="108" font-size="13" fill="#1e1e1e" text-anchor="middle">env, workdir, ports</text>
+<line x1="224" y1="86" x2="276" y2="86" stroke="#6741d9" stroke-width="2"/><polygon points="276,86 266.9,81.9 266.9,90.1" fill="#6741d9"/>
+<rect x="40" y="170" width="180" height="40" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="130" y="195" font-size="12" fill="#e8590c" text-anchor="middle" font-weight="700">layer blob, sha256:…</text>
+<rect x="280" y="170" width="180" height="40" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="370" y="195" font-size="12" fill="#e8590c" text-anchor="middle" font-weight="700">layer blob, sha256:…</text>
+<rect x="520" y="170" width="180" height="40" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="610" y="195" font-size="12" fill="#e8590c" text-anchor="middle" font-weight="700">layer blob, sha256:…</text>
+<line x1="90" y1="120" x2="110" y2="166" stroke="#6741d9" stroke-width="2"/><polygon points="110,166 110.1,156.0 102.6,159.3" fill="#6741d9"/>
+<line x1="160" y1="120" x2="340" y2="166" stroke="#6741d9" stroke-width="2"/><polygon points="340,166 332.2,159.8 330.1,167.7" fill="#6741d9"/>
+<line x1="218" y1="118" x2="560" y2="166" stroke="#6741d9" stroke-width="2"/><polygon points="560,166 551.5,160.7 550.4,168.8" fill="#6741d9"/>
+<rect x="550" y="56" width="190" height="56" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="645" y="80.5" font-size="12" fill="#2f9e44" text-anchor="middle" font-weight="700">image identity =</text><text x="645" y="97.5" font-size="13" fill="#1e1e1e" text-anchor="middle">hash of the manifest</text>
+<text x="20" y="236" font-family="sans-serif" font-size="13" fill="#1e1e1e" font-style="italic">A tag is a readable name that points at one such digest.</text>
+</svg>

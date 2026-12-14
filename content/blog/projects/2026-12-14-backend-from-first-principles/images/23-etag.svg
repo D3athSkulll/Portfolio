@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="250" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">If-Match: compare and swap</text>
+<text x="60" y="60" font-family="sans-serif" font-size="13" fill="#1971c2">client A</text>
+<text x="360" y="60" font-family="sans-serif" font-size="13" fill="#2f9e44">S3</text>
+<text x="620" y="60" font-family="sans-serif" font-size="13" fill="#e8590c">client B</text>
+<text x="60" y="90" font-family="sans-serif" font-size="13" fill="#1e1e1e">GET → ETag "a1"</text>
+<text x="620" y="90" font-family="sans-serif" font-size="13" fill="#1e1e1e">GET → ETag "a1"</text>
+<text x="60" y="118" font-family="sans-serif" font-size="13" fill="#1e1e1e">edits locally…</text>
+<text x="430" y="146" font-family="sans-serif" font-size="13" fill="#1e1e1e">← PUT If-Match "a1"</text>
+<text x="360" y="146" font-family="sans-serif" font-size="13" fill="#1e1e1e">200</text>
+<text x="620" y="146" font-family="sans-serif" font-size="13" fill="#1e1e1e">writes first</text>
+<text x="360" y="168" font-family="sans-serif" font-size="13" fill="#2f9e44">now "b2"</text>
+<text x="60" y="196" font-family="sans-serif" font-size="13" fill="#1e1e1e">PUT If-Match "a1" →</text>
+<text x="360" y="196" font-family="sans-serif" font-size="13" fill="#c92a2a">412</text>
+<text x="20" y="232" font-family="sans-serif" font-size="13" fill="#1e1e1e" font-style="italic">B’s write is safe, and A is told. Before 2024, A would have silently replaced it.</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="240" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">One fact, three copies</text>
+<rect x="20" y="50" width="220" height="60" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="130" y="76.5" font-size="12" fill="#6741d9" text-anchor="middle" font-weight="700">the handler (Go)</text><text x="130" y="93.5" font-size="13" fill="#1e1e1e" text-anchor="middle">{ taskId, column, actor }</text>
+<rect x="270" y="50" width="220" height="60" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="380" y="76.5" font-size="12" fill="#1971c2" text-anchor="middle" font-weight="700">the fetch call (React)</text><text x="380" y="93.5" font-size="13" fill="#1e1e1e" text-anchor="middle">{ taskId, column, actor }</text>
+<rect x="520" y="50" width="220" height="60" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="630" y="76.5" font-size="12" fill="#e8590c" text-anchor="middle" font-weight="700">the document</text><text x="630" y="93.5" font-size="13" fill="#1e1e1e" text-anchor="middle">{ taskId, to, actor }</text>
+<text x="524" y="130" font-family="sans-serif" font-size="13" fill="#c92a2a">nobody updated it: stale</text>
+<rect x="270" y="156" width="220" height="44" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="380" y="183" font-size="12" fill="#2f9e44" text-anchor="middle" font-weight="700">a new page, sprints later</text>
+<line x1="492" y1="176" x2="610" y2="140" stroke="#e8590c" stroke-width="2"/><polygon points="610,140 600.1,138.8 602.5,146.6" fill="#e8590c"/>
+<line x1="268" y1="176" x2="140" y2="114" stroke="#c92a2a" stroke-width="2"/><polygon points="140,114 146.4,121.7 150.0,114.3" fill="#c92a2a"/>
+<text x="510" y="190" font-family="sans-serif" font-size="12" fill="#1e1e1e">reads the document</text>
+<text x="40" y="190" font-family="sans-serif" font-size="13" fill="#c92a2a">sends “to” → 400</text>
+<text x="20" y="228" font-family="sans-serif" font-size="13" fill="#1e1e1e" font-style="italic">Inside one codebase the compiler would have caught the rename. Across the network nothing does.</text>
+</svg>

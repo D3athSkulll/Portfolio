@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" width="760" height="280" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="280" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Lost update: counter starts at 0</text>
+<text x="40" y="60" font-family="sans-serif" font-size="13" fill="#1e1e1e">time</text>
+<text x="150" y="60" font-family="sans-serif" font-size="13" fill="#1971c2">thread A</text>
+<text x="420" y="60" font-family="sans-serif" font-size="13" fill="#e8590c">thread B</text>
+<text x="40" y="90" font-family="sans-serif" font-size="13" fill="#1e1e1e">t1</text>
+<text x="150" y="90" font-family="sans-serif" font-size="13" fill="#1971c2">READ counter (gets 0)</text>
+
+<text x="40" y="116" font-family="sans-serif" font-size="13" fill="#1e1e1e">t2</text>
+
+<text x="420" y="116" font-family="sans-serif" font-size="13" fill="#e8590c">READ counter (gets 0)</text>
+<text x="40" y="142" font-family="sans-serif" font-size="13" fill="#1e1e1e">t3</text>
+<text x="150" y="142" font-family="sans-serif" font-size="13" fill="#1971c2">ADD 1 (register = 1)</text>
+
+<text x="40" y="168" font-family="sans-serif" font-size="13" fill="#1e1e1e">t4</text>
+
+<text x="420" y="168" font-family="sans-serif" font-size="13" fill="#e8590c">ADD 1 (register = 1)</text>
+<text x="40" y="194" font-family="sans-serif" font-size="13" fill="#1e1e1e">t5</text>
+<text x="150" y="194" font-family="sans-serif" font-size="13" fill="#1971c2">WRITE counter ← 1</text>
+
+<text x="40" y="220" font-family="sans-serif" font-size="13" fill="#1e1e1e">t6</text>
+
+<text x="420" y="220" font-family="sans-serif" font-size="13" fill="#e8590c">WRITE counter ← 1</text>
+<text x="40" y="258" font-family="sans-serif" font-size="14" fill="#c92a2a">counter = 1, should be 2. One increment is gone.</text>
+</svg>

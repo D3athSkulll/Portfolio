@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="260" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">One Go server process, limit by limit</text>
+<text x="20" y="66" font-family="sans-serif" font-size="13" fill="#1e1e1e">file descriptors (ulimit 1024)</text>
+<rect x="250" y="48" width="60" height="28" fill="#c92a2a" rx="3"/><text x="280" y="67" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">1,017</text>
+<text x="20" y="108" font-family="sans-serif" font-size="13" fill="#1e1e1e">source ports, one client address</text>
+<rect x="250" y="90" width="200" height="28" fill="#e8590c" rx="3"/><text x="350" y="109" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">28,190</text>
+<text x="20" y="150" font-family="sans-serif" font-size="13" fill="#1e1e1e">three client addresses</text>
+<rect x="250" y="132" width="300" height="28" fill="#1971c2" rx="3"/><text x="400" y="151" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">75,000</text>
+<text x="20" y="192" font-family="sans-serif" font-size="13" fill="#1e1e1e">heap on a 61 GB box (estimate)</text>
+<rect x="250" y="174" width="470" height="28" fill="#2f9e44" rx="3"/><text x="485" y="193" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">6,255,000</text>
+<text x="20" y="232" font-family="sans-serif" font-size="13" fill="#1e1e1e" font-style="italic">Bar lengths are on a rough log scale.</text>
+<text x="20" y="252" font-family="sans-serif" font-size="13" fill="#1e1e1e" font-style="italic">The second limit belonged to the load generator, not to the server.</text>
+</svg>

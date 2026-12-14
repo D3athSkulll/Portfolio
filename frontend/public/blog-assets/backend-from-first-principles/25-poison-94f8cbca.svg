@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="220" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Why browsers mask their frames</text>
+<rect x="20" y="60" width="170" height="60" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="105" y="95" font-size="12" fill="#c92a2a" text-anchor="middle" font-weight="700">a malicious page</text>
+<rect x="295" y="60" width="170" height="60" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="380" y="86.5" font-size="12" fill="#e8590c" text-anchor="middle" font-weight="700">a caching proxy</text><text x="380" y="103.5" font-size="13" fill="#1e1e1e" text-anchor="middle">speaks no WebSocket</text>
+<rect x="570" y="60" width="170" height="60" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="655" y="95" font-size="12" fill="#c92a2a" text-anchor="middle" font-weight="700">attacker’s server</text>
+<line x1="192" y1="90" x2="291" y2="90" stroke="#c92a2a" stroke-width="2"/><polygon points="291,90 281.9,85.9 281.9,94.1" fill="#c92a2a"/>
+<line x1="468" y1="90" x2="566" y2="90" stroke="#c92a2a" stroke-width="2"/><polygon points="566,90 556.9,85.9 556.9,94.1" fill="#c92a2a"/>
+<text x="195" y="80" font-family="sans-serif" font-size="13" fill="#1e1e1e">fake GET</text>
+<line x1="380" y1="124" x2="380" y2="158" stroke="#c92a2a" stroke-width="2"/><polygon points="380,158 384.1,148.9 375.9,148.9" fill="#c92a2a"/>
+<rect x="280" y="162" width="200" height="40" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="380" y="187" font-size="12" fill="#c92a2a" text-anchor="middle" font-weight="700">poisoned cache</text>
+<text x="500" y="160" font-family="sans-serif" font-size="13" fill="#1e1e1e">With a fresh random mask per frame,</text>
+<text x="500" y="180" font-family="sans-serif" font-size="13" fill="#1e1e1e">the page cannot choose the bytes</text>
+<text x="500" y="200" font-family="sans-serif" font-size="13" fill="#1e1e1e">that appear on the network.</text>
+</svg>

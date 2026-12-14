@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="290" fill="#fff"/>
+<text x="190" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Monolith: one deployable</text>
+<text x="570" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Microservices: many</text>
+<line x1="380" y1="14" x2="380" y2="276" stroke="#6b7280" stroke-dasharray="4 6"/>
+<rect x="16" y="46" width="348" height="160" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="190" y="131" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700"></text>
+<rect x="36" y="62" width="148" height="56" rx="10" fill="#e3fafc" stroke="#0c8599" stroke-width="2"/><text x="110" y="95" font-size="13" fill="#0c8599" text-anchor="middle" font-weight="700">payments</text>
+<rect x="196" y="62" width="148" height="56" rx="10" fill="#e3fafc" stroke="#0c8599" stroke-width="2"/><text x="270" y="95" font-size="13" fill="#0c8599" text-anchor="middle" font-weight="700">orders</text>
+<rect x="36" y="130" width="148" height="56" rx="10" fill="#e3fafc" stroke="#0c8599" stroke-width="2"/><text x="110" y="163" font-size="13" fill="#0c8599" text-anchor="middle" font-weight="700">notifications</text>
+<rect x="196" y="130" width="148" height="56" rx="10" fill="#e3fafc" stroke="#0c8599" stroke-width="2"/><text x="270" y="163" font-size="13" fill="#0c8599" text-anchor="middle" font-weight="700">auth</text>
+<text x="190" y="236" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Function calls, one process.</text>
+<text x="190" y="260" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Ship and scale all of it together.</text>
+<rect x="400" y="46" width="150" height="60" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="475" y="72.5" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">payments</text><text x="475" y="89.5" font-size="13" fill="#1e1e1e" text-anchor="middle">Go</text>
+<rect x="590" y="46" width="150" height="60" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="665" y="72.5" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">orders</text><text x="665" y="89.5" font-size="13" fill="#1e1e1e" text-anchor="middle">Go</text>
+<rect x="400" y="146" width="150" height="60" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="475" y="172.5" font-size="13" fill="#e8590c" text-anchor="middle" font-weight="700">content</text><text x="475" y="189.5" font-size="13" fill="#1e1e1e" text-anchor="middle">Node.js</text>
+<rect x="590" y="146" width="150" height="60" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="665" y="172.5" font-size="13" fill="#6741d9" text-anchor="middle" font-weight="700">images</text><text x="665" y="189.5" font-size="13" fill="#1e1e1e" text-anchor="middle">Rust</text>
+<line x1="554" y1="76" x2="586" y2="76" stroke="#c92a2a" stroke-width="2"/><polygon points="586,76 576.9,71.9 576.9,80.1" fill="#c92a2a"/>
+<line x1="475" y1="110" x2="475" y2="142" stroke="#c92a2a" stroke-width="2"/><polygon points="475,142 479.1,132.9 470.9,132.9" fill="#c92a2a"/>
+<line x1="554" y1="110" x2="590" y2="142" stroke="#c92a2a" stroke-width="2"/><polygon points="590,142 585.9,132.9 580.5,139.0" fill="#c92a2a"/>
+<text x="570" y="236" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Ship and scale each on its own.</text>
+<text x="570" y="260" font-size="13" fill="#c92a2a" text-anchor="middle" font-style="italic">Every arrow is a network call.</text>
+</svg>

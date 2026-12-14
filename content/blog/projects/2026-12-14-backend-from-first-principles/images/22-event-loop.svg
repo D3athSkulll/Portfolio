@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="290" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Event loop model: one thread</text>
+<rect x="290" y="46" width="180" height="52" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="380" y="68.5" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">event loop</text><text x="380" y="85.5" font-size="13" fill="#1e1e1e" text-anchor="middle">(1 thread)</text>
+<line x1="330" y1="100" x2="150" y2="134" stroke="#6b7280" stroke-width="2"/><polygon points="150,134 159.7,136.3 158.2,128.3" fill="#6b7280"/>
+<line x1="380" y1="100" x2="380" y2="134" stroke="#6b7280" stroke-width="2"/><polygon points="380,134 384.1,124.9 375.9,124.9" fill="#6b7280"/>
+<line x1="430" y1="100" x2="610" y2="134" stroke="#6b7280" stroke-width="2"/><polygon points="610,134 601.8,128.3 600.3,136.3" fill="#6b7280"/>
+<rect x="60" y="138" width="180" height="56" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="150" y="162.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">request A</text><text x="150" y="179.5" font-size="13" fill="#1e1e1e" text-anchor="middle">waiting on DB query</text>
+<rect x="290" y="138" width="180" height="56" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="380" y="162.5" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">request B</text><text x="380" y="179.5" font-size="13" fill="#1e1e1e" text-anchor="middle">waiting on HTTP call</text>
+<rect x="520" y="138" width="180" height="56" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="610" y="162.5" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">request C</text><text x="610" y="179.5" font-size="13" fill="#1e1e1e" text-anchor="middle">ready to run</text>
+<line x1="610" y1="196" x2="610" y2="222" stroke="#1971c2" stroke-width="2"/><polygon points="610,222 614.1,212.9 605.9,212.9" fill="#1971c2"/>
+<rect x="520" y="226" width="180" height="46" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="610" y="245.5" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">loop runs C’s</text><text x="610" y="262.5" font-size="13" fill="#1e1e1e" text-anchor="middle">callback now</text>
+<text x="20" y="240" font-family="sans-serif" font-size="13" fill="#1e1e1e" font-style="italic">When A’s DB responds, its callback is queued.</text>
+<text x="20" y="262" font-family="sans-serif" font-size="13" fill="#1e1e1e" font-style="italic">The OS says who is ready: epoll (Linux), kqueue (macOS).</text>
+</svg>

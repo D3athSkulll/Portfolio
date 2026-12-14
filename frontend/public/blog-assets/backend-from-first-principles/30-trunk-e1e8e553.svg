@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" width="760" height="260" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="260" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Long branches drift; short ones do not</text>
+<text x="20" y="62" font-family="sans-serif" font-size="13" fill="#c92a2a">long-lived branches</text>
+<line x1="20" y1="110" x2="700" y2="110" stroke="#6b7280" stroke-width="2"/><polygon points="700,110 690.9,105.9 690.9,114.1" fill="#6b7280"/>
+<text x="706" y="114" font-family="sans-serif" font-size="12" fill="#1e1e1e">main</text>
+<line x1="40" y1="108" x2="100" y2="76" stroke="#c92a2a" stroke-width="2"/><polygon points="100,76 90.0,76.7 93.9,83.9" fill="#c92a2a"/>
+<line x1="100" y1="76" x2="560" y2="76" stroke="#c92a2a" stroke-width="2"/><polygon points="560,76 550.9,71.9 550.9,80.1" fill="#c92a2a"/>
+<line x1="560" y1="76" x2="620" y2="106" stroke="#c92a2a" stroke-width="2"/><polygon points="620,106 613.7,98.3 610.0,105.6" fill="#c92a2a"/>
+<text x="240" y="70" font-family="sans-serif" font-size="12" fill="#c92a2a">3 weeks apart: hours of conflicts</text>
+<text x="20" y="150" font-family="sans-serif" font-size="13" fill="#2f9e44">trunk-based</text>
+<line x1="20" y1="200" x2="700" y2="200" stroke="#6b7280" stroke-width="2"/><polygon points="700,200 690.9,195.9 690.9,204.1" fill="#6b7280"/>
+<text x="706" y="204" font-family="sans-serif" font-size="12" fill="#1e1e1e">main</text>
+<line x1="50" y1="198" x2="74" y2="170" stroke="#2f9e44" stroke-width="2"/><polygon points="74,170 65.0,174.3 71.2,179.6" fill="#2f9e44"/>
+<line x1="74" y1="170" x2="120" y2="170" stroke="#2f9e44" stroke-width="2"/><polygon points="120,170 110.9,165.9 110.9,174.1" fill="#2f9e44"/>
+<line x1="120" y1="170" x2="144" y2="196" stroke="#2f9e44" stroke-width="2"/><polygon points="144,196 140.8,186.5 134.8,192.1" fill="#2f9e44"/>
+<line x1="180" y1="198" x2="204" y2="170" stroke="#2f9e44" stroke-width="2"/><polygon points="204,170 195.0,174.3 201.2,179.6" fill="#2f9e44"/>
+<line x1="204" y1="170" x2="250" y2="170" stroke="#2f9e44" stroke-width="2"/><polygon points="250,170 240.9,165.9 240.9,174.1" fill="#2f9e44"/>
+<line x1="250" y1="170" x2="274" y2="196" stroke="#2f9e44" stroke-width="2"/><polygon points="274,196 270.8,186.5 264.8,192.1" fill="#2f9e44"/>
+<line x1="310" y1="198" x2="334" y2="170" stroke="#2f9e44" stroke-width="2"/><polygon points="334,170 325.0,174.3 331.2,179.6" fill="#2f9e44"/>
+<line x1="334" y1="170" x2="380" y2="170" stroke="#2f9e44" stroke-width="2"/><polygon points="380,170 370.9,165.9 370.9,174.1" fill="#2f9e44"/>
+<line x1="380" y1="170" x2="404" y2="196" stroke="#2f9e44" stroke-width="2"/><polygon points="404,196 400.8,186.5 394.8,192.1" fill="#2f9e44"/>
+<line x1="440" y1="198" x2="464" y2="170" stroke="#2f9e44" stroke-width="2"/><polygon points="464,170 455.0,174.3 461.2,179.6" fill="#2f9e44"/>
+<line x1="464" y1="170" x2="510" y2="170" stroke="#2f9e44" stroke-width="2"/><polygon points="510,170 500.9,165.9 500.9,174.1" fill="#2f9e44"/>
+<line x1="510" y1="170" x2="534" y2="196" stroke="#2f9e44" stroke-width="2"/><polygon points="534,196 530.8,186.5 524.8,192.1" fill="#2f9e44"/>
+<line x1="570" y1="198" x2="594" y2="170" stroke="#2f9e44" stroke-width="2"/><polygon points="594,170 585.0,174.3 591.2,179.6" fill="#2f9e44"/>
+<line x1="594" y1="170" x2="640" y2="170" stroke="#2f9e44" stroke-width="2"/><polygon points="640,170 630.9,165.9 630.9,174.1" fill="#2f9e44"/>
+<line x1="640" y1="170" x2="664" y2="196" stroke="#2f9e44" stroke-width="2"/><polygon points="664,196 660.8,186.5 654.8,192.1" fill="#2f9e44"/>
+<text x="20" y="240" font-family="sans-serif" font-size="13" fill="#1e1e1e" font-style="italic">A day or two each, merged, deleted. Unfinished features hide behind a flag.</text>
+</svg>

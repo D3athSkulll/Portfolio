@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="270" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">One file, many programs</text>
+<rect x="290" y="112" width="180" height="60" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="380" y="138.5" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">openapi.yaml</text><text x="380" y="155.5" font-size="13" fill="#1e1e1e" text-anchor="middle">paths, components</text>
+<rect x="300" y="46" width="160" height="34" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="380" y="68" font-size="12" fill="#1971c2" text-anchor="middle" font-weight="700">docs</text>
+<rect x="560" y="80" width="160" height="34" rx="10" fill="#e3fafc" stroke="#0c8599" stroke-width="2"/><text x="640" y="102" font-size="12" fill="#0c8599" text-anchor="middle" font-weight="700">client code</text>
+<rect x="560" y="176" width="160" height="34" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="640" y="198" font-size="12" fill="#6741d9" text-anchor="middle" font-weight="700">server interface</text>
+<rect x="300" y="222" width="160" height="34" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="380" y="244" font-size="12" fill="#2f9e44" text-anchor="middle" font-weight="700">request validation</text>
+<rect x="40" y="176" width="160" height="34" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="120" y="198" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="700">mock server</text>
+<rect x="40" y="80" width="160" height="34" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="120" y="102" font-size="12" fill="#c92a2a" text-anchor="middle" font-weight="700">contract tests</text>
+<line x1="380" y1="110" x2="380" y2="84" stroke="#1e1e1e" stroke-width="2"/><polygon points="380,84 375.9,93.1 384.1,93.1" fill="#1e1e1e"/>
+<line x1="474" y1="122" x2="556" y2="100" stroke="#1e1e1e" stroke-width="2"/><polygon points="556,100 546.1,98.4 548.2,106.3" fill="#1e1e1e"/>
+<line x1="474" y1="162" x2="556" y2="190" stroke="#1e1e1e" stroke-width="2"/><polygon points="556,190 548.7,183.2 546.0,190.9" fill="#1e1e1e"/>
+<line x1="380" y1="176" x2="380" y2="218" stroke="#1e1e1e" stroke-width="2"/><polygon points="380,218 384.1,208.9 375.9,208.9" fill="#1e1e1e"/>
+<line x1="286" y1="162" x2="204" y2="190" stroke="#1e1e1e" stroke-width="2"/><polygon points="204,190 214.0,190.9 211.3,183.2" fill="#1e1e1e"/>
+<line x1="286" y1="122" x2="204" y2="100" stroke="#1e1e1e" stroke-width="2"/><polygon points="204,100 211.8,106.3 213.9,98.4" fill="#1e1e1e"/>
+</svg>

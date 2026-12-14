@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="240" fill="#fff"/>
+<rect x="16" y="90" width="160" height="64" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="96" y="127" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">load balancer</text>
+<rect x="560" y="16" width="184" height="56" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="652" y="49" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">server A: down</text>
+<rect x="560" y="94" width="184" height="56" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="652" y="127" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">server B</text>
+<rect x="560" y="172" width="184" height="56" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="652" y="205" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">server C</text>
+<line x1="180" y1="100" x2="554" y2="40" stroke="#c92a2a" stroke-width="2"/><polygon points="554,40 544.3,37.4 545.6,45.5" fill="#c92a2a"/>
+<text x="350" y="52" font-size="13" fill="#c92a2a" text-anchor="middle">health check fails: take A out</text>
+<line x1="180" y1="122" x2="554" y2="122" stroke="#1e1e1e" stroke-width="2"/><polygon points="554,122 544.9,117.9 544.9,126.1" fill="#1e1e1e"/>
+<text x="370" y="112" font-size="13" fill="#1e1e1e" text-anchor="middle">user requests</text>
+<line x1="180" y1="144" x2="554" y2="200" stroke="#1e1e1e" stroke-width="2"/><polygon points="554,200 545.6,194.6 544.4,202.7" fill="#1e1e1e"/>
+<text x="350" y="196" font-size="13" fill="#1e1e1e" text-anchor="middle">user requests</text>
+<text x="150" y="226" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Keeps probing A; puts it back when it answers 200.</text>
+</svg>

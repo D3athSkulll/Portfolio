@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" width="760" height="210" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="210" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Two ways to check the same move</text>
+<rect x="260" y="44" width="240" height="36" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="380" y="67" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="700">move the task</text>
+<line x1="300" y1="82" x2="190" y2="108" stroke="#1e1e1e" stroke-width="2"/><polygon points="190,108 199.8,109.9 197.9,101.9" fill="#1e1e1e"/>
+<line x1="460" y1="82" x2="570" y2="108" stroke="#1e1e1e" stroke-width="2"/><polygon points="570,108 562.1,101.9 560.2,109.9" fill="#1e1e1e"/>
+<rect x="40" y="112" width="300" height="56" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="190" y="136.5" font-size="12" fill="#2f9e44" text-anchor="middle" font-weight="700">state: is the task in done?</text><text x="190" y="153.5" font-size="13" fill="#1e1e1e" text-anchor="middle">did seq go up by one?</text>
+<rect x="420" y="112" width="300" height="56" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="570" y="136.5" font-size="12" fill="#e8590c" text-anchor="middle" font-weight="700">interaction: was publish called</text><text x="570" y="153.5" font-size="13" fill="#1e1e1e" text-anchor="middle">once, with task.moved?</text>
+<text x="40" y="192" font-family="sans-serif" font-size="13" fill="#2f9e44">survives a refactor</text>
+<text x="420" y="192" font-family="sans-serif" font-size="13" fill="#e8590c">breaks when the steps change</text>
+</svg>

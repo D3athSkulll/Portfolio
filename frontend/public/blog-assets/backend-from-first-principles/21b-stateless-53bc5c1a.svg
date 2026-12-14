@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="290" fill="#fff"/>
+<text x="190" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">State inside a server</text>
+<text x="570" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">State outside all of them</text>
+<line x1="380" y1="14" x2="380" y2="276" stroke="#6b7280" stroke-dasharray="4 6"/>
+<rect x="16" y="110" width="90" height="50" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="61" y="131.5" font-size="13" fill="#e8590c" text-anchor="middle" font-weight="700">load</text><text x="61" y="148.5" font-size="13" fill="#1e1e1e" text-anchor="middle">balancer</text>
+<rect x="160" y="50" width="200" height="66" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="260" y="79.5" font-size="13" fill="#1971c2" text-anchor="middle" font-weight="700">server A</text><text x="260" y="96.5" font-size="13" fill="#1e1e1e" text-anchor="middle">holds your session</text>
+<rect x="160" y="166" width="200" height="66" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="260" y="195.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="700">server B</text><text x="260" y="212.5" font-size="13" fill="#1e1e1e" text-anchor="middle">has never heard of you</text>
+<line x1="108" y1="124" x2="156" y2="84" stroke="#2f9e44" stroke-width="2"/><polygon points="156,84 146.4,86.7 151.6,93.0" fill="#2f9e44"/>
+<text x="92" y="82" font-size="12" fill="#2f9e44" text-anchor="middle">1. login</text>
+<line x1="108" y1="146" x2="156" y2="198" stroke="#c92a2a" stroke-width="2"/><polygon points="156,198 152.8,188.5 146.8,194.1" fill="#c92a2a"/>
+<text x="96" y="200" font-size="12" fill="#c92a2a" text-anchor="middle">2. next</text>
+<text x="260" y="262" font-size="13" fill="#c92a2a" text-anchor="middle" font-style="italic">401: please log in again</text>
+<rect x="396" y="50" width="110" height="56" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="451" y="83" font-size="13" fill="#1971c2" text-anchor="middle" font-weight="700">server A</text>
+<rect x="396" y="116" width="110" height="56" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="451" y="149" font-size="13" fill="#1971c2" text-anchor="middle" font-weight="700">server B</text>
+<rect x="396" y="182" width="110" height="56" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="451" y="215" font-size="13" fill="#1971c2" text-anchor="middle" font-weight="700">server C</text>
+<rect x="590" y="50" width="154" height="56" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="667" y="74.5" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">Redis</text><text x="667" y="91.5" font-size="13" fill="#1e1e1e" text-anchor="middle">sessions</text>
+<rect x="590" y="116" width="154" height="56" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="667" y="140.5" font-size="13" fill="#6741d9" text-anchor="middle" font-weight="700">database</text><text x="667" y="157.5" font-size="13" fill="#1e1e1e" text-anchor="middle">data</text>
+<rect x="590" y="182" width="154" height="56" rx="10" fill="#e3fafc" stroke="#0c8599" stroke-width="2"/><text x="667" y="206.5" font-size="13" fill="#0c8599" text-anchor="middle" font-weight="700">object storage</text><text x="667" y="223.5" font-size="13" fill="#1e1e1e" text-anchor="middle">files</text>
+<line x1="510" y1="144" x2="586" y2="82" stroke="#1e1e1e" stroke-width="2"/><polygon points="586,82 576.3,84.6 581.5,90.9" fill="#1e1e1e"/>
+<line x1="510" y1="144" x2="586" y2="144" stroke="#1e1e1e" stroke-width="2"/><polygon points="586,144 576.9,139.9 576.9,148.1" fill="#1e1e1e"/>
+<line x1="510" y1="144" x2="586" y2="208" stroke="#1e1e1e" stroke-width="2"/><polygon points="586,208 581.6,199.0 576.4,205.2" fill="#1e1e1e"/>
+<text x="570" y="262" font-size="13" fill="#2f9e44" text-anchor="middle" font-style="italic">Any server can serve any request.</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="250" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Build, release, run</text>
+<rect x="30" y="46" width="170" height="44" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="115" y="64.5" font-size="12" fill="#1971c2" text-anchor="middle" font-weight="700">build</text><text x="115" y="81.5" font-size="13" fill="#1e1e1e" text-anchor="middle">code + dependencies</text>
+<rect x="30" y="106" width="170" height="44" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="115" y="133" font-size="12" fill="#e8590c" text-anchor="middle" font-weight="700">config</text>
+<rect x="290" y="76" width="170" height="44" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="375" y="94.5" font-size="12" fill="#6741d9" text-anchor="middle" font-weight="700">release</text><text x="375" y="111.5" font-size="13" fill="#1e1e1e" text-anchor="middle">build + config</text>
+<rect x="560" y="76" width="170" height="44" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="645" y="94.5" font-size="12" fill="#2f9e44" text-anchor="middle" font-weight="700">run</text><text x="645" y="111.5" font-size="13" fill="#1e1e1e" text-anchor="middle">processes</text>
+<line x1="204" y1="68" x2="286" y2="90" stroke="#1e1e1e" stroke-width="2"/><polygon points="286,90 278.2,83.7 276.1,91.6" fill="#1e1e1e"/>
+<line x1="204" y1="128" x2="286" y2="108" stroke="#1e1e1e" stroke-width="2"/><polygon points="286,108 276.2,106.2 278.1,114.1" fill="#1e1e1e"/>
+<line x1="464" y1="98" x2="556" y2="98" stroke="#1e1e1e" stroke-width="2"/><polygon points="556,98 546.9,93.9 546.9,102.1" fill="#1e1e1e"/>
+<text x="30" y="180" font-family="sans-serif" font-size="13" fill="#1e1e1e">the ledger (append only):</text>
+<text x="40" y="204" font-family="sans-serif" font-size="12" fill="#1e1e1e">R101   noon    build 97   config A</text>
+<text x="40" y="222" font-family="sans-serif" font-size="12" fill="#2f9e44">R102   2 PM    build 97   config B</text>
+<text x="40" y="240" font-family="sans-serif" font-size="12" fill="#c92a2a">R103   4 PM    build 98   config B   ← errors: run R102 again</text>
+</svg>

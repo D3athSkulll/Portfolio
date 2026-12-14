@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="300" fill="#fff"/>
+<text x="190" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Round robin: takes turns</text>
+<text x="570" y="26" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">Least connections: looks first</text>
+<line x1="380" y1="14" x2="380" y2="286" stroke="#6b7280" stroke-dasharray="4 6"/>
+<rect x="16" y="50" width="60" height="48" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="46" y="79" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">A</text>
+<rect x="396" y="50" width="60" height="48" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="426" y="79" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">A</text>
+<rect x="16" y="114" width="60" height="48" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="46" y="143" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">B</text>
+<rect x="396" y="114" width="60" height="48" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="426" y="143" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">B</text>
+<rect x="16" y="178" width="60" height="48" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="46" y="207" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">C</text>
+<rect x="396" y="178" width="60" height="48" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="426" y="207" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">C</text>
+<rect x="86" y="50" width="78" height="48" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="125" y="79" font-size="13" fill="#c92a2a" text-anchor="middle" font-weight="700">slow</text>
+<rect x="172" y="50" width="78" height="48" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="211" y="79" font-size="13" fill="#c92a2a" text-anchor="middle" font-weight="700">slow</text>
+<rect x="258" y="50" width="78" height="48" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="297" y="79" font-size="13" fill="#c92a2a" text-anchor="middle" font-weight="700">slow</text>
+<rect x="86" y="114" width="78" height="48" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="125" y="143" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">fast</text>
+<rect x="86" y="178" width="78" height="48" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="125" y="207" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">fast</text>
+<rect x="466" y="50" width="78" height="48" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="505" y="79" font-size="13" fill="#c92a2a" text-anchor="middle" font-weight="700">slow</text>
+<rect x="466" y="114" width="78" height="48" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="505" y="143" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">fast</text>
+<rect x="552" y="114" width="78" height="48" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="591" y="143" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">fast</text>
+<rect x="466" y="178" width="78" height="48" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="505" y="207" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">fast</text>
+<rect x="552" y="178" width="78" height="48" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="591" y="207" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">fast</text>
+<text x="190" y="262" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Unlucky order: A collects every</text>
+<text x="190" y="282" font-size="13" fill="#c92a2a" text-anchor="middle" font-style="italic">2-second request.</text>
+<text x="570" y="262" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">A is still busy, so new</text>
+<text x="570" y="282" font-size="13" fill="#2f9e44" text-anchor="middle" font-style="italic">requests go to B and C.</text>
+</svg>

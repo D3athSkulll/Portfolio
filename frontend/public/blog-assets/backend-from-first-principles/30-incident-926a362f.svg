@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="250" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">An indicator drops and someone is paged</text>
+<rect x="20" y="56" width="190" height="50" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="115" y="86" font-size="12" fill="#c92a2a" text-anchor="middle" font-weight="700">alert rule fires</text>
+<line x1="214" y1="81" x2="276" y2="81" stroke="#1e1e1e" stroke-width="2"/><polygon points="276,81 266.9,76.9 266.9,85.1" fill="#1e1e1e"/>
+<rect x="280" y="56" width="200" height="50" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="380" y="77.5" font-size="12" fill="#e8590c" text-anchor="middle" font-weight="700">paging app</text><text x="380" y="94.5" font-size="13" fill="#1e1e1e" text-anchor="middle">the phone buzzes</text>
+<line x1="484" y1="81" x2="546" y2="81" stroke="#1e1e1e" stroke-width="2"/><polygon points="546,81 536.9,76.9 536.9,85.1" fill="#1e1e1e"/>
+<rect x="550" y="56" width="190" height="50" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="645" y="77.5" font-size="12" fill="#1971c2" text-anchor="middle" font-weight="700">on-call engineer</text><text x="645" y="94.5" font-size="13" fill="#1e1e1e" text-anchor="middle">(+ a backup)</text>
+<text x="20" y="140" font-family="sans-serif" font-size="13" fill="#1e1e1e">if it is an outage:</text>
+<rect x="20" y="152" width="220" height="56" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="130" y="176.5" font-size="12" fill="#6741d9" text-anchor="middle" font-weight="700">incident commander</text><text x="130" y="193.5" font-size="13" fill="#1e1e1e" text-anchor="middle">keeps the picture, no fixing</text>
+<rect x="270" y="152" width="220" height="56" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="380" y="176.5" font-size="12" fill="#2f9e44" text-anchor="middle" font-weight="700">the engineer</text><text x="380" y="193.5" font-size="13" fill="#1e1e1e" text-anchor="middle">fixes, and only fixes</text>
+<rect x="520" y="152" width="220" height="56" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="630" y="176.5" font-size="12" fill="#e8590c" text-anchor="middle" font-weight="700">communicator</text><text x="630" y="193.5" font-size="13" fill="#1e1e1e" text-anchor="middle">status page, managers</text>
+<text x="20" y="236" font-family="sans-serif" font-size="13" fill="#1e1e1e" font-style="italic">First stop the damage; find the root cause afterwards.</text>
+</svg>

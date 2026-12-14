@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" width="760" height="200" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="200" fill="#fff"/>
+<text x="380" y="28" font-size="15" fill="#1e1e1e" text-anchor="middle" font-weight="700">A tenant who can be moved to any identical flat</text>
+<rect x="30" y="46" width="340" height="34" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="200" y="68" font-size="12" fill="#1971c2" text-anchor="middle" font-weight="700">the tenant (your app)</text>
+<rect x="390" y="46" width="340" height="34" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="560" y="68" font-size="12" fill="#2f9e44" text-anchor="middle" font-weight="700">the landlord (the platform)</text>
+<text x="40" y="108" font-family="sans-serif" font-size="13" fill="#1e1e1e">brings its own furniture (dependencies)</text>
+<text x="400" y="108" font-family="sans-serif" font-size="13" fill="#1e1e1e">provides an empty, standard flat</text>
+<text x="40" y="132" font-family="sans-serif" font-size="13" fill="#1e1e1e">nails nothing to the walls (stateless)</text>
+<text x="400" y="132" font-family="sans-serif" font-size="13" fill="#1e1e1e">may move you at any time</text>
+<text x="40" y="156" font-family="sans-serif" font-size="13" fill="#1e1e1e">has utilities by account number (handles)</text>
+<text x="400" y="156" font-family="sans-serif" font-size="13" fill="#1e1e1e">hands over the account numbers (config)</text>
+<text x="40" y="180" font-family="sans-serif" font-size="13" fill="#1e1e1e">leaves quickly and cleanly when asked</text>
+<text x="400" y="180" font-family="sans-serif" font-size="13" fill="#1e1e1e">keeps copies of every lease (releases)</text>
+</svg>
