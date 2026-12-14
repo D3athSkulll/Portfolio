@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="230" fill="#fff"/>
+<text x="190" y="30" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">Learned through a framework</text>
+<rect x="40" y="50" width="300" height="56" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="190" y="83" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">Rails-specific habits</text>
+<rect x="40" y="116" width="300" height="56" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="190" y="149" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">a thin idea of the system</text>
+<text x="190" y="205" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">switch to Go: most of it stays behind</text>
+<text x="570" y="30" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Learned from the concepts</text>
+<rect x="420" y="50" width="300" height="56" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="570" y="83" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">Go syntax and libraries</text>
+<rect x="420" y="116" width="300" height="56" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="570" y="149" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">HTTP, routing, auth, data, …</text>
+<text x="570" y="205" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">switch language: the big block comes with you</text>
+<line x1="380" y1="20" x2="380" y2="215" stroke="#6b7280" stroke-dasharray="4 6"/>
+</svg>

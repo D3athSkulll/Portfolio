@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="230" fill="#fff"/>
+<rect x="280" y="14" width="200" height="54" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2"/><text x="380" y="46" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">An error</text>
+<rect x="30" y="104" width="300" height="70" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="180" y="127" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Recoverable</text><text x="180" y="144" font-size="13" fill="#1e1e1e" text-anchor="middle">email, network, pool full</text><text x="180" y="161" font-size="13" fill="#1e1e1e" text-anchor="middle">retry with backoff</text>
+<rect x="430" y="104" width="300" height="70" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="580" y="127" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">Non-recoverable</text><text x="580" y="144" font-size="13" fill="#1e1e1e" text-anchor="middle">contain and degrade:</text><text x="580" y="161" font-size="13" fill="#1e1e1e" text-anchor="middle">cached data, features off</text>
+<line x1="330" y1="72" x2="190" y2="100" stroke="#1971c2" stroke-width="2"/><polygon points="190,100 199.8,102.2 198.2,94.2" fill="#1971c2"/>
+<line x1="430" y1="72" x2="570" y2="100" stroke="#e8590c" stroke-width="2"/><polygon points="570,100 561.8,94.2 560.2,102.2" fill="#e8590c"/>
+<text x="380" y="214" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Retries must not add load to a system already in trouble.</text>
+</svg>

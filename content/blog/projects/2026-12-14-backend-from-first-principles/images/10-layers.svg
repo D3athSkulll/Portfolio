@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="372" fill="#fff"/>
+<rect x="170" y="16" width="420" height="74" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="380" y="41" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Handler / Controller: speaks HTTP</text><text x="380" y="58" font-size="13" fill="#1e1e1e" text-anchor="middle">bind → validate and transform → call service</text><text x="380" y="75" font-size="13" fill="#1e1e1e" text-anchor="middle">choose the status code and send</text>
+<rect x="170" y="126" width="420" height="74" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="380" y="151" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">Service: a plain function</text><text x="380" y="168" font-size="13" fill="#1e1e1e" text-anchor="middle">business logic, emails, external calls</text><text x="380" y="185" font-size="13" fill="#1e1e1e" text-anchor="middle">combines results from repositories</text>
+<rect x="170" y="236" width="420" height="56" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="380" y="269" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Repository: builds and runs one query</text>
+<rect x="170" y="318" width="420" height="42" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="380" y="344" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">Database</text>
+<line x1="360" y1="94" x2="360" y2="122" stroke="#1e1e1e" stroke-width="2"/><polygon points="360,122 364.1,112.9 355.9,112.9" fill="#1e1e1e"/>
+<line x1="400" y1="122" x2="400" y2="94" stroke="#1e1e1e" stroke-width="2"/><polygon points="400,94 395.9,103.1 404.1,103.1" fill="#1e1e1e"/>
+<line x1="360" y1="204" x2="360" y2="232" stroke="#1e1e1e" stroke-width="2"/><polygon points="360,232 364.1,222.9 355.9,222.9" fill="#1e1e1e"/>
+<line x1="400" y1="232" x2="400" y2="204" stroke="#1e1e1e" stroke-width="2"/><polygon points="400,204 395.9,213.1 404.1,213.1" fill="#1e1e1e"/>
+<line x1="360" y1="296" x2="360" y2="314" stroke="#1e1e1e" stroke-width="2"/><polygon points="360,314 364.1,304.9 355.9,304.9" fill="#1e1e1e"/>
+<line x1="400" y1="314" x2="400" y2="296" stroke="#1e1e1e" stroke-width="2"/><polygon points="400,296 395.9,305.1 404.1,305.1" fill="#1e1e1e"/>
+<text x="84" y="58" font-size="13" fill="#1971c2" text-anchor="middle">knows about HTTP</text>
+<text x="84" y="222" font-size="13" fill="#6741d9" text-anchor="middle">no HTTP</text>
+<text x="84" y="240" font-size="13" fill="#6741d9" text-anchor="middle">below this line</text>
+<line x1="16" y1="108" x2="744" y2="108" stroke="#6b7280" stroke-dasharray="4 6"/>
+</svg>

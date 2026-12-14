@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="230" fill="#fff"/>
+<rect x="16" y="46" width="260" height="110" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="146" y="89" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Cache</text><text x="146" y="106" font-size="13" fill="#1e1e1e" text-anchor="middle">a small subset</text><text x="146" y="123" font-size="13" fill="#1e1e1e" text-anchor="middle">faster to reach</text>
+<rect x="440" y="16" width="300" height="170" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="590" y="80.5" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">Primary data</text><text x="590" y="97.5" font-size="13" fill="#1e1e1e" text-anchor="middle">everything</text><text x="590" y="114.5" font-size="13" fill="#1e1e1e" text-anchor="middle">slower or costlier</text><text x="590" y="131.5" font-size="13" fill="#1e1e1e" text-anchor="middle">to get at</text>
+<line x1="436" y1="101" x2="280" y2="101" stroke="#1e1e1e" stroke-width="2"/><polygon points="280,101 289.1,105.1 289.1,96.9" fill="#1e1e1e"/>
+<text x="358" y="90" font-size="13" fill="#1e1e1e" text-anchor="middle">subset</text>
+<text x="380" y="218" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">Chosen by how often, how likely to be needed again, and for how long it stays valid.</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 224" width="760" height="224" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="224" fill="#fff"/>
+<rect x="16" y="62" width="250" height="96" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="141" y="89.5" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">Resource on the server</text><text x="141" y="106.5" font-size="13" fill="#1e1e1e" text-anchor="middle">user: id, name,</text><text x="141" y="123.5" font-size="13" fill="#1e1e1e" text-anchor="middle">createdAt</text><text x="141" y="140.5" font-size="13" fill="#1e1e1e" text-anchor="middle">(its current state)</text>
+<rect x="540" y="16" width="204" height="80" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="642" y="52.5" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">API client</text><text x="642" y="69.5" font-size="13" fill="#1e1e1e" text-anchor="middle">gets JSON</text>
+<rect x="540" y="128" width="204" height="80" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="642" y="164.5" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Browser</text><text x="642" y="181.5" font-size="13" fill="#1e1e1e" text-anchor="middle">gets HTML</text>
+<line x1="270" y1="92" x2="535" y2="56" stroke="#1971c2" stroke-width="2"/><polygon points="535,56 525.4,53.2 526.5,61.3" fill="#1971c2"/>
+<line x1="270" y1="128" x2="535" y2="168" stroke="#2f9e44" stroke-width="2"/><polygon points="535,168 526.6,162.6 525.4,170.7" fill="#2f9e44"/>
+<text x="400" y="58" font-size="13" fill="#1971c2" text-anchor="middle">representation</text>
+<text x="400" y="172" font-size="13" fill="#2f9e44" text-anchor="middle">representation</text>
+<text x="400" y="116" font-size="13" fill="#1e1e1e" text-anchor="middle">transferred over HTTP</text>
+</svg>

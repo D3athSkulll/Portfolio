@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 322" width="760" height="322" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="322" fill="#fff"/>
+<rect x="290" y="16" width="180" height="58" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="380" y="41.5" font-size="15" fill="#1971c2" text-anchor="middle" font-weight="700">users</text><text x="380" y="58.5" font-size="13" fill="#1e1e1e" text-anchor="middle">id</text>
+<rect x="16" y="16" width="180" height="58" rx="10" fill="#e3fafc" stroke="#0c8599" stroke-width="2"/><text x="106" y="41.5" font-size="15" fill="#0c8599" text-anchor="middle" font-weight="700">user_profiles</text><text x="106" y="58.5" font-size="13" fill="#1e1e1e" text-anchor="middle">user_id (PK, FK)</text>
+<line x1="198" y1="45" x2="286" y2="45" stroke="#1e1e1e" stroke-width="2"/><polygon points="286,45 276.9,40.9 276.9,49.1" fill="#1e1e1e"/>
+<text x="243" y="36" font-size="13" fill="#1e1e1e" text-anchor="middle">1 : 1</text>
+<rect x="290" y="236" width="180" height="58" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="380" y="261.5" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">projects</text><text x="380" y="278.5" font-size="13" fill="#1e1e1e" text-anchor="middle">id, owner_id</text>
+<line x1="380" y1="232" x2="380" y2="80" stroke="#1e1e1e" stroke-width="2"/><polygon points="380,80 375.9,89.1 384.1,89.1" fill="#1e1e1e"/>
+<text x="352" y="160" font-size="13" fill="#1e1e1e" text-anchor="middle">1 : many</text>
+<rect x="564" y="236" width="180" height="58" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="654" y="261.5" font-size="15" fill="#6741d9" text-anchor="middle" font-weight="700">tasks</text><text x="654" y="278.5" font-size="13" fill="#1e1e1e" text-anchor="middle">project_id, assigned_to</text>
+<line x1="560" y1="265" x2="476" y2="265" stroke="#1e1e1e" stroke-width="2"/><polygon points="476,265 485.1,269.1 485.1,260.9" fill="#1e1e1e"/>
+<text x="518" y="256" font-size="13" fill="#1e1e1e" text-anchor="middle">many : 1</text>
+<rect x="540" y="112" width="204" height="78" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="642" y="139" font-size="15" fill="#e8590c" text-anchor="middle" font-weight="700">project_members</text><text x="642" y="156" font-size="13" fill="#1e1e1e" text-anchor="middle">PK (project_id,</text><text x="642" y="173" font-size="13" fill="#1e1e1e" text-anchor="middle">user_id)</text>
+<line x1="538" y1="130" x2="474" y2="66" stroke="#e8590c" stroke-width="2"/><polygon points="474,66 477.6,75.3 483.3,69.6" fill="#e8590c"/>
+<line x1="538" y1="178" x2="474" y2="242" stroke="#e8590c" stroke-width="2"/><polygon points="474,242 483.3,238.4 477.6,232.7" fill="#e8590c"/>
+<text x="636" y="214" font-size="13" fill="#e8590c" text-anchor="middle" font-style="italic">many : many</text>
+<line x1="564" y1="236" x2="462" y2="78" stroke="#6b7280" stroke-width="2"/><polygon points="462,78 463.5,87.9 470.4,83.5" fill="#6b7280"/>
+<text x="150" y="200" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">arrows point at the</text>
+<text x="150" y="220" font-size="13" fill="#1e1e1e" text-anchor="middle" font-style="italic">row being referenced</text>
+</svg>

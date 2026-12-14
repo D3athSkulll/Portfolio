@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="760" height="290" fill="#fff"/>
+<text x="190" y="26" font-size="15" fill="#c92a2a" text-anchor="middle" font-weight="700">ILIKE: read everything</text>
+<text x="570" y="26" font-size="15" fill="#2f9e44" text-anchor="middle" font-weight="700">Inverted index: look it up</text>
+<line x1="380" y1="14" x2="380" y2="276" stroke="#6b7280" stroke-dasharray="4 6"/>
+<rect x="30" y="42" width="230" height="42" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="145" y="68" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="700">Harry Potter</text><text x="320" y="68" font-size="13" fill="#c92a2a" text-anchor="middle">no</text>
+<rect x="30" y="94" width="230" height="42" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="145" y="120" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="700">Game of Thrones</text><text x="320" y="120" font-size="13" fill="#c92a2a" text-anchor="middle">no</text>
+<rect x="30" y="146" width="230" height="42" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="145" y="172" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="700">Intro to Machine Learning</text><text x="320" y="172" font-size="13" fill="#2f9e44" text-anchor="middle">yes</text>
+<rect x="30" y="198" width="230" height="42" rx="10" fill="#f4f4f5" stroke="#6b7280" stroke-width="2"/><text x="145" y="224" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="700">…every other book</text><text x="320" y="224" font-size="13" fill="#6b7280" text-anchor="middle">still checking</text>
+<rect x="400" y="110" width="130" height="60" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="465" y="136.5" font-size="13" fill="#1971c2" text-anchor="middle" font-weight="700">“machine”</text><text x="465" y="153.5" font-size="13" fill="#1e1e1e" text-anchor="middle">“learning”</text>
+<rect x="580" y="110" width="164" height="60" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="662" y="136.5" font-size="13" fill="#2f9e44" text-anchor="middle" font-weight="700">index card</text><text x="662" y="153.5" font-size="13" fill="#1e1e1e" text-anchor="middle">lists the books</text>
+<line x1="534" y1="140" x2="576" y2="140" stroke="#2f9e44" stroke-width="2"/><polygon points="576,140 566.9,135.9 566.9,144.1" fill="#2f9e44"/>
+<text x="190" y="270" font-size="13" fill="#c92a2a" text-anchor="middle" font-style="italic">slow, and in no useful order</text>
+<text x="570" y="270" font-size="13" fill="#2f9e44" text-anchor="middle" font-style="italic">shelves untouched</text>
+</svg>

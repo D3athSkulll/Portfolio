@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 762 326" width="762" height="326" font-family="ui-sans-serif, system-ui, 'Segoe UI', sans-serif">
+<rect width="762" height="326" fill="#fff"/>
+<rect x="12" y="12" width="138" height="40" rx="10" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/><text x="81" y="37" font-size="14" fill="#1971c2" text-anchor="middle" font-weight="700">The request</text>
+<rect x="12" y="64" width="138" height="34" rx="7" fill="#fff" stroke="#1971c2"/>
+<text x="81" y="86" font-size="13" fill="#1e1e1e" text-anchor="middle">High-level view</text>
+<rect x="12" y="106" width="138" height="34" rx="7" fill="#fff" stroke="#1971c2"/>
+<text x="81" y="128" font-size="13" fill="#1e1e1e" text-anchor="middle">HTTP</text>
+<rect x="12" y="148" width="138" height="34" rx="7" fill="#fff" stroke="#1971c2"/>
+<text x="81" y="170" font-size="13" fill="#1e1e1e" text-anchor="middle">Routing</text>
+<rect x="12" y="190" width="138" height="34" rx="7" fill="#fff" stroke="#1971c2"/>
+<text x="81" y="212" font-size="13" fill="#1e1e1e" text-anchor="middle">Serialization</text>
+<rect x="12" y="232" width="138" height="34" rx="7" fill="#fff" stroke="#1971c2"/>
+<text x="81" y="254" font-size="13" fill="#1e1e1e" text-anchor="middle">Auth</text>
+<rect x="12" y="274" width="138" height="34" rx="7" fill="#fff" stroke="#1971c2"/>
+<text x="81" y="296" font-size="13" fill="#1e1e1e" text-anchor="middle">Validation</text>
+<rect x="162" y="12" width="138" height="40" rx="10" fill="#f3f0ff" stroke="#6741d9" stroke-width="2"/><text x="231" y="37" font-size="14" fill="#6741d9" text-anchor="middle" font-weight="700">Code structure</text>
+<rect x="162" y="64" width="138" height="34" rx="7" fill="#fff" stroke="#6741d9"/>
+<text x="231" y="86" font-size="13" fill="#1e1e1e" text-anchor="middle">Middlewares</text>
+<rect x="162" y="106" width="138" height="34" rx="7" fill="#fff" stroke="#6741d9"/>
+<text x="231" y="128" font-size="13" fill="#1e1e1e" text-anchor="middle">Request context</text>
+<rect x="162" y="148" width="138" height="34" rx="7" fill="#fff" stroke="#6741d9"/>
+<text x="231" y="170" font-size="13" fill="#1e1e1e" text-anchor="middle">Handlers</text>
+<rect x="162" y="190" width="138" height="34" rx="7" fill="#fff" stroke="#6741d9"/>
+<text x="231" y="212" font-size="13" fill="#1e1e1e" text-anchor="middle">CRUD</text>
+<rect x="162" y="232" width="138" height="34" rx="7" fill="#fff" stroke="#6741d9"/>
+<text x="231" y="254" font-size="13" fill="#1e1e1e" text-anchor="middle">REST</text>
+<rect x="162" y="274" width="138" height="34" rx="7" fill="#fff" stroke="#6741d9"/>
+<text x="231" y="296" font-size="13" fill="#1e1e1e" text-anchor="middle">Business logic</text>
+<rect x="312" y="12" width="138" height="40" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/><text x="381" y="37" font-size="14" fill="#2f9e44" text-anchor="middle" font-weight="700">Data and jobs</text>
+<rect x="312" y="64" width="138" height="34" rx="7" fill="#fff" stroke="#2f9e44"/>
+<text x="381" y="86" font-size="13" fill="#1e1e1e" text-anchor="middle">Databases</text>
+<rect x="312" y="106" width="138" height="34" rx="7" fill="#fff" stroke="#2f9e44"/>
+<text x="381" y="128" font-size="13" fill="#1e1e1e" text-anchor="middle">Caching</text>
+<rect x="312" y="148" width="138" height="34" rx="7" fill="#fff" stroke="#2f9e44"/>
+<text x="381" y="170" font-size="13" fill="#1e1e1e" text-anchor="middle">Emails</text>
+<rect x="312" y="190" width="138" height="34" rx="7" fill="#fff" stroke="#2f9e44"/>
+<text x="381" y="212" font-size="13" fill="#1e1e1e" text-anchor="middle">Task queues</text>
+<rect x="312" y="232" width="138" height="34" rx="7" fill="#fff" stroke="#2f9e44"/>
+<text x="381" y="254" font-size="13" fill="#1e1e1e" text-anchor="middle">Elasticsearch</text>
+<rect x="312" y="274" width="138" height="34" rx="7" fill="#fff" stroke="#2f9e44"/>
+<text x="381" y="296" font-size="13" fill="#1e1e1e" text-anchor="middle">Object storage</text>
+<rect x="462" y="12" width="138" height="40" rx="10" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/><text x="531" y="37" font-size="14" fill="#e8590c" text-anchor="middle" font-weight="700">Production</text>
+<rect x="462" y="64" width="138" height="34" rx="7" fill="#fff" stroke="#e8590c"/>
+<text x="531" y="86" font-size="13" fill="#1e1e1e" text-anchor="middle">Errors, config</text>
+<rect x="462" y="106" width="138" height="34" rx="7" fill="#fff" stroke="#e8590c"/>
+<text x="531" y="128" font-size="13" fill="#1e1e1e" text-anchor="middle">Observability</text>
+<rect x="462" y="148" width="138" height="34" rx="7" fill="#fff" stroke="#e8590c"/>
+<text x="531" y="170" font-size="13" fill="#1e1e1e" text-anchor="middle">Graceful shutdown</text>
+<rect x="462" y="190" width="138" height="34" rx="7" fill="#fff" stroke="#e8590c"/>
+<text x="531" y="212" font-size="13" fill="#1e1e1e" text-anchor="middle">Security, scaling</text>
+<rect x="462" y="232" width="138" height="34" rx="7" fill="#fff" stroke="#e8590c"/>
+<text x="531" y="254" font-size="13" fill="#1e1e1e" text-anchor="middle">Concurrency</text>
+<rect x="462" y="274" width="138" height="34" rx="7" fill="#fff" stroke="#e8590c"/>
+<text x="531" y="296" font-size="13" fill="#1e1e1e" text-anchor="middle">Real-time, testing</text>
+<rect x="612" y="12" width="138" height="40" rx="10" fill="#e3fafc" stroke="#0c8599" stroke-width="2"/><text x="681" y="37" font-size="14" fill="#0c8599" text-anchor="middle" font-weight="700">Ecosystem</text>
+<rect x="612" y="64" width="138" height="34" rx="7" fill="#fff" stroke="#0c8599"/>
+<text x="681" y="86" font-size="13" fill="#1e1e1e" text-anchor="middle">12-factor app</text>
+<rect x="612" y="106" width="138" height="34" rx="7" fill="#fff" stroke="#0c8599"/>
+<text x="681" y="128" font-size="13" fill="#1e1e1e" text-anchor="middle">OpenAPI</text>
+<rect x="612" y="148" width="138" height="34" rx="7" fill="#fff" stroke="#0c8599"/>
+<text x="681" y="170" font-size="13" fill="#1e1e1e" text-anchor="middle">Webhooks</text>
+<rect x="612" y="190" width="138" height="34" rx="7" fill="#fff" stroke="#0c8599"/>
+<text x="681" y="212" font-size="13" fill="#1e1e1e" text-anchor="middle">DevOps</text>
+</svg>
