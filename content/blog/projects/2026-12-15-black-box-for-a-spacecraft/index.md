@@ -4,7 +4,7 @@ date: 2026-12-15
 slug: black-box-for-a-spacecraft
 summary: Build a flight recorder for NASA's core Flight System in C, then teach it to investigate incidents in Rust. A project series for students.
 tags: [flight-software, cfs, c, rust, embedded]
-draft: true
+draft: false
 ---
 
 ## What we're building
