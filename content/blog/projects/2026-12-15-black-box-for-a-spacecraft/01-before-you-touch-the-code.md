@@ -56,3 +56,5 @@ Every link points at a fixed commit, so the line numbers will still be right whe
 ## Tasks
 
 Most chapters end with a **Task**. Try it before you open the solution. It's far more useful to be wrong for five minutes than to nod along.
+
+**Next:** [Chapter A1](./01.1-software-that-cant-phone-home.md) starts with a robot you can never touch again.
