@@ -60,3 +60,4 @@ You should be able to read a little code in some language. C gets a short warm-u
 - [Part B: Getting cFS to Talk](./02-getting-cfs-to-talk.md), if you want to get your hands on it first
 - [Part C: Build a Black Box in C](./03-build-a-black-box-in-c.md), if cFS already runs on your machine
 - [Part D: Teach It to Investigate, in Rust](./04-teach-it-to-investigate-in-rust.md), once the Black Box exists (you can also start from the tag `part-c-done`)
+- [Appendix: Where to Go Next](./05-appendix-where-to-go-next.md), improvements and new module ideas

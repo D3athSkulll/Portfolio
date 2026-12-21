@@ -60,6 +60,10 @@ The same rules of Power of 10 and the JPL standard apply to the Rust half, in a 
 
 As in Part C: a **Task** is a few minutes with a folded answer, a **Big Task** is an evening. Several ask you to break the code on purpose, because that is how you find out what the compiler is protecting you from.
 
+## What next
+
+The [appendix](./05-appendix-where-to-go-next.md) is a list of improvements to the Analyzer and ideas for new modules, for when you finish.
+
 ## What you need
 
 Everything from Part C: a Linux machine, git, make, CMake and a C compiler, and the Black Box built and booting. One new tool is added in the next chapter, **Rust** itself, installed with `rustup`. The commands were run as shown, on the cFS `dev` branch plus the Part C commits, with Rust 1.98 (stable).
