@@ -510,6 +510,16 @@ fn code_lang(info: &str) -> String {
         .to_ascii_lowercase()
 }
 
+/// A fence such as ```rust src/main.rs names the file the code belongs to.
+fn code_file(info: &str) -> String {
+    info.split_whitespace()
+        .nth(1)
+        .unwrap_or("")
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '/'))
+        .collect()
+}
+
 fn markdown_to_html(
     md: &str,
     ids: &mut HashSet<String>,
@@ -541,6 +551,7 @@ fn markdown_to_html(
     let mut in_heading: Option<(u8, String, Vec<Event>)> = None;
     // Buffer fenced code so we can syntax-highlight it.
     let mut in_code: Option<(String, String)> = None; // (lang, source)
+    let mut code_name = String::new(); // file named in the fence, if any
     let mut out: Vec<Event> = Vec::new();
 
     for event in Parser::new_ext(md, opts) {
@@ -588,6 +599,7 @@ fn markdown_to_html(
             }
             Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info))) => {
                 in_code = Some((code_lang(&info), String::new()));
+                code_name = code_file(&info);
             }
             Event::Start(Tag::CodeBlock(CodeBlockKind::Indented)) => {
                 in_code = Some((String::new(), String::new()));
@@ -596,7 +608,12 @@ fn markdown_to_html(
                 if let Some((lang, src)) = in_code.take() {
                     out.push(Event::Html(
                         format!(
-                            "<pre data-lang=\"{lang}\"><code class=\"language-{lang}\">{}</code></pre>",
+                            "<pre data-lang=\"{lang}\"{}><code class=\"language-{lang}\">{}</code></pre>",
+                            if code_name.is_empty() {
+                                String::new()
+                            } else {
+                                format!(" data-file=\"{code_name}\"")
+                            },
                             highlight(&lang, &src)
                         )
                         .into(),
@@ -631,6 +648,19 @@ fn markdown_to_html(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_fence_can_name_its_file() {
+        assert_eq!(code_file("rust src/state.rs"), "src/state.rs");
+        assert_eq!(code_file("rust"), "");
+        let (html, _) = markdown_to_html(
+            "```rust src/main.rs\nfn main() {}\n```\n",
+            &mut HashSet::new(),
+            &HashMap::new(),
+        );
+        assert!(html.contains("data-file=\"src/main.rs\""), "{html}");
+        assert!(html.contains("data-lang=\"rust\""));
+    }
 
     #[test]
     fn front_matter_and_toc() {

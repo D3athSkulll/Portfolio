@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190" font-family="sans-serif" role="img"><title>One 24 byte evdev record: timestamp, type, code, value</title>
+<rect width="760" height="190" rx="14" fill="#ffffff"/>
+<g font-size="15" text-anchor="middle" fill="#1f1235">
+<rect x="20" y="50" width="420" height="60" rx="6" fill="#e5e7eb" stroke="#6b7280" stroke-width="2"/><text x="230" y="76" font-weight="700">timestamp</text><text x="230" y="96" font-size="12" fill="#4b3d63">16 bytes, seconds and microseconds, we skip it</text>
+<rect x="440" y="50" width="70" height="60" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="475" y="76" font-weight="700">type</text><text x="475" y="96" font-size="12" fill="#4b3d63">2 bytes</text>
+<rect x="510" y="50" width="70" height="60" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="545" y="76" font-weight="700">code</text><text x="545" y="96" font-size="12" fill="#4b3d63">2 bytes</text>
+<rect x="580" y="50" width="160" height="60" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="660" y="76" font-weight="700">value</text><text x="660" y="96" font-size="12" fill="#4b3d63">4 bytes, signed</text>
+<text x="475" y="140" font-size="13">1 = key, 3 = axis,</text><text x="475" y="157" font-size="13">2 = mouse move</text>
+<text x="545" y="140" font-size="13">0x130 = BTN_SOUTH</text>
+<text x="660" y="140" font-size="13">1 down, 0 up, or</text><text x="660" y="157" font-size="13">where the stick is</text>
+<text x="230" y="30" font-size="13" fill="#4b3d63">the whole record is 24 bytes on a 64 bit machine</text>
+</g></svg>

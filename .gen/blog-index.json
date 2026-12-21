@@ -1,5 +1,22 @@
 [
   {
+    "title": "Build a Gamepad Remapper in Rust: evdev, uhid and a Window to Watch It",
+    "date": "2026-12-21",
+    "slug": "gamepad-remapper-in-rust",
+    "summary": "Turn any Linux controller into a virtual one you can reshape, in Rust, one tested commit at a time. Reads real devices with evdev, becomes a new gamepad through uhid, and ends with a window where you click a button and press a key to remap it.",
+    "tags": [
+      "rust",
+      "linux",
+      "systems",
+      "gamepad",
+      "evdev",
+      "uhid"
+    ],
+    "cover": null,
+    "kind": "project",
+    "chapterCount": 10
+  },
+  {
     "title": "A Black Box for a Spacecraft: cFS, C, Rust and FFI",
     "date": "2026-12-15",
     "slug": "black-box-for-a-spacecraft",

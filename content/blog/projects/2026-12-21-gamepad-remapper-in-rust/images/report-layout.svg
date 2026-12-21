@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" font-family="sans-serif" role="img"><title>The 64 byte SInput input report: id, buttons, sticks, triggers, accelerometer, gyro</title>
+<rect width="860" height="250" rx="14" fill="#ffffff"/>
+<g font-size="13" text-anchor="middle" fill="#1f1235">
+<rect x="20" y="60" width="26" height="70" fill="#e5e7eb" stroke="#6b7280" stroke-width="2"/><text x="33" y="50" font-size="11">0</text>
+<rect x="46" y="60" width="52" height="70" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/><text x="72" y="50" font-size="11">1..3</text><text x="72" y="100" font-size="11">unused</text>
+<rect x="98" y="60" width="104" height="70" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="150" y="50" font-size="11">3..7</text><text x="150" y="92" font-weight="700">buttons</text><text x="150" y="110" font-size="11">32 bits</text>
+<rect x="202" y="60" width="104" height="70" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="254" y="50" font-size="11">7..11</text><text x="254" y="92" font-weight="700">left stick</text><text x="254" y="110" font-size="11">x, y</text>
+<rect x="306" y="60" width="104" height="70" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="358" y="50" font-size="11">11..15</text><text x="358" y="92" font-weight="700">right stick</text><text x="358" y="110" font-size="11">x, y</text>
+<rect x="410" y="60" width="104" height="70" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="462" y="50" font-size="11">15..19</text><text x="462" y="92" font-weight="700">triggers</text><text x="462" y="110" font-size="11">left, right</text>
+<rect x="514" y="60" width="52" height="70" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/><text x="540" y="50" font-size="11">19..23</text><text x="540" y="100" font-size="11">time</text>
+<rect x="566" y="60" width="130" height="70" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="631" y="50" font-size="11">23..29</text><text x="631" y="92" font-weight="700">accelerometer</text><text x="631" y="110" font-size="11">x, y, z</text>
+<rect x="696" y="60" width="144" height="70" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><text x="768" y="50" font-size="11">29..35</text><text x="768" y="92" font-weight="700">gyroscope</text><text x="768" y="110" font-size="11">x (pitch), y, z (yaw)</text>
+<text x="33" y="160" font-size="11">id = 1</text>
+<text x="430" y="200" font-size="13" fill="#4b3d63">then zeroes up to byte 64. Sticks, triggers and motion are one i16 each, little endian.</text>
+<text x="430" y="222" font-size="13" fill="#4b3d63">The d-pad has no bytes of its own: it is four of the button bits (4 to 7).</text>
+</g></svg>
