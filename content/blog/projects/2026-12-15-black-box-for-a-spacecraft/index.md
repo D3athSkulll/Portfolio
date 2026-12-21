@@ -48,7 +48,7 @@ It is also why the two are in different languages. C is what cFS is written in. 
 
 The parts build on each other. **A** is reading, **B** gets a real system running on your machine, and **C** and **D** are each a project of their own. If you already build cFS, you can start at C.
 
-Parts A, B and C are available so far. Part D is still to come.
+All four parts are available.
 
 ## What you need to know
 
@@ -59,3 +59,4 @@ You should be able to read a little code in some language. C gets a short warm-u
 - [Part A: Before You Touch the Code](./01-before-you-touch-the-code.md)
 - [Part B: Getting cFS to Talk](./02-getting-cfs-to-talk.md), if you want to get your hands on it first
 - [Part C: Build a Black Box in C](./03-build-a-black-box-in-c.md), if cFS already runs on your machine
+- [Part D: Teach It to Investigate, in Rust](./04-teach-it-to-investigate-in-rust.md), once the Black Box exists (you can also start from the tag `part-c-done`)
