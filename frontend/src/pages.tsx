@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { FileText, FileCode } from "lucide-react";
 import { useTheme } from "./theme";
 import { useProfile } from "./api";
-import type { Entry, Position } from "./types";
-import { AccordionCard, AccordionGroup, Bullets } from "./components/Accordion";
+import type { Entry, Position, Score } from "./types";
+import { AccordionCard, AccordionGroup, Bold, Bullets } from "./components/Accordion";
 import { SectionHead, Eof, Loading, Broken } from "./components/Section";
 import { FilterBar } from "./components/FilterBar";
 import { Icon, IconLink } from "./components/Icon";
@@ -292,8 +292,22 @@ export function EducationPage() {
   );
 }
 
+/** Scoreboard: big values with small labels, right of the title or under it on phones. */
+function Scores({ items, className }: { items: Score[]; className: string }) {
+  return (
+    <span className={`t-scores flex ${className}`}>
+      {items.map((s) => (
+        <span key={s.label} className="t-score">
+          <span className="t-score-value">{s.value}</span>
+          <span className="t-score-label">{s.label}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** A list of collapsible entries (string, or { title, bullets } with a dropdown). */
-function DropList({ items, badge }: { items: Position[]; badge: string }) {
+function DropList({ items, badge }: { items: Position[]; badge?: string }) {
   const t = useTheme().def.text;
   return (
     <AccordionGroup>
@@ -301,17 +315,31 @@ function DropList({ items, badge }: { items: Position[]; badge: string }) {
         {items.map((p, i) => {
           const title = typeof p === "string" ? p : p.title;
           const bullets = typeof p === "string" ? [] : p.bullets ?? [];
+          const scores = typeof p === "string" ? [] : p.scores ?? [];
           return (
             <AccordionCard
               key={i}
               itemKey={i}
               collapsible={bullets.length > 0}
               header={
-                <span className="flex items-baseline gap-2.5">
-                  <Chip label={badge} tone={false} />
-                  <span className="text-[1.02rem]">{title}</span>
-                </span>
+                <>
+                  <span className="flex items-baseline gap-2.5">
+                    {badge && (
+                      <span className="max-sm:hidden">
+                        <Chip label={badge} tone={false} />
+                      </span>
+                    )}
+                    <span className="text-[1.05rem] font-bold t-card-title">
+                      <Bold text={title} />
+                    </span>
+                  </span>
+                  {typeof p !== "string" && p.date && (
+                    <span className="font-mono t-meta-font text-[13px] opacity-75">{ym(p.date)}</span>
+                  )}
+                  {scores.length > 0 && <Scores items={scores} className="sm:hidden" />}
+                </>
               }
+              right={scores.length > 0 ? <Scores items={scores} className="max-sm:hidden" /> : null}
             >
               {bullets.length > 0 && <Bullets items={bullets} />}
             </AccordionCard>
@@ -343,7 +371,7 @@ export function TestScores() {
   return (
     <>
       <SectionHead name="scores.dat" />
-      <DropList items={data.testScores} badge="EXAM" />
+      <DropList items={data.testScores} />
       <Eof />
     </>
   );
@@ -487,11 +515,11 @@ function Row({
   external?: boolean;
 }) {
   return (
-    <div className="flex gap-2 py-1 text-[13px]">
+    <div className="flex items-center gap-2 py-0.5 text-[13px]">
       <span className="inline-flex min-w-[92px] items-center gap-1.5 font-mono text-[11px] uppercase text-accent2">
         <Icon name={icon} /> {k}
       </span>
-      <a href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
+      <a className="min-w-0 py-1 [overflow-wrap:anywhere]" href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
         {label}
       </a>
     </div>

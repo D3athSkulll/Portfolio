@@ -109,7 +109,7 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
 - Lists sort newest first; entries without `to` come first.
 - `type` (string or array) sets project categories. `"Collaboration"` moves a project to `/collaborations`.
 - `tags` drive the filters on `/experience`.
-- `positions`, `testScores`, `likes` take a string or `{ title, bullets[] }`.
+- `positions`, `testScores`, `likes` take a string or `{ title, date?, scores?, bullets[] }` (`date` is "YYYY-MM").
 - Skill groups have `roles`; filter buttons are `SKILL_ROLES` in `pages.tsx`; the "Rust" group is hidden
   until that filter is picked.
 - Link `icon` values: github, gitlab, linkedin, envelope, mail, phone, globe, code, google-drive.
@@ -225,6 +225,15 @@ README.md        how to edit
 (beside MENU on phones). Wording is `text.blog` / `text.blogHint` in each `theme.ts` (the owner rewords these);
 looks are `.t-blog` in each `theme.css`, shared shape in `index.css`. SPACE draws it as a "downlink key" (dish tile,
 title, `▸`, fills amber on hover).
+
+**Cards on phones** (<640px): `rightAsInfo` on `AccordionCard` hides the category pills behind an (i) button, which
+opens a popover with the pills stacked. The (i) and the arrow are positioned absolutely, so only the title leaves room
+for them. Date, location and links each get their own line (`EntryHeader` in `pages.tsx`).
+
+**Test scores / POR**: `testScores` and `positions` items in `profile.json` take `date`, `scores[]` of `{value,label}` (big
+scoreboard numbers right of the title, under it on phones; the owner dislikes pills here) and `bullets[]`; `**text**` in a title or bullet is bold (`Bold` in `Accordion.tsx`). LinkedIn cannot be read by tools.
+Test score bullets are the owner's LinkedIn text word for word, by their choice: do not tidy or drop lines. After a change to
+`model.rs`, rebuild and restart the server on 8080, because an old binary drops new fields from `/api/profile`.
 
 **Home screen** (all themes, all screen sizes): MENU turns the content window into a grid of app icons, one per
 route (`HomeScreen` in `components/Menu.tsx`, state in `Layout.tsx`). The button is MENU on phones and tablets and

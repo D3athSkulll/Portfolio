@@ -63,12 +63,15 @@ for (const key of ["experience", "projects"]) {
 ok(isArr(data.achievements) && data.achievements.every(isStr), "achievements must be an array of strings");
 const isDropItem = (p) =>
   isStr(p) ||
-  (p && isStr(p.title) && (p.bullets === undefined || (isArr(p.bullets) && p.bullets.every(isStr))));
+  (p && isStr(p.title) &&
+    (p.date === undefined || /^\d{4}-\d{2}$/.test(p.date)) &&
+    (p.bullets === undefined || (isArr(p.bullets) && p.bullets.every(isStr))) &&
+    (p.scores === undefined || (isArr(p.scores) && p.scores.every((s) => s && isStr(s.value) && isStr(s.label)))));
 for (const key of ["positions", "testScores", "likes"]) {
   if (key !== "positions" && data[key] === undefined) continue; // optional
   ok(
     isArr(data[key]) && data[key].every(isDropItem),
-    `${key} must be an array of strings or { title, bullets[] } objects`,
+    `${key} must be an array of strings or { title, date?, scores[]?: { value, label }, bullets[]? } objects`,
   );
 }
 

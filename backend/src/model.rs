@@ -117,6 +117,15 @@ pub struct Entry {
     pub bullets: Vec<String>,
 }
 
+/// One result: a big value with a small label, e.g. 884 / "All India Rank".
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+#[cfg_attr(test, ts(export, export_to = "profile.gen.ts"))]
+pub struct Score {
+    pub value: String,
+    pub label: String,
+}
+
 /// A position of responsibility. Either a plain one-liner or an entry with
 /// extra bullet points shown in a dropdown.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -126,6 +135,13 @@ pub struct Entry {
 pub enum Position {
     Detailed {
         title: String,
+        /// "YYYY-MM", shown under the title.
+        #[serde(default)]
+        date: Option<String>,
+        /// Shown large beside the title (used by `testScores`).
+        #[serde(default)]
+        scores: Vec<Score>,
+        /// `**text**` is shown in bold.
         #[serde(default)]
         bullets: Vec<String>,
     },

@@ -323,33 +323,33 @@
     {
       "title": "Core Team Lead, Alumni Meet 2026, ABV-IIITM Gwalior.",
       "bullets": [
-        "Coordinated a cross-functional team of 80+ juniors for handling and successfully organizing the multi day event for 50+ Attending Alumni.",
-        "Managed the alumni directory and website, making 4500+ alumni records publicly accessible with improved search and update functionality."
+        "Coordinated a cross-functional team of **80+ juniors** for handling and successfully organizing the multi day event for **50+ Attending Alumni**.",
+        "Managed the alumni directory and website, making **4500+ alumni records** publicly accessible with improved search and update functionality."
       ]
     },
     {
       "title": "Executive, Student Activity Council 2025 (Technical), at ABV-IIITM Gwalior.",
       "bullets": [
-        "Aurora 2024 — Content & Client Relations Team",
-        "Infotsav 2024 — Design Team & Core Team",
-        "National Space Day 2024 — Organized an inter-school quiz for school students",
-        "Alumni Meet 2025 — Core Team",
-        "INSPECT 2024 — Core Team",
-        "Ganesh Chaturthi 2025 — Core Team",
-        "Twaran Inter-IIIT Sports Meet 2025 — Design & Hospitality Teams",
-        "Alumni Meet 2026 — Core Team Lead",
-        "Infotsav 2025 — Design Lead"
+        "**Aurora 2024** — Content & Client Relations Team",
+        "**Infotsav 2024** — Design Team & Core Team",
+        "**National Space Day 2024** — Organized an inter-school quiz for school students",
+        "**Alumni Meet 2025** — Core Team",
+        "**INSPECT 2024** — Core Team",
+        "**Ganesh Chaturthi 2025** — Core Team",
+        "**Twaran Inter-IIIT Sports Meet 2025** — Design & Hospitality Teams",
+        "**Alumni Meet 2026** — Core Team Lead",
+        "**Infotsav 2025** — Design Lead"
       ]
     },
     {
       "title": "Technical and Design Lead, IEEE Student Branch, ABV-IIITM Gwalior.",
       "bullets": [
-        "Handled Design and Core Team responsibilities across 15+ workshops, events, and flagship conferences",
-        "Garba Night 2024 & 2025 — Annual cultural nights with 300+ attendees.",
-        "Battlezone 3.0 & 4.0 — Annual national-level esports event with 300+ participating teams.",
-        "IEEE IATMSI 2025 — International conference with 200+ research delegates.",
-        "IEEE MP Section Student & Leadership Congress 2024 — Annual conference with 50+ IEEE representatives.",
-        "HACKSAGON 2025 — National-level hackathon with 550+ participants."
+        "Handled Design and Core Team responsibilities across **15+ workshops**, events, and flagship conferences",
+        "**Garba Night 2024 & 2025** — Annual cultural nights with **300+ attendees**.",
+        "**Battlezone 3.0 & 4.0** — Annual national-level esports event with **300+ participating teams**.",
+        "**IEEE IATMSI 2025** — International conference with **200+ research delegates**.",
+        "**IEEE MP Section Student & Leadership Congress 2024** — Annual conference with **50+ IEEE representatives**.",
+        "**HACKSAGON 2025** — National-level hackathon with **550+ participants**."
       ]
     },
     "Facilitated a 2-day workshop on Web Basics - JS for 50+ students at ABV-IIITM Gwalior.",
@@ -357,28 +357,114 @@
   ],
   "testScores": [
     {
-      "title": "JEE Main 2023",
+      "title": "BITSAT 2023",
+      "date": "2023-06",
+      "scores": [
+        { "value": "276", "label": "out of 390" }
+      ],
       "bullets": [
-        "All India Rank: 16989",
-        "Percentile: 98.54"
-      ]
-    },
-    {
-      "title": "JEE Advanced 2023",
-      "bullets": [
-        "All India Rank: 20785"
+        "Gave this exam for spending my years ahead in an **Oasis**. But my parents and I had a heart attack with the fees and ROI."
       ]
     },
     {
       "title": "IISER IAT 2023",
+      "date": "2023-06",
+      "scores": [
+        { "value": "884", "label": "All India Rank" }
+      ],
       "bullets": [
-        "All India Rank: 884"
+        "Got what I wanted but research is not valued in India. Specially among old fashioned parents.",
+        "Also helped a **PWD student** qualify the exam by providing him answers."
       ]
     },
     {
-      "title": "BITSAT 2023",
+      "title": "JEE Advanced 2023",
+      "date": "2023-06",
+      "scores": [
+        { "value": "20785", "label": "All India Rank" }
+      ],
       "bullets": [
-        "Score: 276/390"
+        "Scored **95/360**, could have scored around 140 that year.",
+        "Wished to appear again and improve for pursuing **Aerospace**.",
+        "Was denied the right to appear again. Loved **Physics and Chemistry** During This Phase.",
+        "**Rockets!!!!**"
+      ]
+    },
+    {
+      "title": "MHT-CET 2023",
+      "date": "2023-05",
+      "scores": [
+        { "value": "98.2", "label": "Percentile" }
+      ],
+      "bullets": [
+        "Gave this one with flow while preparing for other exams."
+      ]
+    },
+    {
+      "title": "JEE Mains 2023",
+      "date": "2023-04",
+      "scores": [
+        { "value": "16989", "label": "All India Rank" },
+        { "value": "98.54", "label": "Percentile" }
+      ],
+      "bullets": [
+        "Achieved **98.54 Percentile** in April 2023 (Among **top 1.5%** candidates).",
+        "Scored around **178/300** in April 2023."
+      ]
+    },
+    {
+      "title": "12th HSC",
+      "date": "2023-03",
+      "scores": [
+        { "value": "86%", "label": "Overall" }
+      ],
+      "bullets": [
+        "Appeared for **PCM + CS** from Maharashtra HSC board.",
+        "Scored **190/200 in CS** and relevant scores in PCM."
+      ]
+    },
+    {
+      "title": "NDA Stage 1",
+      "date": "2023-03",
+      "scores": [
+        { "value": "Under 3000", "label": "All India Rank" }
+      ],
+      "bullets": [
+        "Appeared and **qualified for stage 1 twice**."
+      ]
+    },
+    {
+      "title": "IAPT NSE 2022 - INAO, INChO, INPhO",
+      "date": "2022-11",
+      "scores": [
+        { "value": "62", "label": "Astronomy" },
+        { "value": "62", "label": "Chemistry" },
+        { "value": "30", "label": "Physics" }
+      ],
+      "bullets": [
+        "Appeared for **Stage 1 of IAPT Olympiads** for Astronomy, Chemistry and Physics."
+      ]
+    },
+    {
+      "title": "KVPY SA 2022",
+      "date": "2022-05",
+      "scores": [
+        { "value": "43.75", "label": "out of 100" }
+      ],
+      "bullets": [
+        "Final merit cutoff was **51.00/100.00**.",
+        "Achieved **highest score** among all people who appeared from my coaching."
+      ]
+    },
+    {
+      "title": "10th ICSE Board",
+      "date": "2021-04",
+      "scores": [
+        { "value": "98.2%", "label": "Overall" }
+      ],
+      "bullets": [
+        "Appeared for ICSE Board in 2021 for completing Secondary School from **Podar International School (ICSE), Aurangabad**.",
+        "Was **second topper in School** and also was featured on the newspaper for ICSE results."
       ]
     }
   ],

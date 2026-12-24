@@ -30,7 +30,19 @@ export type Person = { name: string, role: string, location: string, summary: st
  * A position of responsibility. Either a plain one-liner or an entry with
  * extra bullet points shown in a dropdown.
  */
-export type Position = { title: string, bullets: Array<string>, } | string;
+export type Position = { title: string, 
+/**
+ * "YYYY-MM", shown under the title.
+ */
+date: string | null, 
+/**
+ * Shown large beside the title (used by `testScores`).
+ */
+scores: Array<Score>, 
+/**
+ * `**text**` is shown in bold.
+ */
+bullets: Array<string>, } | string;
 
 export type Profile = { meta: Meta, profile: Person, education: Array<Education>, experience: Array<Entry>, projects: Array<Entry>, achievements: Array<string>, positions: Array<Position>, testScores: Array<Position>, likes: Array<Position>, skills: Array<SkillGroup>, designs: Array<Design>, resume: Resume, };
 
@@ -41,6 +53,11 @@ export type ResumeVariant = {
  * Short role key, e.g. "SDE" / "Embedded".
  */
 role: string, label: string, href: string, };
+
+/**
+ * One result: a big value with a small label, e.g. 884 / "All India Rank".
+ */
+export type Score = { value: string, label: string, };
 
 export type SkillGroup = { category: string, 
 /**

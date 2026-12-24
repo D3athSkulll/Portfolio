@@ -86,8 +86,9 @@ export function AccordionCard({
         className={`flex w-full flex-wrap items-start justify-between gap-x-3 gap-y-2 px-3.5 py-3 text-left disabled:cursor-default ${hasInfo ? "max-sm:flex-nowrap" : ""}`}
       >
         {/* the pills drop under the text when the card is too narrow to hold both */}
-        <span className={`flex min-w-[min(100%,13rem)] flex-1 flex-col gap-1 [overflow-wrap:anywhere] ${hasInfo ? "max-sm:min-w-0 max-sm:[&>:first-child]:mr-11" : ""}`}>{header}</span>
-        <span className="ml-auto flex shrink-0 items-center gap-2">
+        <span className={`flex min-w-[min(100%,13rem)] flex-1 flex-col gap-1 [overflow-wrap:anywhere] ${hasInfo ? "max-sm:min-w-0 max-sm:[&>:first-child]:mr-[4.25rem]" : ""}`}>{header}</span>
+        {/* lifted out of the row on phones, so only the title makes room for it */}
+        <span className={`ml-auto flex shrink-0 items-center gap-2 ${hasInfo ? "max-sm:absolute max-sm:right-3.5 max-sm:top-[1.125rem]" : ""}`}>
           {right && <span className={hasInfo ? "max-sm:hidden" : undefined}>{right}</span>}
           {canToggle && (
             <ChevronDown
@@ -127,6 +128,15 @@ export function AccordionCard({
   );
 }
 
+/** Text where `**this**` is bold. */
+export function Bold({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong key={i} className="font-extrabold t-strong">{part}</strong> : part))}
+    </>
+  );
+}
+
 /** Bulleted list used inside card bodies — ⚡ markers in the retro theme. */
 export function Bullets({ items }: { items: string[] }) {
   const { def } = useTheme();
@@ -137,7 +147,7 @@ export function Bullets({ items }: { items: string[] }) {
           <span className="shrink-0 select-none text-accent2 t-bullet ">
             {def.bullet}
           </span>
-          <span>{b}</span>
+          <span className="min-w-0"><Bold text={b} /></span>
         </li>
       ))}
     </ul>

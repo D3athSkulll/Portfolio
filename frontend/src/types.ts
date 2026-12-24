@@ -11,6 +11,7 @@ export type {
   Education,
   SkillGroup,
   Position,
+  Score,
   Design,
   Resume,
   ResumeVariant,
