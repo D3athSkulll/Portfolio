@@ -35,17 +35,23 @@ In real life these are hundreds of kilometres apart. On your desk they are a few
 
 ## The road through this part
 
-| Chapter | What you do | What you learn |
-|---|---|---|
-| [B1. Getting the Code](./02.1-getting-the-code.md) | Clone the repository | Why one project is many repositories |
-| [B2. Building It](./02.2-building-it.md) | Compile everything | Who decides what goes on the spacecraft |
-| [B3. It's Alive](./02.3-booting-cfs.md) | Boot it | How to read what it tells you |
-| [B3.1. Who Calls Whom](./02.3.1-following-the-boot.md) | Follow the boot in the source | How to find your way in a large codebase |
-| [B4. Saying Hello From the Ground](./02.4-commands-and-telemetry.md) | Send commands, receive telemetry | What the bytes mean |
-| [B4.1. Freeze Frame](./02.4.1-follow-one-command.md) | Pause a command with gdb | How it crosses from app to app |
-| [B5. Meet the Neighbours](./02.5-meet-the-neighbours.md) | Read an app | The shape your own app will have |
-| [B6. Poking a Running System](./02.6-poking-a-running-system.md) | Mute, reload, stop, restart | What operators can do in flight |
-| [B7. Trust, but Test](./02.7-unit-tests-and-coverage.md) | Run the tests | How to know what was never run |
+Each chapter answers one question, and the answer is what the next chapter needs.
+
+| Chapter | The question it answers |
+|---|---|
+| [B1. Getting the Code](./02.1-getting-the-code.md) | What exactly is "cFS", when it's 25 repositories? |
+| [B2. Building It](./02.2-building-it.md) | How does source become a spacecraft's worth of programs, and who decides what goes in? |
+| [B3. It's Alive](./02.3-booting-cfs.md) | What is it saying when it starts, and how do you tell trouble from noise? |
+| [B3.1. Who Calls Whom](./02.3.1-following-the-boot.md) | Which line of C printed that, and how do you find it in a large codebase? |
+| [B4. Saying Hello From the Ground](./02.4-commands-and-telemetry.md) | How do you give it an order, and how does it answer? What do the bytes mean? |
+| [B4.1. Freeze Frame](./02.4.1-follow-one-command.md) | What happens to a command between leaving your terminal and being obeyed? |
+| [B5. Meet the Neighbours](./02.5-meet-the-neighbours.md) | What does a real app look like inside? (Yours will look the same.) |
+| [B6. Poking a Running System](./02.6-poking-a-running-system.md) | What can operators change while it flies, without a restart? |
+| [B7. Trust, but Test](./02.7-unit-tests-and-coverage.md) | How do you know what works, and what was never even run? |
+
+![cmdUtil sends commands to CI_LAB on port 1234 and TO_LAB sends telemetry to tlm_recv on port 2234](./images/lab-link.svg)
+
+*Where the part ends up: the spacecraft in one terminal, the ground's voice and ears in two others. You'll build this up from B3 to B4.*
 
 ## Tasks and Big Tasks
 
