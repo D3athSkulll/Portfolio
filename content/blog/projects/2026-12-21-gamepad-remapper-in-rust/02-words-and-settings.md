@@ -2,38 +2,47 @@
 title: "2. Words, a Memory and a Settings File"
 ---
 
+The program now has a name, a way to be started and nothing to say. This chapter gives it a vocabulary: what a controller *is*, where its current state lives, and how a person tells the program which real device to read. There is no device, no `unsafe` and no kernel in any of it, so for the first time we can write tests.
 
-Every program like this one has a moment where it stops dealing with the outside world and starts dealing with its own idea of the thing. This chapter is that idea. We are going to write down, in Rust types, what a controller *is*, and a place to remember what it looks like right now. There will be no device, no file and no `unsafe` anywhere in it, and so, for the first time, tests.
-
-## Step 2: buttons, axes and a place to keep them
-
-> **Commit 02: Words And A Memory For The Controller.** [See exactly what this step changes on GitHub](https://github.com/Popocatepetll/gamepad-remapper-rs/commit/c0432c4d8a2d9d76eeca2a935cc5ed5c1b26b8ae).
-
-**Assignment.** In a new file `src/state.rs`:
-
-1. An enum **`Button`** with sixteen members, named by compass direction for the diamond (`North`, `South`, `East`, `West`) and plainly for the rest (`LeftBumper`, `RightBumper`, `LeftStick`, `RightStick`, `Select`, `Start`, `Share`, `Mode`, and four paddles `L4`, `R4`, `L5`, `R5`).
-2. An enum **`Axis`**: the four thumb directions, two triggers (`Lt`, `Rt`), the d-pad's two axes, the gyro's `YawDiff` and `PitchDiff`, and `AccelY`.
-3. A function that **stretches a number from one scale to another**.
-4. A struct **`ControllerState`** that remembers which buttons are down and what each axis says.
-
-### Why compass names
+## Why compass names
 
 An Xbox pad has A, B, X, Y. A PlayStation pad has cross, circle, square, triangle, in the same four places. A Nintendo pad has B, A, Y, X in the same four places *but with the letters moved*. If you call a button "A", you have to decide whose A. So the vocabulary here uses *where the button is*: **south** is the one at the bottom. That is also the name the Linux kernel uses (`BTN_SOUTH`), which turns out to matter a great deal in [chapter 7](./07-a-window-to-watch-it.md).
 
-### The scale problem
+## The scale problem
 
 Devices disagree about numbers. A trigger is 0 to 255 on one pad and 0 to 1023 on the next. A stick runs from -32768 to 32767 on one pad and from 0 to 255 on another, with the middle at 128. If everything in the program used the device's own numbers, every place that touched an axis would need to know which device it was. So we pick **one scale for each kind of axis** and convert once, on the way in. For the sticks it is -32767 to 32767, for the triggers 0 to 32767, for the d-pad -1 to 1.
 
-That makes the stretching function the heart of this chapter. Write the tests first. This is a rule I would like you to keep all the way to the end:
+That makes the stretching function the heart of this chapter. Its formula is `(value - src.min) * dst_span / src_span + dst.min`. Two things follow from it:
+
+- The sums must be done in `i64`. `i32::MAX * 32767` does not fit in an `i32`, and in a debug build Rust would stop the program there.
+- A source range that runs *backwards* (`1023` down to `-1023`) makes `src_span` negative, and the answer comes out flipped. That costs nothing, and it is how a config will invert an axis later.
+
+## A memory for the controller
+
+Two decisions before you write the memory:
+
+- **Buttons** are on or off. Sixteen of them fit in a single `u32`, one bit each. `1 << (button as u32)` is the bit for a button, because a fieldless enum casts to its position.
+- **Axes** are numbers, so an array of `i32`, indexed the same way.
+
+A device will tell the state about things that happened, so the state needs one way in, an enum named `Action`: either an axis has a value, or a button went down or up. And there is one rule to get right, which the second group of tests below pins down. A stick says "I am *here*", so the newest value wins. A gyroscope says "I turned *this much since last time*", so two reports between two ticks must be **added**, or a quick flick that arrives as two events turns half as far as it should. Once the movement has been reported to the game it must be forgotten (`clear_motion`), or the camera would keep spinning at the same speed for ever.
+
+### Assignment 2: Words And A Memory For The Controller
+
+Here is the assignment:
+
+- Create `src/state.rs` and declare it in `main.rs` with `mod state;`.
+- Add an enum `Button` with sixteen members: `North`, `South`, `East`, `West` for the diamond, then `LeftBumper`, `RightBumper`, `LeftStick`, `RightStick`, `Select`, `Start`, `Share`, `Mode`, and four paddles `L4`, `R4`, `L5`, `R5`. Give it a constant `Button::ALL` that lists them.
+- Add an enum `Axis`: `LeftThumbX`, `LeftThumbY`, `RightThumbX`, `RightThumbY`, `Lt`, `Rt`, `DpadX`, `DpadY`, `YawDiff`, `PitchDiff`, `AccelY`. Give it `Axis::ALL` and a method `canonical_range()` that returns -32767 to 32767 for the sticks, the gyro and the accelerometer, 0 to 32767 for the triggers and -1 to 1 for the d-pad.
+- Add `struct AxisRange { min, max }` and `AxisRange::remap(value, src, dst) -> i32`.
+- Add `enum Dir { Down, Up }` and `enum Action { Analog { axis, value }, Digital { button, dir } }`.
+- Add `struct ControllerState` with `new()`, `push_action()`, `set_button()`, `is_pressed()`, `axis()` and `clear_motion()`.
+- In `ControllerState::new()` start the accelerometer's y axis at one eighth of the way down the scale (`-(i16::MAX / 8)`): a pad lying on a table feels one G pulling down on a sensor that reads up to eight.
+- Write the tests below first, and make them pass.
+- Hint: do not use a wildcard `_ =>` arm when you `match` on `Button` or `Axis`. The compiler then tells you every place that needs a new member.
+
+These are the tests for the stretching function. Each one is short on purpose:
 
 ```rust src/state.rs
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const BYTE: AxisRange = AxisRange::new(0, 255);
-    const TRIGGER: AxisRange = AxisRange::new(0, 32767);
-
     #[test]
     fn same_range_changes_nothing() {
         assert_eq!(AxisRange::remap(123, BYTE, BYTE), 123);
@@ -46,8 +55,14 @@ mod tests {
     }
 
     #[test]
+    fn middle_lands_in_the_middle() {
+        let stick = AxisRange::new(-32768, 32767);
+        let centred = AxisRange::remap(0, stick, Axis::LeftThumbX.canonical_range());
+        assert!(centred.abs() <= 1, "centre drifted to {centred}");
+    }
+
+    #[test]
     fn a_backwards_source_flips_the_axis() {
-        // The gyro mouse in the example config is declared as 1023 down to -1023.
         let mouse = AxisRange::new(1023, -1023);
         let canon = Axis::YawDiff.canonical_range();
         assert_eq!(AxisRange::remap(1023, mouse, canon), -32767);
@@ -59,26 +74,89 @@ mod tests {
         let wide = AxisRange::new(i32::MIN, i32::MAX);
         let _ = AxisRange::remap(i32::MAX, wide, TRIGGER);
     }
-}
 ```
 
-Make them pass. **Hints:** the formula is `(value - src.min) * dst_span / src_span + dst.min`. The last test is the reason the function takes `i32` and does its sums in `i64`: `i32::MAX * 32767` does not fit in an `i32`, and in a debug build Rust would stop the program there. The third test is not strange cleverness, it is free: if the source range runs backwards, `src_span` is negative and the answer comes out flipped. That is how a config will invert an axis later.
+The third is not clever, it is free: it is the backwards range from above, written as a test. The last is the reason for `i64`.
 
-<details>
-<summary>Solution</summary>
+And these are for the memory:
 
 ```rust src/state.rs
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct AxisRange {
-    pub min: i32,
-    pub max: i32,
-}
+    #[test]
+    fn buttons_go_down_and_up() {
+        let mut state = ControllerState::new();
+        state.set_button(Button::South, Dir::Down);
+        state.set_button(Button::R5, Dir::Down);
+        assert!(state.is_pressed(Button::South) && state.is_pressed(Button::R5));
+        assert!(!state.is_pressed(Button::North));
 
+        state.set_button(Button::South, Dir::Up);
+        assert!(!state.is_pressed(Button::South));
+        assert!(state.is_pressed(Button::R5));
+    }
+
+    #[test]
+    fn positions_replace_but_motion_adds_up() {
+        let mut state = ControllerState::new();
+        state.push_action(Action::Analog { axis: Axis::LeftThumbX, value: 10 });
+        state.push_action(Action::Analog { axis: Axis::LeftThumbX, value: 20 });
+        assert_eq!(state.axis(Axis::LeftThumbX), 20);
+
+        state.push_action(Action::Analog { axis: Axis::YawDiff, value: 10 });
+        state.push_action(Action::Analog { axis: Axis::YawDiff, value: 20 });
+        assert_eq!(state.axis(Axis::YawDiff), 30);
+
+        state.clear_motion();
+        assert_eq!(state.axis(Axis::YawDiff), 0);
+    }
+
+    #[test]
+    fn gravity_starts_pointing_down() {
+        assert!(ControllerState::new().axis(Axis::AccelY) < 0);
+    }
+```
+
+### Check your work
+
+```bash
+cargo test
+```
+
+```text
+running 8 tests
+test state::tests::big_values_do_not_overflow ... ok
+test state::tests::buttons_go_down_and_up ... ok
+test state::tests::a_backwards_source_flips_the_axis ... ok
+test state::tests::gravity_starts_pointing_down ... ok
+test state::tests::ends_land_on_ends ... ok
+test state::tests::middle_lands_in_the_middle ... ok
+test state::tests::positions_replace_but_motion_adds_up ... ok
+test state::tests::same_range_changes_nothing ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+```
+
+The order of the lines is not fixed: tests run in parallel. Commit it as `02 Words And A Memory For The Controller`. (The screenshot in [chapter 9](./09-looking-back.md) shows the full list at the end of the project, 61 tests.)
+
+<div class="step-links">
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ad3df3e0145b1bbb2f41ee9d5bf42ad5b2ee3f95">Code review: 02 Words And A Memory For The Controller</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ad3df3e0145b1bbb2f41ee9d5bf42ad5b2ee3f95.patch">Patch for step 2</a>
+</div>
+
+### Code review
+
+The stretching function. Integer division in Rust truncates toward zero, which is what we want, and the final `as i32` cannot lose anything, because the answer lies within `dst` for any `value` within `src`:
+
+```rust src/state.rs
 impl AxisRange {
     pub const fn new(min: i32, max: i32) -> Self {
         AxisRange { min, max }
     }
 
+    /// Stretch `value` from the scale `src` onto the scale `dst`.
+    ///
+    /// The maths is done in `i64` because `value * span` easily goes past what
+    /// an `i32` can hold. If `src` runs backwards (`min` larger than `max`) the
+    /// answer is flipped, which is how a config can invert an axis.
     pub fn remap(value: i32, src: AxisRange, dst: AxisRange) -> i32 {
         if src == dst {
             return value;
@@ -91,129 +169,104 @@ impl AxisRange {
 }
 ```
 
-Integer division in Rust truncates toward zero, which is what we want. `as i32` at the end cannot lose anything here, because the answer lies within `dst` for any `value` within `src`.
-
-</details>
-
-A second thing in the tests deserves a second look: `Axis::YawDiff.canonical_range()`. Each axis knows its own scale:
+Each axis knows its own scale. The compiler checks that the `match` covers every axis, so if you add a twelfth one and forget its range, the build fails. That is the real reason to use an enum here instead of strings:
 
 ```rust src/state.rs
-pub fn canonical_range(self) -> AxisRange {
-    match self {
-        Axis::LeftThumbX | Axis::LeftThumbY | Axis::RightThumbX | Axis::RightThumbY
-        | Axis::YawDiff | Axis::PitchDiff | Axis::AccelY => AxisRange::new(-32767, 32767),
-        Axis::Lt | Axis::Rt => AxisRange::new(0, 32767),
-        Axis::DpadX | Axis::DpadY => AxisRange::new(-1, 1),
+    /// The scale every axis is converted to while it travels through the
+    /// program. Real devices disagree wildly (a trigger is 0..255 on one pad
+    /// and 0..1023 on another), so each reading is stretched to this scale on
+    /// the way in and to the output device's scale on the way out.
+    pub fn canonical_range(self) -> AxisRange {
+        match self {
+            Axis::LeftThumbX
+            | Axis::LeftThumbY
+            | Axis::RightThumbX
+            | Axis::RightThumbY
+            | Axis::YawDiff
+            | Axis::PitchDiff
+            | Axis::AccelY => AxisRange::new(-32767, 32767),
+            Axis::Lt | Axis::Rt => AxisRange::new(0, 32767),
+            Axis::DpadX | Axis::DpadY => AxisRange::new(-1, 1),
+        }
+    }
+```
+
+The memory, and the one rule that matters: the gyro adds up, everything else replaces.
+
+```rust src/state.rs
+impl ControllerState {
+    pub fn new() -> Self {
+        let mut axes = [0; Axis::ALL.len()];
+        axes[Axis::AccelY as usize] = -(i32::from(i16::MAX) / 8);
+        ControllerState { buttons: 0, axes }
+    }
+
+    pub fn push_action(&mut self, action: Action) {
+        match action {
+            Action::Digital { button, dir } => self.set_button(button, dir),
+            Action::Analog { axis, value } => match axis {
+                Axis::YawDiff | Axis::PitchDiff => self.axes[axis as usize] += value,
+                _ => self.axes[axis as usize] = value,
+            },
+        }
+    }
+
+    pub fn set_button(&mut self, button: Button, dir: Dir) {
+        let bit = 1 << (button as u32);
+        match dir {
+            Dir::Down => self.buttons |= bit,
+            Dir::Up => self.buttons &= !bit,
+        }
+    }
+
+    pub fn is_pressed(&self, button: Button) -> bool {
+        self.buttons & (1 << (button as u32)) != 0
+    }
+
+    pub fn axis(&self, axis: Axis) -> i32 {
+        self.axes[axis as usize]
+    }
+
+    pub fn set_axis(&mut self, axis: Axis, value: i32) {
+        self.axes[axis as usize] = value;
+    }
+
+    /// Forget the movement that has just been reported. Without this the
+    /// camera would keep turning at the same speed forever.
+    pub fn clear_motion(&mut self) {
+        self.axes[Axis::YawDiff as usize] = 0;
+        self.axes[Axis::PitchDiff as usize] = 0;
     }
 }
 ```
-
-The compiler checks that the `match` covers every axis. If you add a twelfth one later and forget its range, the build fails. That is the real reason to use an enum here instead of strings.
-
-## A memory for the controller
-
-Now the place to remember. Two decisions to make before you write it:
-
-- **Buttons** are on or off. Sixteen of them fit in a single `u32`, one bit each. `1 << (button as u32)` is the bit for a button, because a fieldless enum casts to its position.
-- **Axes** are numbers, so `[i32; 11]`, indexed the same way.
-
-A device will tell the state about things happening, so the state needs one way in. Make it an enum:
-
-```rust src/state.rs
-pub enum Action {
-    Analog { axis: Axis, value: i32 },
-    Digital { button: Button, dir: Dir },
-}
-```
-
-and a method `push_action(&mut self, Action)`. Write the second test before you write the method:
-
-```rust src/state.rs
-#[test]
-fn positions_replace_but_motion_adds_up() {
-    let mut state = ControllerState::new();
-    state.push_action(Action::Analog { axis: Axis::LeftThumbX, value: 10 });
-    state.push_action(Action::Analog { axis: Axis::LeftThumbX, value: 20 });
-    assert_eq!(state.axis(Axis::LeftThumbX), 20);
-
-    state.push_action(Action::Analog { axis: Axis::YawDiff, value: 10 });
-    state.push_action(Action::Analog { axis: Axis::YawDiff, value: 20 });
-    assert_eq!(state.axis(Axis::YawDiff), 30);
-
-    state.clear_motion();
-    assert_eq!(state.axis(Axis::YawDiff), 0);
-}
-```
-
-This test says something that is easy to miss. A stick says "I am *here*", so the newest value wins. A gyroscope says "I turned *this much since last time*", so two reports between two ticks must be **added**, or a quick flick that arrives as two events turns half as far as it should. And once we have reported the movement to the game, it has to be forgotten (`clear_motion`), or the camera would keep spinning at the same speed forever.
-
-<details>
-<summary>Solution</summary>
-
-```rust src/state.rs
-pub fn push_action(&mut self, action: Action) {
-    match action {
-        Action::Digital { button, dir } => self.set_button(button, dir),
-        Action::Analog { axis, value } => match axis {
-            Axis::YawDiff | Axis::PitchDiff => self.axes[axis as usize] += value,
-            _ => self.axes[axis as usize] = value,
-        },
-    }
-}
-
-pub fn set_button(&mut self, button: Button, dir: Dir) {
-    let bit = 1 << (button as u32);
-    match dir {
-        Dir::Down => self.buttons |= bit,
-        Dir::Up => self.buttons &= !bit,
-    }
-}
-```
-
-The constructor does one more thing worth a comment: the accelerometer's y starts at `-(i16::MAX / 8)`, one G pulling down on a sensor with a range of eight. A pad lying on a table feels gravity, and a game that sees zero on all three accelerometer axes may decide the pad is falling.
-
-</details>
 
 ### Task: a seventeenth button
 
-Add a button `Touchpad` and see which places the compiler makes you visit. Do not run the program, only `cargo build`.
+Add a button `Touchpad` to `Button` and run `cargo build`. Predict first: how many places does the compiler make you visit, now, and in the finished program of chapter 8?
 
 <details>
 <summary>Solution</summary>
 
-Only `Button::ALL`, if you wrote one (the array length is part of its type, so the compiler also complains if it does not have 17 entries). Later chapters will add two more places: the table that says which bit of the report a button owns, and its label in the window. Each time, a `match` with no wildcard arm is what points you to it. Keep `match` free of `_ =>` arms when you are matching an enum you own.
+**Now: none.** The build succeeds, because nothing matches on `Button` yet, and `Button::ALL` has a fixed length of 16, so the new member is silently missing from it. That is the trap of a hand-written list. In the finished program the same change stops the build in two places, both `match` expressions with no wildcard arm: `button_bit` in `src/sinput.rs` (which bit of the report the button owns) and `label` in `src/state.rs` (its name in the window). Keeping `match` free of `_ =>` arms on an enum you own is what turns "I forgot" into a compiler error. `ALL` is the one place the compiler cannot protect, so it deserves a test that its length equals the number of variants.
 
 </details>
-
-### Try it
-
-```bash
-cargo test
-```
-
-You should see eight tests pass. (The screenshot in [chapter 9](./09-looking-back.md) shows the full list at the end of the project, 61 of them.)
-
-Commit as `02 Words And A Memory For The Controller`.
-
 
 ### Halfway: in brief
 
 - Convert every axis to **one scale on the way in**, so the rest of the program never has to know whose pad it is.
 - Do the sums in `i64`; a backwards range flips an axis for free.
-- Positions replace, motion adds, and motion is forgotten once reported.
+- Positions replace, motion adds up, and motion is forgotten once reported.
 - Compass names say *where* a button is, not whose logo is on it.
 
 ---
 
 ## Reading the settings
 
-> **Commit 03: Reading The Settings File.** [See exactly what this step changes on GitHub](https://github.com/Popocatepetll/gamepad-remapper-rs/commit/73aa6bf876c43960314241a628d57b99029a6ced).
-
-The program needs to be told which device to read, and what each of its buttons and axes should become. That is a settings file, and this chapter teaches the program to read one, with three small problems hiding in it: the kernel's names, files that people type by hand, and working out what the finished controller can do.
+The memory is ready. Now the program needs to be told which devices to read, and what each of their buttons and axes should become. That is a settings file, and it hides three small problems: the kernel's names, files that people type by hand, and working out what the finished controller can do.
 
 ### What the file looks like
 
-This is the shape of a config, in the form it has for the pad on my desk (shortened). At this step the repository carries one full example, `configs/gamesir.json`, a pad with paddles and a gyro. The Xbox-style file for the Kreo pad arrives in chapter 4, once we have a real pad to look at.
+At this step the repository carries one full example, `configs/gamesir.json`: a pad with paddles and a gyro, which reaches Linux as three devices (a pad, a keyboard and a mouse). Here is the shape of a config, in the form it has for the pad on my desk (shortened; that file arrives in chapter 4, once we have a real pad to look at):
 
 ```json configs/xbox-style.json
 {
@@ -238,17 +291,17 @@ This is the shape of a config, in the form it has for the pad on my desk (shorte
 }
 ```
 
-The top says what the **virtual** pad claims to be. `inputs` lists the **real** devices to read: where to find each one, and for every key and axis, what it means. `["BTN_SOUTH", "south"]` reads "when this device sends key `BTN_SOUTH`, press our `south` button".
+The top says what the **virtual** pad claims to be. `inputs` lists the **real** devices to read: where to find each one, and for every key and axis, what it means. `["BTN_SOUTH", "south"]` reads: when this device sends key `BTN_SOUTH`, press our `south` button.
 
-Three things have to be done with that text before the program can use it:
+Three jobs follow:
 
-1. Turn `"BTN_SOUTH"` into the number the kernel actually sends.
-2. Turn the JSON into Rust values, and give a good error when someone typed it wrong.
+1. Turn `"BTN_SOUTH"` into the number the kernel sends.
+2. Turn the JSON into Rust values, with an error that names a typo.
 3. Work out what the virtual pad can do, from what the config feeds it.
 
-### Step 3a: the kernel's names
+### The kernel's names
 
-The kernel reports `0x130`. People want to type `BTN_SOUTH`. The only complete list of which is which is a C header file on your disk, with about seven hundred lines like these:
+The kernel reports `0x130`. People want to type `BTN_SOUTH`. The only complete list of which is which is a C header on your disk, `/usr/include/linux/input-event-codes.h`, with about seven hundred lines like these:
 
 ```c /usr/include/linux/input-event-codes.h
 #define BTN_GAMEPAD   0x130
@@ -257,75 +310,180 @@ The kernel reports `0x130`. People want to type `BTN_SOUTH`. The only complete l
 #define KEY_1         2
 ```
 
-We could type the table by hand. We would get it wrong, and miss the keys somebody wants next month. Rust has a better tool for this exact job, a **build script**. A file called `build.rs` next to `Cargo.toml` is compiled and run *before* your crate is compiled, and whatever it writes into the output folder you can include. So: read the header, write a Rust file full of `match` arms, include it.
+Typing that table by hand would be wrong in places and would miss the key somebody wants next month. Rust has a tool for this exact job, a **build script**: a file called `build.rs` next to `Cargo.toml` is compiled and run *before* your crate, and whatever it writes into the output folder you can `include!`. So the script reads the header and writes a Rust file full of `match` arms.
 
-**Assignment.** Write `build.rs` so that it produces three functions, `parse_key(&str) -> Option<u16>`, `parse_abs_axis` and `parse_rel_axis`, from the header at `/usr/include/linux/input-event-codes.h`. Then `src/codes.rs` includes the result and tests it.
+Some things to settle first:
 
-Some things to think about first:
+- **Three functions, not one**, because `ABS_X` and `REL_X` are both 0. A pad's left stick and a mouse's sideways movement have the same code and mean different things, and the function you call says which one you mean.
+- A line is `#define NAME VALUE`. A value is a decimal number, a hex number, or *another name* (`BTN_A`). Resolve names in a loop until nothing new resolves, so that the order of lines in the header does not matter.
+- `cargo:rerun-if-changed=...` lines tell cargo when the script must run again.
+- If the header is missing, the build must stop with a message that says what to install, not with "No such file".
 
-- **Three functions, not one**, because `ABS_X` and `REL_X` are both 0. A pad's left stick and a mouse's sideways movement have the same code and mean different things. Which function you call says which one you mean.
-- A line is `#define NAME VALUE`. A value is a decimal number, a hex number, or *another name* (`BTN_A`). Names can point at names, so resolve in a loop until nothing new resolves. Skip anything fancier, like `(ABS_MAX+1)`.
-- `cargo:rerun-if-changed=...` lines tell cargo when the script needs to run again. Without them it reruns on every build.
-- If the header is missing the build should **stop with a message that says what to install**, not with "No such file".
-
-The test, which you can write before the script exists:
+The tests, which you can write before the script exists:
 
 ```rust src/codes.rs
-#[test]
-fn keeps_axis_kinds_apart() {
-    assert_eq!(parse_abs_axis("ABS_HAT0X"), Some(0x10));
-    assert_eq!(parse_rel_axis("REL_X"), Some(0));
-    // ABS_X and REL_X are both 0, but each must only be found by its own function.
-    assert_eq!(parse_abs_axis("REL_X"), None);
-    assert_eq!(parse_key("ABS_X"), None);
-}
+    #[test]
+    fn finds_buttons_and_their_nicknames() {
+        assert_eq!(parse_key("BTN_SOUTH"), Some(0x130));
+        assert_eq!(parse_key("BTN_A"), Some(0x130));
+        assert_eq!(parse_key("KEY_1"), Some(2));
+    }
+
+    #[test]
+    fn keeps_axis_kinds_apart() {
+        assert_eq!(parse_abs_axis("ABS_HAT0X"), Some(0x10));
+        assert_eq!(parse_rel_axis("REL_X"), Some(0));
+        assert_eq!(parse_abs_axis("REL_X"), None);
+        assert_eq!(parse_key("ABS_X"), None);
+    }
+
+    #[test]
+    fn unknown_names_are_not_guessed() {
+        assert_eq!(parse_key("BTN_NOT_A_THING"), None);
+        assert_eq!(parse_abs_axis("ABS_MAX"), None);
+    }
 ```
 
-<details>
-<summary>Hint: the part that took me a minute</summary>
+### Assignment 3: Reading The Settings File
 
-Reading the header is two passes in one loop. Anything that is a number goes straight in a map. Anything that looks like a name goes in a list of aliases. After the loop, keep going over the list of aliases, inserting any whose target is now in the map, and stop when a whole pass added nothing:
+Here is the assignment:
+
+- Add the crates `serde` (with the `derive` feature) and `serde_json`.
+- Write `build.rs` so that it generates `parse_key`, `parse_abs_axis` and `parse_rel_axis`, each `fn(&str) -> Option<u16>`, from the header. If the header is missing, `panic!` with a message that names the package to install (`linux-api-headers` on Arch, `linux-libc-dev` on Debian and Ubuntu), and allow the path to be overridden with the environment variable `INPUT_EVENT_CODES_H`.
+- Create `src/codes.rs` that `include!`s the generated file, and the tests above.
+- Create `src/config.rs` with `Config` (`physical_type`, `face_style`, `gyro_max`, `serial`, `inputs`), `InputConfig` (`source`, `keys`, `axes`), `KeyEntry`, `AxisEntry` and `Serial`, and `Config::load(path)` and `Config::parse(text)`.
+- A typo must be reported **by name and place**: `unknown key name "BTN_SOTH" at line 11 column 16`.
+- An empty `inputs` list is refused with `the config lists no inputs, so there is nothing to merge`.
+- Add `Config::derive_features()` that works out what the virtual pad can do: a stick exists if either of its axes is mapped, the gyroscope and the accelerometer come as a pair, and a pad that maps no gyro axis does not claim a gyroscope.
+- Add `configs/gamesir.json`, and make `main` load the config and log `<source>: N keys, M axes` for each input.
+- Hint: `#[serde(try_from = "(String, Button)")]` tells serde to read that type first and then convert, and an `Err` from the conversion becomes the error message.
+- Hint: do not use an `#[serde(untagged)]` enum for the two shapes of axis entry. When it fails, serde says only `data did not match any variant`, and loses the reason.
+
+### Check your work
+
+```bash
+cargo test
+cargo run -- configs/gamesir.json
+```
+
+```text
+running 18 tests
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+```
+
+```text
+[2026-12-24T08:10:45Z INFO  gamepad_remapper] /dev/input/by-id/usb-3537_GameSir-G7_Pro-event-joystick: 11 keys, 8 axes
+[2026-12-24T08:10:45Z INFO  gamepad_remapper] /dev/input/by-id/usb-3537_GameSir-G7_Pro-if01-event-kbd: 5 keys, 0 axes
+[2026-12-24T08:10:45Z INFO  gamepad_remapper] /dev/input/by-id/usb-3537_GameSir-G7_Pro-if01-event-mouse: 0 keys, 2 axes
+```
+
+The program does not open those devices yet, so it works on a machine that has no GameSir. Now break the config on purpose. I changed one thing in a copy of the file each time:
+
+![Three typos and the message each one gets](./images/term-config-errors.png)
+
+![Each typo, one after the other, with the message it gets](./images/gp-config-errors.gif)
+
+*The same three runs, one at a time: each message names the thing and the line.*
+
+*A typo in a key name, in an axis name and in the serial number, each reported with its line and column.*
+
+Commit it as `03 Reading The Settings File`.
+
+<div class="step-links">
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ec33d3d9e15435c677ec3ee964ce0b98ba5be0bd">Code review: 03 Reading The Settings File</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ec33d3d9e15435c677ec3ee964ce0b98ba5be0bd.patch">Patch for step 3</a>
+</div>
+
+### Code review
+
+The build script reads the header. Its two functions: `read_defines` collects every `#define` and resolves names that point at names, and `main` writes the three lookups (and says what to install if the header is missing):
 
 ```rust build.rs
-loop {
-    let before = numbers.len();
-    for (name, target) in &aliases {
-        if let Some(&n) = numbers.get(target) {
-            numbers.entry(name.clone()).or_insert(n);
+/// Reads every `#define NAME value` line. A value is either a number
+/// (`0x130`, `2`) or the name of an earlier define (`#define BTN_A BTN_SOUTH`).
+/// Anything fancier, like `(ABS_MAX+1)`, is skipped.
+fn read_defines(text: &str) -> HashMap<String, u16> {
+    let mut numbers: HashMap<String, u16> = HashMap::new();
+    let mut aliases: Vec<(String, String)> = Vec::new();
+
+    for line in text.lines() {
+        let mut words = line.split_whitespace();
+        if words.next() != Some("#define") {
+            continue;
+        }
+        let (Some(name), Some(value)) = (words.next(), words.next()) else {
+            continue;
+        };
+        if let Some(hex) = value.strip_prefix("0x") {
+            if let Ok(n) = u16::from_str_radix(hex, 16) {
+                numbers.insert(name.to_string(), n);
+            }
+        } else if let Ok(n) = value.parse::<u16>() {
+            numbers.insert(name.to_string(), n);
+        } else if value.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+            aliases.push((name.to_string(), value.to_string()));
         }
     }
-    if numbers.len() == before { break; }
+
+    loop {
+        let before = numbers.len();
+        for (name, target) in &aliases {
+            if let Some(&n) = numbers.get(target) {
+                numbers.entry(name.clone()).or_insert(n);
+            }
+        }
+        if numbers.len() == before {
+            break;
+        }
+    }
+    numbers
+}
+
+fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-env-changed=INPUT_EVENT_CODES_H");
+
+    let path = env::var("INPUT_EVENT_CODES_H").unwrap_or_else(|_| HEADER.to_string());
+    println!("cargo:rerun-if-changed={path}");
+    let text = fs::read_to_string(&path).unwrap_or_else(|e| {
+        panic!(
+            "cannot read {path}: {e}\n\
+             Install the Linux kernel headers (linux-api-headers, linux-libc-dev, \
+             kernel-headers) or point INPUT_EVENT_CODES_H at a copy of the file."
+        )
+    });
+
+    let codes = read_defines(&text);
+
+    let mut out = String::from("// Generated by build.rs from input-event-codes.h. Do not edit.\n\n");
+    for (function, prefixes) in GROUPS {
+        let mut names: Vec<(&String, u16)> = codes
+            .iter()
+            .filter(|(name, _)| prefixes.iter().any(|p| name.starts_with(p)))
+            .filter(|(name, _)| !name.ends_with("_MAX") && !name.ends_with("_CNT"))
+            .map(|(name, value)| (name, *value))
+            .collect();
+        names.sort();
+
+        writeln!(out, "pub fn {function}(name: &str) -> Option<u16> {{").unwrap();
+        writeln!(out, "    Some(match name {{").unwrap();
+        for (name, value) in names {
+            writeln!(out, "        {name:?} => {value},").unwrap();
+        }
+        writeln!(out, "        _ => return None,").unwrap();
+        writeln!(out, "    }})").unwrap();
+        writeln!(out, "}}\n").unwrap();
+    }
+
+    let target = PathBuf::from(env::var("OUT_DIR").unwrap()).join("codes.rs");
+    fs::write(target, out).unwrap();
 }
 ```
 
-`BTN_A` appears *after* `BTN_SOUTH` in the header, so one pass would be enough here. But a header is allowed to list them the other way round, and a script that works only by luck of ordering is a trap for the next kernel version.
-
-</details>
-
-The script's output is a file in `OUT_DIR` that looks like this (one arm per name, sorted):
-
-```rust OUT_DIR/codes.rs
-pub fn parse_key(name: &str) -> Option<u16> {
-    Some(match name {
-        "BTN_A" => 304,
-        "BTN_SOUTH" => 304,
-        // ... 600 more
-        _ => return None,
-    })
-}
-```
-
-and `src/codes.rs` is three lines plus tests: `include!(concat!(env!("OUT_DIR"), "/codes.rs"));`. The full script is in the commit.
-
-### Step 3b: the JSON, with errors a person can read
-
-Add `serde` (with its `derive` feature) and `serde_json`. A struct that derives `Deserialize` can be read from JSON by name: `Config`, with the identity of the pad and a `Vec<InputConfig>`. Enums read the same way, from their snake case names, so `#[serde(rename_all = "snake_case")]` on `Button` makes `"left_bumper"` work. The sticks' names (`lthumb_x`) are not what snake case makes from `LeftThumbX`, so those four members carry an explicit `#[serde(rename = "lthumb_x")]`.
-
-The interesting part is `["BTN_SOUTH", "south"]`. It is a *pair*, with a string we must look up, not a struct, and we want a typo to produce an error that **names the typo and where it is**.
-
-serde has a tool for this: `#[serde(try_from = "...")]`. It says "read this other type first, then convert, and if the conversion returns an `Err`, report that as the error":
+`KeyEntry` is the `try_from` idea in its smallest form. serde reads the two item array `["BTN_SOUTH", "south"]` as a `(String, Button)`, the `Button` half is already checked against our names, and then *our* code looks the string up:
 
 ```rust src/config.rs
+/// `["BTN_SOUTH", "south"]`: when the device reports key 304, press `south`.
 #[derive(Debug, Clone, Copy, Deserialize)]
 #[serde(try_from = "(String, Button)")]
 pub struct KeyEntry {
@@ -343,81 +501,125 @@ impl TryFrom<(String, Button)> for KeyEntry {
 }
 ```
 
-That is the whole trick. `(String, Button)` is read by serde as a two item JSON array, the `Button` half already checked against our names. Then *our* code checks the string.
+The axis entries come in two shapes, `["ABS_X", "lthumb_x"]` and `["REL_X", "yaw_diff", 1023, -1023]` (the last two numbers are a range). I wrote that first as an untagged enum, and it works until someone types `left_stik`, when the message is `data did not match any variant of untagged enum`. So the entry is taken as a loose list of JSON values and picked apart by hand, which is a few lines more and an error worth having:
 
-#### A mistake worth making once
+```rust src/config.rs
+/// The entry has two forms and one of them mixes strings and numbers, so we
+/// take it as a loose list and pick it apart by hand. (An `untagged` serde enum
+/// would do the same job, but when it fails it only says "did not match any
+/// variant", which is no help to somebody who typed `left_stik`.)
+impl TryFrom<Vec<serde_json::Value>> for AxisEntry {
+    type Error = String;
 
-The axis entries come in two shapes: `["ABS_X", "lthumb_x"]` and `["REL_X", "yaw_diff", 1023, -1023]`, where the last two numbers are the range to use. The obvious thing is an enum with two variants and `#[serde(untagged)]`, which tells serde to "try each in turn". I wrote that first, and it works. Until someone types `left_stik`:
+    fn try_from(items: Vec<serde_json::Value>) -> Result<Self, String> {
+        if items.len() != 2 && items.len() != 4 {
+            return Err(format!("an axis needs 2 or 4 items, got {}", items.len()));
+        }
+        let name = items[0].as_str().ok_or("the first item of an axis must be a name")?;
+        let axis: Axis = serde_json::from_value(items[1].clone())
+            .map_err(|_| format!("{name}: unknown axis {}", items[1]))?;
 
-```text
-data did not match any variant of untagged enum RawAxisEntry
+        let src = if items.len() == 4 {
+            let number = |v: &serde_json::Value| v.as_i64().and_then(|n| i32::try_from(n).ok());
+            let (Some(min), Some(max)) = (number(&items[2]), number(&items[3])) else {
+                return Err(format!("{name}: the range must be two whole numbers"));
+            };
+            if min == max {
+                return Err(format!("{name}: a range from {min} to {max} has no width"));
+            }
+            Some(AxisRange::new(min, max))
+        } else {
+            None
+        };
+
+        if let Some(code) = codes::parse_abs_axis(name) {
+            Ok(AxisEntry { kind: AxisKind::Abs, code, axis, src })
+        } else if let Some(code) = codes::parse_rel_axis(name) {
+            Ok(AxisEntry { kind: AxisKind::Rel, code, axis, src })
+        } else {
+            Err(format!("unknown axis name {name:?}"))
+        }
+    }
+}
 ```
 
-That is all it says. An untagged enum throws away *why* each attempt failed. So the version in the repository takes the entry as a loose list of JSON values and picks it apart by hand, which is a few more lines and an error that is worth having:
+What the pad can do is worked out from what the config feeds it:
 
-![Three typos and the message each one gets](./images/term-config-errors.png)
+```rust src/config.rs
+    /// Look through every mapping and note what the pretend controller will
+    /// have. A pad with no gyro entries must not claim to have a gyro.
+    pub fn derive_features(&self) -> EnabledFeatures {
+        let mut enabled = EnabledFeatures::default();
 
-Each of those is a real run. Notice the line and column: serde gives them for free, because we returned our errors through its machinery.
+        for input in &self.inputs {
+            enabled.buttons.extend(input.keys.iter().map(|k| k.button));
+            enabled.axes.extend(input.axes.iter().map(|a| a.axis));
+        }
 
-#### Task: break it on purpose
+        let has = |axis| enabled.axes.contains(&axis);
+        let mut features = Vec::new();
+        if has(Axis::LeftThumbX) || has(Axis::LeftThumbY) {
+            features.push(Feature::LeftStick);
+        }
+        if has(Axis::RightThumbX) || has(Axis::RightThumbY) {
+            features.push(Feature::RightStick);
+        }
+        if has(Axis::Lt) {
+            features.push(Feature::LeftTrigger);
+        }
+        if has(Axis::Rt) {
+            features.push(Feature::RightTrigger);
+        }
+        if has(Axis::YawDiff) || has(Axis::PitchDiff) {
+            features.push(Feature::Gyroscope);
+            features.push(Feature::Accelerometer);
+        }
+        enabled.has_dpad = has(Axis::DpadX) || has(Axis::DpadY);
+        enabled.features.extend(features);
+        enabled
+    }
+```
+
+and the tests check typos by name, and a pad without a gyro:
+
+```rust src/config.rs
+    #[test]
+    fn typos_are_reported_by_name() {
+        let err = Config::parse(&with_input(r#"{"source":"/x","keys":[["BTN_SOTH","south"]]}"#)).unwrap_err();
+        assert!(err.to_string().contains("BTN_SOTH"), "{err}");
+
+        let err = Config::parse(&with_input(r#"{"source":"/x","axes":[["ABS_X","left_stik"]]}"#)).unwrap_err();
+        assert!(err.to_string().contains("left_stik"), "{err}");
+    }
+
+    #[test]
+    fn a_pad_without_gyro_does_not_claim_one() {
+        let config = Config::parse(&with_input(
+            r#"{"source":"/x","axes":[["ABS_X","lthumb_x"]],"keys":[["BTN_SOUTH","south"]]}"#,
+        ))
+        .unwrap();
+        let enabled = config.derive_features();
+        assert_eq!(enabled.features.len(), 1);
+        assert!(enabled.features.contains(&Feature::LeftStick));
+        assert!(!enabled.has_dpad);
+    }
+```
+
+### Task: break it on purpose
 
 Make a copy of `configs/gamesir.json`, change one thing in each of these ways, and predict the message before you run it: (a) delete the comma after the `"gyro_max"` line; (b) add `"surprise": true` at the top level; (c) put `"inputs": []`.
 
 <details>
 <summary>Solution</summary>
 
-(a) serde_json says something like *expected `,` or `}` at line 5 column 5*, a plain syntax error. (b) **Nothing happens.** Unknown fields are ignored by default, which is what you want in a config that may grow. If you would rather be told, `#[serde(deny_unknown_fields)]` on `Config` makes (b) an error. (c) The file is valid JSON and valid for serde, so *we* must refuse it: `Config::parse` checks `inputs.is_empty()` and `bail!`s with "the config lists no inputs, so there is nothing to merge". A parser's job ends at the grammar. The meaning is your job.
+(a) serde_json reports a plain syntax error with a line and column: ``expected `,` or `}` at line 5 column 5``. (b) **Nothing happens.** Unknown fields are ignored by default, which is what you want in a config that may grow. If you would rather be told, `#[serde(deny_unknown_fields)]` on `Config` makes (b) an error. (c) The file is valid JSON and valid for serde, so *we* refuse it: `Config::parse` checks `inputs.is_empty()` and stops with the message from the assignment. A parser's job ends at the grammar. The meaning is your job.
 
 </details>
 
-### Step 3c: what can the finished pad do?
-
-A game only looks at the parts a controller *says* it has. A pad that claims a gyro and delivers zeros is worse than one that claims none, because a game will happily steer by it. So the virtual pad should claim exactly what the config can feed.
-
-**Assignment.** Write `Config::derive_features()` that looks through all the inputs and returns an `EnabledFeatures`: the set of features (left stick, right stick, left trigger, right trigger, gyroscope, accelerometer), the set of buttons that are mapped, the set of axes that are mapped, and whether there is a d-pad.
-
-Two rules from the SInput document: the gyroscope and accelerometer come as a pair, and a stick is "present" if *either* of its axes is mapped. Write the test with a config that has a left stick and nothing else, and check that only the left stick is claimed.
-
-<details>
-<summary>Solution (the core of it)</summary>
-
-```rust src/config.rs
-for input in &self.inputs {
-    enabled.buttons.extend(input.keys.iter().map(|k| k.button));
-    enabled.axes.extend(input.axes.iter().map(|a| a.axis));
-}
-
-let has = |axis| enabled.axes.contains(&axis);
-if has(Axis::LeftThumbX) || has(Axis::LeftThumbY) {
-    features.push(Feature::LeftStick);
-}
-// ... right stick, triggers ...
-if has(Axis::YawDiff) || has(Axis::PitchDiff) {
-    features.push(Feature::Gyroscope);
-    features.push(Feature::Accelerometer);
-}
-enabled.has_dpad = has(Axis::DpadX) || has(Axis::DpadY);
-```
-
-Use sets for the collections: you only ask "is this one in there", and a button mapped twice should count once.
-
-</details>
-
-#### Try it
-
-```bash
-cargo run -- configs/gamesir.json
-```
-
-For now it should say nothing at all and exit, since nothing asks it to do anything yet. Check that it understood the file by breaking it as in the Task, and by running `cargo test`: you should now have 18 tests.
-
-Commit as `03 Reading The Settings File`.
-
-
-### The chapter in brief
+## The chapter in brief
 
 - A **build script** can turn a header file into Rust. It is the right tool when a list is long, official and somebody else's.
-- Keep `ABS_` and `REL_` names in separate lookups; the same number means different things.
+- Keep `ABS_` and `REL_` names in separate lookups. The same number means different things.
 - `#[serde(try_from = ...)]` turns a pair or a string in JSON into a checked value, with an error that names the typo. An `untagged` enum does not, so avoid it where the error matters.
 - Make the virtual pad claim only what the config can feed.
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" font-family="sans-serif" role="img"><title>A device slot is connected, lost when the cable is pulled, and connected again when the file comes back; inotify says when to retry</title>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4b3d63"/></marker></defs>
+<rect width="860" height="250" rx="14" fill="#ffffff"/>
+<g font-size="14" text-anchor="middle" fill="#1f1235">
+<rect x="30" y="60" width="200" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="130" y="90" font-weight="700">connected</text><text x="130" y="112" font-size="12" fill="#4b3d63">file open, events flow</text>
+<rect x="330" y="60" width="200" height="70" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><text x="430" y="90" font-weight="700">lost</text><text x="430" y="112" font-size="12" fill="#4b3d63">read failed, buttons let go</text>
+<rect x="630" y="60" width="200" height="70" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="730" y="90" font-weight="700">retry</text><text x="730" y="112" font-size="12" fill="#4b3d63">try to open the path again</text>
+<text x="280" y="50" font-size="12" fill="#4b3d63">cable pulled</text>
+<text x="580" y="50" font-size="12" fill="#4b3d63">inotify: a file changed</text>
+<text x="430" y="200" font-size="12" fill="#4b3d63">open succeeds: back to connected. Open fails (permissions not ready yet): stay lost, wait for the next change.</text>
+</g>
+<g stroke="#4b3d63" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M230,95 L330,95"/><path d="M530,95 L630,95"/><path d="M730,130 L730,165 L130,165 L130,130"/></g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 190" width="860" height="190" font-family="sans-serif" role="img"><title>Click a button in the window, press the key you want, the rule changes at once; Save writes the file; Reset reads the file again</title>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4b3d63"/></marker></defs>
+<rect width="860" height="190" rx="14" fill="#ffffff"/>
+<g font-size="14" text-anchor="middle" fill="#1f1235">
+<rect x="20" y="40" width="170" height="70" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="105" y="70" font-weight="700">click a button</text><text x="105" y="92" font-size="12" fill="#4b3d63">window waits</text>
+<rect x="230" y="40" width="170" height="70" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="315" y="70" font-weight="700">press a key</text><text x="315" y="92" font-size="12" fill="#4b3d63">on the real pad</text>
+<rect x="440" y="40" width="170" height="70" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/><text x="525" y="70" font-weight="700">new rule, live</text><text x="525" y="92" font-size="12" fill="#4b3d63">buttons let go</text>
+<rect x="650" y="40" width="190" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="745" y="70" font-weight="700">Save config</text><text x="745" y="92" font-size="12" fill="#4b3d63">written, then renamed</text>
+<text x="525" y="160" font-size="12" fill="#4b3d63">Reset: read the config file again, so the last saved rules (or the starting file) come back</text>
+</g>
+<g stroke="#4b3d63" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M190,75 L230,75"/><path d="M400,75 L440,75"/><path d="M610,75 L650,75"/><path d="M525,110 L525,140"/></g>
+</svg>

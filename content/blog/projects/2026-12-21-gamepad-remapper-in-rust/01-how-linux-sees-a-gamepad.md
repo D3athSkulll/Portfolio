@@ -1,9 +1,9 @@
 ---
-title: "1. How Linux Sees a Gamepad"
+title: "1. Two Doors and a Table: How Linux Sees a Gamepad"
 ---
 
 
-Before writing code, let me show you the two doors this program will use, because everything else in the project is about walking through one door, putting something on a table, and walking out of the other.
+This project is one program with two doors and a table between them: it walks in through one door, puts what it learns on the table, and walks out through the other. This chapter shows you both doors, then sets up Rust and starts the crate.
 
 ## What happens when you plug a pad in
 
@@ -19,17 +19,21 @@ lrwxrwxrwx 1 root root 6 usb-045e_XBOX_360_For_Windows_000000000001-joystick -> 
 
 ![An evdev record: a 16 byte timestamp, then a 2 byte type, a 2 byte code and a 4 byte value](./images/event-record.svg)
 
+*Every event the kernel gives us is 24 bytes, and only the last 8 matter to us.*
+
 A record says three things. The **type** says what kind of thing happened (1 is a key or button, 3 is an axis that sits at a position, 2 is a movement like a mouse). The **code** says which one (`0x130`, which the kernel's headers name `BTN_SOUTH`, is the bottom button of the diamond). The **value** says what happened to it: 1 for down, 0 for up, or for an axis, how far over it is.
 
-Notice something nice: the kernel does not care that my pad says it is an Xbox pad. A keyboard, a mouse and a gamepad all speak this language, which is why a program like ours can read *all three* and treat them as parts of one thing.
+The kernel does not care that my pad says it is an Xbox pad. A keyboard, a mouse and a gamepad all speak this language, which is why a program like ours can read *all three* and treat them as parts of one thing.
 
 ## The other door
 
-Games do not read `/dev/input/event8`. Well, some do, but the common way for a modern game on Linux is to use SDL, which looks at the controller through the **HID** layer, the standard "human interface device" protocol that USB gamepads speak. A HID device describes itself with a **report descriptor**: a little table of contents that says "my reports are 64 bytes; byte 0 is an id; bytes 3 to 6 are 32 buttons, one bit each; the next two bytes are the left stick's x axis...", and so on. After that, the device just sends reports, and the reader knows what each byte means.
+Games do not read `/dev/input/event8`. Some do, but the usual way for a modern Linux game is SDL, which looks at the controller through the **HID** layer, the standard "human interface device" protocol that USB gamepads speak. A HID device describes itself with a **report descriptor**: a little table of contents that says "my reports are 64 bytes; byte 0 is an id; bytes 3 to 6 are 32 buttons, one bit each; the next two bytes are the left stick's x axis...", and so on. After that, the device just sends reports, and the reader knows what each byte means.
 
 Here is the trick that makes this project possible. Linux has a file, **`/dev/uhid`**, where a *program* can say "pretend there is a HID device with this descriptor", and then keep sending reports to it. The kernel does the rest. It creates a device that games find like any other, with no driver and no soldering iron:
 
 ![Several real devices are read by the remapper, merged into one state, and written to /dev/uhid as a single new gamepad](./images/overview.svg)
+
+*The whole program: translate on the way in, one plain picture in the middle, translate on the way out.*
 
 So the program has one job in each direction, and a model in the middle:
 
@@ -47,69 +51,147 @@ That is the reason for the project. Plenty of gaming pads, a GameSir G7 Pro for 
 
 ## How we will know it works
 
-There are three ways to know, and the project uses all of them:
+Three kinds of checks run through the project:
 
-1. **Unit tests**, on the parts that make bytes and decide meanings. They run anywhere. `cargo test`.
+1. **Unit tests**, on the parts that make bytes and decide meanings. They run anywhere: `cargo test`.
 2. **The real pad**, at the end of each step that touches a device. You press things and read what the program says.
-3. **A real reader of the virtual pad.** We open the new device as a game would and check that what we press comes out, in the right place.
+3. **A real reader of the virtual pad.** We open the new device the way a game would, and check that what we press comes out in the right place.
 
-Each chapter says which of these is available. When a step is only worth the first, it says so too.
+Each step's **Check your work** section says which of the three applies.
 
-## Setting up
+## Installing Rust
 
-Make a project folder and a git repository now. You will make a commit at the end of each chapter, and a history of small commits is the best notes you can have.
+You need a Rust compiler, `cargo` (its build tool) and a C linker. The version this project asks for is **1.85 or newer** for chapters 1 to 6, and **1.95 or newer** for the window in chapters 7 and 8.
 
 ```bash
-cargo new gamepad-remapper
-cd gamepad-remapper
-git add -A && git commit -m "00 empty project"
+# Debian, Ubuntu (also under WSL on Windows)
+sudo apt install build-essential curl linux-libc-dev
+# Fedora
+sudo dnf install gcc curl kernel-headers
+# Arch
+sudo pacman -S base-devel curl linux-api-headers
+
+# then, on any of them, the official installer:
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-Plug your pad in and find it:
+On a Mac the first part is `xcode-select --install`, but note that this project talks to Linux kernel files, so a Mac can read the chapters and run the pure parts (config, bytes, tests), and nothing more.
+
+Open a new terminal and check:
+
+```bash
+rustc --version
+cargo --version
+```
+
+```text
+rustc 1.100.0-nightly (e7769602a 2026-08-24)
+cargo 1.100.0-nightly (e8cb624d5 2026-08-22)
+```
+
+(Yours will say a stable version, for example `rustc 1.9x.0`, and a different date. If it says something older than 1.85, run `rustup update`.)
+
+### A first program
+
+Make a throwaway project to see what `cargo` does for you:
+
+```bash
+cargo new first
+cd first
+ls -A
+cat src/main.rs
+```
+
+```text
+Cargo.toml
+.git
+.gitignore
+src
+fn main() {
+    println!("Hello, world!");
+}
+```
+
+`cargo new` made a `Cargo.toml` (the project's name, version and dependencies), a `src/main.rs`, a git repository and a `.gitignore`. Now run it:
+
+```bash
+cargo run
+```
+
+```text
+   Compiling first v0.1.0 (/home/you/first)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running `target/debug/first`
+Hello, world!
+```
+
+`cargo run` built a **dev** build (quick to compile, slow to run, with debug information) into `target/debug/`. `cargo build --release` makes an optimised one in `target/release/`. We will always use the dev build, since a remapper spends nearly all its time asleep.
+
+The linker note: the first build on a machine with no C compiler fails with `linker 'cc' not found`. Installing the `build-essential`, `gcc` or `base-devel` line above fixes it. Delete the `first` folder when you are done.
+
+## Starting the crate
+
+The first commit is the dullest one, on purpose. We want a program that starts, reads one thing from the command line, complains politely if it is missing, and has logging we can turn up when something goes wrong. Everything else in the project hangs on this skeleton.
+
+Plug your pad in and find it first, because you will want its name soon:
 
 ```bash
 ls /dev/input/by-id/
 ```
 
-You are looking for a name ending in `-event-joystick`. Write it down. If you see two or three lines for the pad, that is normal, and you want the `event` one.
+Write down the name ending in `-event-joystick`. If you see two or three lines for the pad, that is normal, and you want the `event` one.
 
----
+### Three crates, three jobs
 
-## Starting the crate
+- `log` is the interface programs use to say things (`log::info!`, `log::warn!`).
+- `env_logger` decides where those messages go, by reading the `RUST_LOG` environment variable.
+- `anyhow` gives `main` an easy error type: any error converts into one with `?`, and printing it shows the whole chain of causes. A program like this has no use for a hand written error enum, so we do not write one.
 
-The first commit is the dullest one, and it is on purpose. We want a program that starts, reads one thing from the command line, complains politely if it is missing, and has logging we can turn up when something goes wrong. Everything else in the project hangs on this skeleton.
+Add them with `cargo add anyhow log env_logger`.
 
-### Step 1: a program that does nothing, correctly
+### Assignment 1: A Crate That Takes A Config Path
 
-> **Commit 01: A Crate That Takes A Config Path.** [See exactly what this step changes on GitHub](https://github.com/Popocatepetll/gamepad-remapper-rs/commit/be0deeef2443df5361b9e806ad8bc1c87a37339d).
+Here is the assignment:
 
-**Assignment.** Write a `main` that takes the path of a settings file as its first argument. If there is none, it stops with a message that says how to use the program. If there is one, it logs "would read the settings from <path>". Use the `log` and `env_logger` crates so that `RUST_LOG=debug` can make it chattier.
+- Create the project: `cargo new gamepad-remapper`, then `git init` if `cargo` did not, and commit the empty project as `00 empty project`.
+- Add the three crates above.
+- Make `main` return `anyhow::Result<()>`.
+- Initialise `env_logger` so that the filter is `info` unless `RUST_LOG` says otherwise.
+- Take the first command line argument as the settings path. If there is none, stop with the message `usage: gamepad-remapper <config.json>`.
+- If there is one, log `would read the settings from <path>` at `info` level.
+- Add `/target` to `.gitignore`, and commit `Cargo.lock` (a program, unlike a library, commits its lock file, so everybody builds with the same crate versions).
+- Hint: `std::env::args().skip(1)` skips the program's own name, and `let Some(x) = it.next() else { ... };` is the tidy way to say "this must exist, or leave".
+- Hint: `env_logger::Env::default().default_filter_or("info")`.
 
-You already have the project from the first half of this chapter. Add the three crates:
+### Check your work
 
 ```bash
-cargo add anyhow log env_logger
+cargo run
+cargo run -- x.json
 ```
 
-Three crates, three jobs. `log` is the interface programs use to say things (`log::info!`, `log::warn!`). `env_logger` is the thing that decides where those things go, by reading the `RUST_LOG` environment variable. `anyhow` gives `main` an easy error type: any error can be turned into one with `?`, and printing it shows the whole chain of causes. A program like this has no use for a hand written error enum, so we do not write one.
+```text
+Error: usage: gamepad-remapper <config.json>
+[2026-12-21T00:56:19Z INFO  gamepad_remapper] would read the settings from x.json
+```
 
-**Hints.**
+The first line is the point of using `anyhow`: `bail!` built the error, and Rust printed it when `main` returned it, with an exit code that is not zero (try `echo $?` straight after). The timestamp will be yours.
 
-- `fn main() -> anyhow::Result<()>` lets you use `?` and `bail!` inside `main`.
-- `std::env::args().skip(1)` skips the program's own name.
-- `let Some(x) = it.next() else { ... };` is the tidy way to say "this must exist, or leave".
-- `env_logger::Env::default().default_filter_or("info")` means "info unless `RUST_LOG` says otherwise".
+Commit it as `01 A Crate That Takes A Config Path`. A commit message in this project is a number, a plain title, and a few lines that say *why*.
 
-Try it before you read on. Mine looked like this:
+<div class="step-links">
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/1e3e7f305dac850d57c6b0fb3f308e71bcad76f7">Code review: 01 A Crate That Takes A Config Path</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/1e3e7f305dac850d57c6b0fb3f308e71bcad76f7.patch">Patch for step 1</a>
+</div>
 
-<details>
-<summary>Solution</summary>
+### Code review
+
+The whole program:
 
 ```rust src/main.rs
 use anyhow::{Result, bail};
 
 fn main() -> Result<()> {
-    // RUST_LOG=debug turns on the chatty messages, "info" is the default.
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
 
     let mut args = std::env::args().skip(1);
@@ -122,40 +204,25 @@ fn main() -> Result<()> {
 }
 ```
 
-</details>
+The one line to remember is the first in `main`: setting `RUST_LOG=debug` is the first thing to reach for when the pad does something strange later on.
 
-Also add a `.gitignore` with `/target` in it, and commit `Cargo.lock`. A program (as opposed to a library) should commit its lock file, so that everybody who builds it gets the same versions of the crates.
-
-#### Try it
-
-```text
-$ cargo run
-Error: usage: gamepad-remapper <config.json>
-
-$ cargo run -- x.json
-[2026-12-21T00:56:19Z INFO  gamepad_remapper] would read the settings from x.json
-```
-
-The first line is the point of using `anyhow`: the error was built by `bail!` and printed by Rust when `main` returned it, with an exit code that is not zero. Try `echo $?` after it.
-
-#### Task: what does `RUST_LOG` do?
+### Task: what does `RUST_LOG` do?
 
 Run the second command again with `RUST_LOG=off` in front, then with `RUST_LOG=warn`. What changes, and why?
 
 <details>
 <summary>Solution</summary>
 
-Both hide the line. Our message is at level `info`, and `warn` and `off` are stricter, so `env_logger` drops it. `RUST_LOG=debug` shows it and anything below it. Remember this switch: when the pad does something strange later on, `RUST_LOG=debug` is the first thing to reach for.
+Both hide the line. Our message is at level `info`, and `warn` and `off` are stricter, so `env_logger` drops it. `RUST_LOG=debug` shows it and everything below it.
 
 </details>
 
-Commit as `01 A Crate That Takes A Config Path`, and say in the message what you will try. The messages in my repository follow a pattern you may like: a number, a plain title, then a few lines that say *why*, then a **Try it** line.
+## The chapter in brief
 
-
-### The chapter in brief
-
+- Two doors: the kernel's **evdev** files (in) and **`/dev/uhid`** (out), with one plain picture of the controller between them.
+- Games read **HID reports**, and **SInput** is an open layout that SDL already understands.
 - A program starts as a shell that parses its arguments and logs, nothing else.
-- `anyhow` for the error type in a program, `log` + `env_logger` for messages you can turn up.
+- `anyhow` for the error type in a program; `log` and `env_logger` for messages you can turn up.
 - Commit `Cargo.lock` for programs.
 
 **Next:** [Chapter 2](./02-words-and-settings.md) gives the program its vocabulary, and the first tests.
