@@ -28,13 +28,28 @@ If your C is rusty, start at C1. If you've written C before, skim it and start a
 
 ## How to follow the commits
 
-The finished code is a branch of a fork of cFS, with one commit for each step, and each chapter links the commits it covers. The commits have titles with numbers, like `07 Ring Buffer In The Library`, so that the order is obvious.
+The finished code is a branch of a fork of cFS, with one commit for each step, numbered in order, like `07 Ring Buffer In The Library`. Each step in the chapters is an **assignment**, and every assignment has the same shape:
 
-The way to use them is the way the chapters are written. First, the chapter says what the step should do and asks you to try it. Then it builds the code up in the text, and shows the output you should see. At the end there is a link to the commit, so that you can compare it with what you wrote. If yours works and differs, it's fine: the commit is *a* solution.
+1. First, the chapter explains what you need to know for the step, with small programs you can run.
+2. Then comes **the assignment**: a short list of what your code should do, sometimes with a hint.
+3. **Check your work** says what to build and run, and what you should see if it works.
+4. Two buttons follow. **Code review** opens the author's commit for that step on GitHub, so that you can compare. **Patch** is the same commit as a file you can apply.
+5. Last, a walk through the author's solution, explaining the decisions in it.
 
-The commits also carry comments that explain why a line is the way it is, and which rule of C safety a line is following. Each comment is tagged with the step and its number in that step, like `(8.13)`, so that you can tell what was written first. The chapters don't repeat those comments. They tell the story in sentences, and the comments are there for when you open the code itself.
+Try each assignment before you read the solution. If yours works and differs, that's fine: the commit is *a* solution, not *the* one.
 
-Set up as chapter C2 says (`git checkout 91e7833`, a branch of your own, and the author's branch fetched) and you can compare your tree with any step of the finished work.
+The commits carry comments that explain why a line is the way it is, and which rule of C safety it follows. Each comment is tagged with the step and its number in that step, like `(8.13)`, so you can tell when it was written. The chapters don't quote them one by one, they tell the story in sentences, and the comments are there for when you open the code.
+
+### When you're stuck: the patch
+
+Set up as chapter C2 says: `git checkout 91e7833`, a branch of your own, and the author's branch fetched. If a step defeats you, or you'd rather read than type, you can take the author's version of it. A patch is a step's changes as text, and git can apply it to your tree:
+
+```bash
+curl -sL https://github.com/Popocatepetll/cFS/commit/<hash>.patch | git apply
+git status
+```
+
+The **Patch** button under each assignment is that URL. `git apply` changes the files without committing, so you can read what it did (`git diff`), build it, and commit it yourself. New files arrive untracked, so add them first: `git add -A && git commit -m "08 Take Orders From The Ground"`. It only applies cleanly if your tree is the same as the author's after the *previous* step. If yours has drifted, start that step from the author's previous commit instead: `git checkout -B my-black-box <hash of the previous step>`, then apply.
 
 ## The rules in the margin
 

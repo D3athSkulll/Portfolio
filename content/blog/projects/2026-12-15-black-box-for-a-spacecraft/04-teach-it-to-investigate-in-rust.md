@@ -34,7 +34,13 @@ If you already write Rust, skim D1. If you have never seen it, read D1 in one si
 
 ## How to follow the commits
 
-It works as in Part C. The finished code is the branch `analyzer-final` in the same fork, with one commit per step and numbered titles like `05 Who Is Complaining The Most`. Each chapter says what the step should do and asks you to try it first, builds the code in the text, and ends with a link to the commit to compare against.
+It works as in Part C. The finished code is the branch `final` in the same fork, with one commit per step and numbered titles like `05 Who Is Complaining The Most`. Every step is an **assignment** with the same shape:
+
+1. The chapter explains what you need to know first, with small programs you can run.
+2. **The assignment** lists what your code should do, sometimes with a hint.
+3. **Check your work** says what to build and run, and the output you should see.
+4. **Code review** opens the author's commit on GitHub, and **Patch** is the same commit as a file you can apply with `git apply` (see [Part C's introduction](./03-build-a-black-box-in-c.md) for how).
+5. A walk through the author's solution explains the decisions in it.
 
 Comments in the code carry tags with the part's letter, the step and a number, like `(D5.17)`. They are there for when you open the code. The chapters don't quote them, they tell the story in sentences.
 
@@ -43,13 +49,13 @@ Part D starts exactly where Part C stops. The tag `part-c-done` marks that commi
 ```bash
 git checkout part-c-done
 git switch -c my-analyzer
-git fetch origin analyzer-final
+git fetch origin final
 ```
 
 After committing step *k* of 12, this should print nothing, or only differences in wording of comments:
 
 ```bash
-git diff HEAD origin/analyzer-final~$((12 - k))
+git diff HEAD origin/final~$((12 - k))
 ```
 
 ## The rules in the margin, again

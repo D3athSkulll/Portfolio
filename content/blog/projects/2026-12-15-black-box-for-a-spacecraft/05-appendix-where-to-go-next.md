@@ -10,11 +10,11 @@ Nothing here needs more than the tools you already have: cFS, `cargo`, `gcc` and
 
 ## Easier: one file, a test or two
 
-### 1. Make `bbdump` quiet when the pipe closes
+### 1. A spreadsheet mode for `bbdump`
 
-`bbdump file | head` ends with a Rust "broken pipe" panic, as D9 mentioned. `println!` panics when the other end of the pipe goes away. Replace it, in `StdoutSink` and in `print_records`, with `writeln!` on a locked `stdout`, and stop quietly on the first error.
+`bbdump` prints for a person. Add `--csv`, which prints one line per record with the fields separated by commas, so that a spreadsheet or a plotting script can read a capture: sequence, seconds, app, event id, type, text.
 
-*Where:* `bbdump/src/main.rs`. *Trap:* the exit code. A reader who closes the pipe early is not an error, so don't turn it into one.
+*Where:* `bbdump/src/main.rs`, next to `print_records`. *Trap:* event text can contain commas and quotes. Read how CSV quotes a field (surround it with `"`, and double any `"` inside), and write a test with a text like `Pipe Overflow,MsgId 0x80e`, which you've already seen in a real capture.
 
 ### 2. Make every byte of a file lie, one at a time
 

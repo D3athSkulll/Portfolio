@@ -358,3 +358,8 @@
 .b-viewer-scroll.is-zoomed img { max-width: none; max-height: none; width: max(250%, 900px); height: auto; flex: none; cursor: zoom-out; }
 
 @media (prefers-reduced-motion: reduce) { :root[data-blog] a.b-choice { transition: none; } }
+
+/* Per-step buttons in project posts: code review (the commit) and the patch to apply. */
+.b-prose .step-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 1.25rem; }
+.b-prose .step-links a { display: inline-block; padding: 0.35rem 0.85rem; border: 1px solid var(--b-th); border-radius: 6px; font-size: 14px; font-weight: 600; text-decoration: none; background: var(--b-stripe); }
+.b-prose .step-links a:hover { border-color: currentColor; }
