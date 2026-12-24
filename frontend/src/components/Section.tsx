@@ -6,8 +6,8 @@ export function SectionHead({ name, right }: { name: string; right?: ReactNode }
   const { def } = useTheme();
   const label = def.sectionNames[name] ?? name;
   return (
-    <div className="mb-4 flex items-end justify-between gap-3 border-b-2 t-heading-rule pb-2">
-      <h2 className="m-0 flex items-center gap-2 font-mono text-2xl sm:text-[1.7rem] font-bold uppercase tracking-wider text-fg t-heading ">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-x-3 gap-y-1 border-b-2 t-heading-rule pb-2">
+      <h2 className="m-0 flex min-w-0 max-w-full flex-wrap items-center gap-x-2 [overflow-wrap:anywhere] font-mono text-[1.3rem] min-[380px]:text-2xl sm:text-[1.7rem] font-bold uppercase tracking-wide sm:tracking-wider text-fg t-heading ">
         <span className="text-accent2 t-heading-prompt">
           {def.prompt}
         </span>

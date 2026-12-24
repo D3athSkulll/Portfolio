@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, Info } from "lucide-react";
 import { useTheme } from "../theme";
 
 /**
@@ -24,6 +24,7 @@ export function AccordionGroup({ children }: { children: ReactNode }) {
 export function AccordionCard({
   header,
   right,
+  rightAsInfo = false,
   children,
   collapsible = true,
   defaultOpen = false,
@@ -31,6 +32,8 @@ export function AccordionCard({
 }: {
   header: ReactNode;
   right?: ReactNode;
+  /** On small screens, hide `right` behind an (i) button at the top right of the card. */
+  rightAsInfo?: boolean;
   children?: ReactNode;
   collapsible?: boolean;
   defaultOpen?: boolean;
@@ -45,6 +48,22 @@ export function AccordionCard({
   const open = grouped ? group!.openKey === key : localOpen;
   const canToggle = collapsible && !!children;
 
+  const [info, setInfo] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const hasInfo = rightAsInfo && !!right;
+  useEffect(() => {
+    if (!info) return;
+    const away = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !wrap.current?.contains(e.target as Node)) setInfo(false);
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", away);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", away);
+    };
+  }, [info]);
+
   const toggle = () => {
     if (!canToggle) return;
     if (grouped) group!.setOpenKey(open ? null : key);
@@ -57,17 +76,19 @@ export function AccordionCard({
     "space-chamfer space-panel t-card-bg";
 
   return (
+    <div ref={wrap} className="relative">
     <div className={shell}>
       <button
         type="button"
         aria-expanded={canToggle ? open : undefined}
         disabled={!canToggle}
         onClick={toggle}
-        className="flex w-full items-start justify-between gap-3 px-3.5 py-3 text-left disabled:cursor-default"
+        className={`flex w-full flex-wrap items-start justify-between gap-x-3 gap-y-2 px-3.5 py-3 text-left disabled:cursor-default ${hasInfo ? "max-sm:flex-nowrap" : ""}`}
       >
-        <span className="flex min-w-0 flex-col gap-1">{header}</span>
-        <span className="flex shrink-0 items-center gap-2">
-          {right}
+        {/* the pills drop under the text when the card is too narrow to hold both */}
+        <span className={`flex min-w-[min(100%,13rem)] flex-1 flex-col gap-1 [overflow-wrap:anywhere] ${hasInfo ? "max-sm:min-w-0 max-sm:[&>:first-child]:mr-11" : ""}`}>{header}</span>
+        <span className="ml-auto flex shrink-0 items-center gap-2">
+          {right && <span className={hasInfo ? "max-sm:hidden" : undefined}>{right}</span>}
           {canToggle && (
             <ChevronDown
               size={16}
@@ -83,6 +104,25 @@ export function AccordionCard({
           {children}
         </div>
       )}
+    </div>
+    {hasInfo && (
+      <>
+        <button
+          type="button"
+          onClick={() => setInfo((v) => !v)}
+          aria-expanded={info}
+          aria-label="Categories"
+          className="t-info absolute right-10 top-2.5 z-10 grid h-8 w-8 place-items-center rounded-full sm:hidden"
+        >
+          <Info size={20} strokeWidth={2} aria-hidden />
+        </button>
+        {info && (
+          <div role="dialog" aria-label="Categories" className="t-card-box t-card-bg bg-panel2 !border-accent [&>span]:!flex-col [&>span]:!items-start absolute right-2 top-12 z-20 max-w-[85%] border-2 p-2.5 shadow-lg sm:hidden">
+            {right}
+          </div>
+        )}
+      </>
+    )}
     </div>
   );
 }

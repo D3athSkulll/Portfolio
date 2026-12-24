@@ -48,7 +48,7 @@ function EntryHeader({ e }: { e: Entry }) {
     <>
       <span className="text-[1.15rem] font-bold leading-snug text-fg t-entry-title">{e.title}</span>
       {e.subtitle && <span className="text-[0.98rem] italic opacity-90">{e.subtitle}</span>}
-      <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono t-meta-font text-[13px] sm:text-sm tracking-wide opacity-95">
+      <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 max-sm:flex-col max-sm:items-start font-mono t-meta-font text-[13px] sm:text-sm tracking-wide opacity-95">
         <span className="rounded-sm px-1.5 font-bold t-date-badge ">
           {range(e.from, e.to)}
         </span>
@@ -120,6 +120,7 @@ function EntryList({
                 itemKey={e.title}
                 header={<EntryHeader e={e} />}
                 right={cats.length ? <Chips items={cats} colored /> : null}
+                rightAsInfo
               >
                 <Bullets items={e.bullets} />
               </AccordionCard>

@@ -113,7 +113,7 @@ export function ProjectReader(chrome: Chrome) {
                 above[n].every(isOpen) ? (
                   <li key={c.slug} style={{ marginLeft: (c.level - 1) * 20 }}>
                     <Link to={to(n)} aria-current={n === i ? "page" : undefined}>
-                      <span>{c.title}</span>
+                      <span>{c.title.split(": ")[0]}</span>
                     </Link>
                     {(chapters[n + 1]?.level ?? 0) > c.level && (
                       <button

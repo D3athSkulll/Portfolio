@@ -148,7 +148,13 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
 - CLI: `npm run blog` (menu), `blog:new "Title"` (add `-- --project` for a project),
   `blog:add-chapter <slug> "Title" [-- --under <n>]`, `blog:list`, `blog:edit|publish|unpublish|rm <slug>`,
   `blog:add-image <slug> <path> [--cover]`, `blog:rm-image <slug> <name>`, `blog:check`.
-- Current: articles finding-my-ikigai, race-to-break, i-do-remember; project band-attention (5 chapters).
+- Current: articles finding-my-ikigai, race-to-break, i-do-remember; projects band-attention, backend-from-first-principles, black-box-for-a-spacecraft.
+- Project sidebar shows only the part of a chapter title before the first ": " and no automatic numbers: numbers are
+  typed into the titles (backend-from-first-principles: `13.1 …`, appendix `A.1`; file names carry the same numbers).
+- race-to-break has one picture per paragraph (2026-12-25): the two PNGs are the owner's originals, the rest are SVG
+  step-strip diagrams (numbered steps, caption under each) in the owner's style. A diagram written as a plain Markdown
+  `.svg` image is boxed and scrolls sideways on phones (`.b-prose p:has(> img[src$=".svg"])` in `blog/theme.css`).
+- Gotcha: port 8080 serves `frontend/dist`, which goes stale; rebuild with `cd frontend && npx vite build` (or use `npm run dev`).
 
 **Writing studio** (`npm run write`, or `w` in the `npm run blog` menu). Usage is in README "Writing (the studio)".
 `http://localhost:4321/studio` (`STUDIO_PORT`), 127.0.0.1 only; writes need an `x-studio` header and a matching Host.
@@ -217,7 +223,8 @@ README.md        how to edit
 
 **Blog button** (all themes): not a menu row. `BlogButton` in `components/Menu.tsx` sits above the side menu
 (beside MENU on phones). Wording is `text.blog` / `text.blogHint` in each `theme.ts` (the owner rewords these);
-looks are `.t-blog` in each `theme.css`, shared shape in `index.css`.
+looks are `.t-blog` in each `theme.css`, shared shape in `index.css`. SPACE draws it as a "downlink key" (dish tile,
+title, `▸`, fills amber on hover).
 
 **Home screen** (all themes, all screen sizes): MENU turns the content window into a grid of app icons, one per
 route (`HomeScreen` in `components/Menu.tsx`, state in `Layout.tsx`). The button is MENU on phones and tablets and
