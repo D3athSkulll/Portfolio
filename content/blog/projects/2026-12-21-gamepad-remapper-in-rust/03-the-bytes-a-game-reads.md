@@ -48,10 +48,13 @@ Here is the assignment:
 The tests. The first four are about the input report:
 
 ```rust src/sinput.rs
+    /// Read one little-endian i16 out of a report.
     fn read_i16(bytes: &[u8], at: usize) -> i16 {
         i16::from_le_bytes([bytes[at], bytes[at + 1]])
     }
 
+    /// At rest: no buttons, sticks centred, triggers at the bottom of the scale, and
+    /// 1 G of gravity on the accelerometer.
     #[test]
     fn a_resting_controller() {
         let report = build_input_report(&ControllerState::new());
@@ -65,6 +68,7 @@ The tests. The first four are about the input report:
         assert_eq!(read_i16(&report, 25), -(i16::MAX / 8));
     }
 
+    /// South is bit 0 and R5 is bit 21, and nothing else is set.
     #[test]
     fn buttons_set_their_own_bit() {
         let mut state = ControllerState::new();
@@ -76,6 +80,7 @@ The tests. The first four are about the input report:
         assert_eq!(report[5], 0b0010_0000, "R5 is bit 21, the sixth bit of byte 5");
     }
 
+    /// Left is bit 6, right bit 7 and down bit 5 of the first button byte.
     #[test]
     fn the_dpad_is_four_buttons() {
         let mut state = ControllerState::new();
@@ -86,6 +91,8 @@ The tests. The first four are about the input report:
         assert_eq!(build_input_report(&state)[3], 0x80 | 0x20, "right and down");
     }
 
+    /// A full trigger reaches the top of the scale, a stick pushed fully left the
+    /// bottom.
     #[test]
     fn a_full_trigger_and_a_full_stick() {
         let mut state = ControllerState::new();
@@ -96,6 +103,7 @@ The tests. The first four are about the input report:
         assert_eq!(read_i16(&report, 7), -32767);
     }
 
+    /// Yaw lands at byte 33 and pitch at byte 29.
     #[test]
     fn gyro_goes_to_the_right_places() {
         let mut state = ControllerState::new();
@@ -112,8 +120,8 @@ The look of that last assertion in `buttons_set_their_own_bit` is the point: `R5
 The last one is the *hand-decoded* features payload for the GameSir config. Read it slowly, one comment at a time, and check every line against the SInput page:
 
 ```rust src/sinput.rs
-    /// The expected bytes below were decoded by hand from examples/gamesir.json
-    /// and the SInput document, before the function that makes them existed.
+    /// The whole features answer for the example config, byte for byte. Each line of
+    /// `expected` is one field.
     #[test]
     fn features_for_the_gamesir_example() {
         let config = crate::config::Config::parse(include_str!("../configs/gamesir.json")).unwrap();
@@ -121,15 +129,15 @@ The last one is the *hand-decoded* features payload for the GameSir config. Read
 
         let expected = [
             0x00, 0x00, // protocol version
-            0xFC, 0x00, // accel, gyro, left stick, right stick, left trigger, right trigger
-            0x07, // nintendo switch pro
-            0x1F, // face style hid (0 << 5) | generic dynamic (0x1f)
+            0xFC, 0x00, // feature bits: accelerometer, gyroscope, both sticks, both triggers
+            0x07, // physical type 7, Nintendo Switch Pro
+            0x1F, // face style hid (0 << 5), generic sub product 0x1f
             0xE8, 0x03, // 1000 microseconds, little endian
             0x08, 0x00, // 8 G
             0xF0, 0x0A, // 2800 degrees per second
-            0xFF, 0xCF, 0x3F, 0x00, // buttons that exist
+            0xFF, 0xCF, 0x3F, 0x00, // the buttons that exist
             0x00, 0x00, // no touchpads
-            0xCA, 0xFE, 0xF0, 0x0D, 0xFF, 0xFF, // serial
+            0xCA, 0xFE, 0xF0, 0x0D, 0xFF, 0xFF, // serial cafef00dffff
         ];
         assert_eq!(payload, expected);
     }
@@ -156,8 +164,8 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; fin
 All 24 tests pass with a plain `cargo test`. There is still no device, no root and no pad: the whole chapter is bytes and decisions, and it is already checked. Commit it as `04 The Bytes A Game Reads`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/23c87602576c60b1aeee774e36ebd63c1ca95606">Code review: 04 The Bytes A Game Reads</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/23c87602576c60b1aeee774e36ebd63c1ca95606.patch">Patch for step 4</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/853fb498f90e9363df481875e1a4850a2a712f21">Code review: 04 The Bytes A Game Reads</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/853fb498f90e9363df481875e1a4850a2a712f21.patch">Patch for step 4</a>
 </div>
 
 ### Code review
@@ -165,8 +173,9 @@ All 24 tests pass with a plain `cargo test`. There is still no device, no root a
 The helpers first. `button_bit` is the table from the SInput page, one line per button, with no wildcard arm so that a new button cannot be forgotten, and `set_bit` is the only bit twiddling in the file:
 
 ```rust src/sinput.rs
-/// Which bit of the 32 button bits a button owns. The same numbering is used
-/// when we say which buttons exist (features) and which are held (input report).
+/// Which of the 32 button bits belongs to each button. The same numbers are used in
+/// the input report (which buttons are held) and the features answer (which buttons exist).
+/// Bits 4 to 7 are the d-pad, see write_axis.
 fn button_bit(button: Button) -> usize {
     match button {
         Button::South => 0,
@@ -188,7 +197,8 @@ fn button_bit(button: Button) -> usize {
     }
 }
 
-/// Switch on bit number `bit`, counting from the lowest bit of the first byte.
+/// Switch on bit number `bit`, counting from the lowest bit of the first byte: bit /
+/// 8 picks the byte, bit % 8 the place in it.
 fn set_bit(bytes: &mut [u8], bit: usize) {
     bytes[bit / 8] |= 1 << (bit % 8);
 }
@@ -197,34 +207,31 @@ fn set_bit(bytes: &mut [u8], bit: usize) {
 `build_input_report` is short because the work is in `write_axis`:
 
 ```rust src/sinput.rs
-/// Turn the controller's current state into the 64 bytes a game reads.
-///
-/// ```text
-///  0        report id (1)
-///  1..3     plug status, charge (unused)
-///  3..7     32 button bits
-///  7..19    left stick x/y, right stick x/y, left trigger, right trigger (i16 each)
-/// 19..23    timestamp (unused)
-/// 23..29    accelerometer x, y, z (i16 each)
-/// 29..35    gyroscope x, y, z (i16 each)
-/// ```
+/// The 64 bytes a game reads, built from the controller's state: byte 0 report id,
+/// 1-2 unused, 3-6 button bits, 7-18 sticks and triggers (i16 each), 19-22 timestamp
+/// (unused), 23-28 accelerometer, 29-34 gyroscope.
 pub fn build_input_report(state: &ControllerState) -> [u8; INPUT_REPORT_SIZE] {
     let mut report = [0u8; INPUT_REPORT_SIZE];
+    // Report id 1, the main report described by HID_DESCRIPTOR.
     report[0] = 0x01;
 
+    // One bit per held button, in bytes 3 to 6.
     for button in Button::ALL {
         if state.is_pressed(button) {
             set_bit(&mut report[3..7], button_bit(button));
         }
     }
+    // Then every axis into its place.
     for axis in Axis::ALL {
         write_axis(&mut report, axis, state.axis(axis));
     }
     report
 }
 
+/// Write one axis into the report.
 fn write_axis(report: &mut [u8; INPUT_REPORT_SIZE], axis: Axis, value: i32) {
     match axis {
+        // The d-pad is an axis for us (-1, 0, 1) but four buttons for the game.
         Axis::DpadX => {
             match value {
                 -1 => set_bit(&mut report[3..7], DPAD_LEFT),
@@ -244,6 +251,8 @@ fn write_axis(report: &mut [u8; INPUT_REPORT_SIZE], axis: Axis, value: i32) {
         _ => {}
     }
 
+    // The first byte of each axis in the report. Each value is two bytes, little
+    // endian.
     let offset = match axis {
         Axis::LeftThumbX => 7,
         Axis::LeftThumbY => 9,
@@ -257,12 +266,18 @@ fn write_axis(report: &mut [u8; INPUT_REPORT_SIZE], axis: Axis, value: i32) {
         Axis::DpadX | Axis::DpadY => unreachable!("handled above"),
     };
 
+    // The report uses one signed scale for sticks and triggers, so a trigger at rest
+    // is at the bottom (-32767), not at 0. Gyro and accelerometer values are already on the
+    // report's scale and only need clamping.
     let wire = AxisRange::new(-i32::from(i16::MAX), i32::from(i16::MAX));
     let target = match axis {
         Axis::Lt | Axis::Rt | Axis::LeftThumbX | Axis::LeftThumbY | Axis::RightThumbX | Axis::RightThumbY => wire,
         _ => axis.canonical_range(),
     };
     let stretched = AxisRange::remap(value, axis.canonical_range(), target);
+    // Clamp before the cast: `as i16` would quietly wrap a value that is too big to
+    // the other end of the scale. The warning makes a config that keeps hitting the edge
+    // visible.
     let clamped = stretched.clamp(wire.min, wire.max);
     if clamped != stretched {
         log::warn!("{axis:?} value {stretched} is off the scale, clamping");
@@ -276,21 +291,11 @@ Read `write_axis` for its decisions. The d-pad returns early, because it is butt
 The features payload copies the config's choices into the fixed positions of the answer:
 
 ```rust src/sinput.rs
-/// Build the answer to "what can you do?". A game asks once, when it first
-/// opens the device.
-///
-/// ```text
-///  0..2    protocol version
-///  2..4    feature flags, one bit per `Feature`
-///  4       physical type
-///  5       face style (top 3 bits) and sub product (low 5 bits)
-///  6..8    polling interval in microseconds
-///  8..10   accelerometer range in G
-/// 10..12   gyroscope range in degrees per second
-/// 12..16   which buttons exist, one bit each, same numbering as the input report
-/// 16..18   touchpad count, finger count
-/// 18..24   serial number
-/// ```
+/// The answer to a game's "what can you do?", asked once when it opens the device:
+/// 0-1 protocol version, 2-3 feature bits, 4 physical type, 5 face style and sub product,
+/// 6-7 polling interval in microseconds, 8-9 accelerometer range in G, 10-11 gyroscope
+/// range in degrees per second, 12-15 buttons that exist, 16-17 touchpads, 18-23 serial
+/// number.
 pub fn build_features_payload(
     enabled: &EnabledFeatures,
     output: &OutputConfig,
@@ -302,7 +307,10 @@ pub fn build_features_payload(
         set_bit(&mut payload[2..4], feature_bit(feature));
     }
     payload[4] = output.physical_type as u8;
+    // Face style in the top three bits. The low five bits, 0x1f, mean "a generic
+    // controller that describes itself with the bits above".
     payload[5] = ((output.face_style as u8) << 5) | 0x1f;
+    // We send a report every 1000 microseconds (the 1 ms timer).
     payload[6..8].copy_from_slice(&1000u16.to_le_bytes());
     payload[8..10].copy_from_slice(&ACCEL_MAX_G.to_le_bytes());
     payload[10..12].copy_from_slice(&gyro_max.to_le_bytes());
@@ -310,9 +318,11 @@ pub fn build_features_payload(
     for &button in &enabled.buttons {
         set_bit(&mut payload[12..16], button_bit(button));
     }
+    // A d-pad is four buttons, bits 4 to 7 of the first button byte.
     if enabled.has_dpad {
         payload[12] |= 0xf0;
     }
+    // The serial lets a game tell two of our pads apart.
     payload[18..24].copy_from_slice(&output.serial);
     payload
 }

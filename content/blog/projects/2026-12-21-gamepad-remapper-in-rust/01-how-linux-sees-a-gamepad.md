@@ -149,6 +149,44 @@ Write down the name ending in `-event-joystick`. If you see two or three lines f
 
 Add them with `cargo add anyhow log env_logger`.
 
+### How Rust says "that went wrong"
+
+Almost every line of this project can fail. A file is missing, a pad is unplugged, a config has a typo. Rust has no exceptions. A function that can fail says so in its return type, `Result<T, E>`: either `Ok(value)` or `Err(error)`. The caller cannot use the value without first deciding what to do about the error. The compiler will not let it forget.
+
+Mostly the decision is "I can't fix this here, hand it to my caller", and the `?` operator does exactly that. `let text = read_to_string(path)?;` means: if this is `Ok`, give me the text; if it is `Err`, return the error from *this* function, now.
+
+That leaves one problem. An error handed up through five functions arrives at `main` saying `No such file or directory`, and nothing more. Which file? Why was it being read? `anyhow` fixes that with `.with_context(...)`, which wraps the error in a sentence from the level that knows what it was trying to do. Here is the whole idea in one program. Make a throwaway crate, `cargo add anyhow`, and put this in `src/main.rs`:
+
+```rust src/main.rs
+use anyhow::{Context, Result};
+
+fn read_settings(path: &str) -> Result<String> {
+    // `?` hands the error back to our caller; `with_context` adds a sentence on top.
+    let text = std::fs::read_to_string(path).with_context(|| format!("cannot read the settings from {path}"))?;
+    Ok(text)
+}
+
+fn main() -> Result<()> {
+    let text = read_settings("/no/such/file.json")?;
+    println!("{} bytes", text.len());
+    Ok(())
+}
+```
+
+```text
+Error: cannot read the settings from /no/such/file.json
+
+Caused by:
+    No such file or directory (os error 2)
+```
+
+Read it from the top down: what we were doing, then why it failed. When `main` returns an `Err`, Rust prints it this way and the program exits with status 1. We wrote no printing code at all. Every error message in this project is built like this. The bottom line comes from the operating system, and each line above it comes from a level of our code that added what it knew.
+
+Two smaller things the assignment leans on:
+
+- `std::env::args()` is an iterator over the command line, and its first item is the program's own name, not the first argument.
+- `let Some(path) = args.next() else { ... };` is a `let` that might not match. If it doesn't, the `else` block runs, and it must leave the function (`return`, `bail!`, `exit`). After that line, `path` is simply there, with no extra indentation.
+
 ### Assignment 1: A Crate That Takes A Config Path
 
 Here is the assignment:
@@ -180,8 +218,8 @@ The first line is the point of using `anyhow`: `bail!` built the error, and Rust
 Commit it as `01 A Crate That Takes A Config Path`. A commit message in this project is a number, a plain title, and a few lines that say *why*.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/1e3e7f305dac850d57c6b0fb3f308e71bcad76f7">Code review: 01 A Crate That Takes A Config Path</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/1e3e7f305dac850d57c6b0fb3f308e71bcad76f7.patch">Patch for step 1</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/c3afb1658d51484ca377fec05897f1cb554383f6">Code review: 01 A Crate That Takes A Config Path</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/c3afb1658d51484ca377fec05897f1cb554383f6.patch">Patch for step 1</a>
 </div>
 
 ### Code review
@@ -192,9 +230,13 @@ The whole program:
 use anyhow::{Result, bail};
 
 fn main() -> Result<()> {
+    // Log at info level unless RUST_LOG says otherwise; RUST_LOG=debug shows the
+    // chatty messages.
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
 
     let mut args = std::env::args().skip(1);
+    // The config path is the one thing the program cannot guess. Without it, stop
+    // with a usage line instead of a panic.
     let Some(config_path) = args.next() else {
         bail!("usage: gamepad-remapper <config.json>");
     };

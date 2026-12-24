@@ -15,6 +15,71 @@ Why a separate `View`, and not the `ControllerState` the loop already has? Two r
 - The state *forgets the gyro after every report* (`clear_motion`, chapter 2). A window that looked once every sixteen milliseconds would miss nearly every movement, so the view *adds up* the motion between looks.
 - The loop must never wait for the window. The view is a small copy, published at the end of each tick behind a lock that is held for a moment. The window can be slow, or minimised, or stuck, and the remapper does not notice.
 
+### Threads, Arc and Mutex in one program
+
+Three pieces of `std` carry this whole step:
+
+- `std::thread::spawn(move || { ... })` runs the closure on a new thread. `move` makes the closure *own* what it uses, because the new thread may outlive the function that started it.
+- `Mutex<T>` guards a value so that only one thread at a time can touch it. `lock()` waits for its turn and returns a guard, and the lock is let go when the guard goes out of scope. You do not unlock by hand, so you cannot forget to.
+- `Arc<T>` is a shared owner. `Arc::clone` makes another handle to the *same* value, so both threads can hold it, and the value is freed when the last handle goes.
+
+`Arc<Mutex<View>>` is all three together: one `View`, owned by both threads, touched by one at a time. Here is the reason the view *adds up* motion, as a program you can run. An "engine" thread turns a pretend gyro by one step every millisecond. A "window" thread looks every 16 milliseconds, like a 60 Hz screen, once at the last step only and once at the sum:
+
+```rust src/main.rs
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::Duration;
+
+/// What the engine leaves for the window.
+#[derive(Default)]
+struct View {
+    last_step: i64, // only the latest movement, like the state after clear_motion
+    added_up: i64,  // every movement since the window last looked
+}
+
+fn main() {
+    let view = Arc::new(Mutex::new(View::default()));
+    let for_engine = Arc::clone(&view);
+
+    // The engine: every millisecond the "gyro" turns by 1, for 200 ms.
+    let engine = thread::spawn(move || {
+        for _ in 0..200 {
+            {
+                let mut v = for_engine.lock().unwrap();
+                v.last_step = 1;
+                v.added_up += 1;
+            } // the lock is let go here, at the end of the block
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+
+    // The window: looks every 16 ms, like a 60 Hz screen.
+    let (mut seen_last, mut seen_added) = (0, 0);
+    for _ in 0..13 {
+        thread::sleep(Duration::from_millis(16));
+        let mut v = view.lock().unwrap();
+        seen_last += v.last_step;
+        seen_added += v.added_up;
+        v.added_up = 0; // taken, so start counting again
+    }
+    engine.join().unwrap();
+    let rest = view.lock().unwrap().added_up;
+    println!("the gyro turned 200 steps");
+    println!("looking at the last step only, the window saw {seen_last}");
+    println!("adding up between looks, it saw {seen_added} (+{rest} still waiting)");
+}
+```
+
+```text
+the gyro turned 200 steps
+looking at the last step only, the window saw 13
+adding up between looks, it saw 179 (+21 still waiting)
+```
+
+(Your numbers will differ a little, because sleeping is never exact. The 13 will not.) A window that only looks at the latest movement sees one step in sixteen and draws a gyro that barely moves. One that adds up sees all of it. Notice also the inner `{ }` block in the engine. It makes the guard drop *before* the sleep, so the lock is held for a few nanoseconds, not a millisecond. Holding a lock while you sleep, or while you draw, is the mistake that makes one thread wait for the other.
+
+Why must the *window* have the main thread, rather than the engine? Because the windowing library refuses otherwise. `eframe` opens its window through `winit`, and on Linux winit stops with "Initializing the event loop outside of the main thread is a significant cross-platform compatibility hazard" unless you build it with a special option. The engine does not care which thread it runs on, so it moves.
+
 ### Assignment 11: Move The Engine Out Of main
 
 Here is the assignment:
@@ -35,8 +100,8 @@ cargo run -- configs/xbox-style.json
 43 tests pass and the program behaves exactly as before. Commit it as `11 Move The Engine Out Of main`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/409adc4aeeb6676f2bec0220cb4bd3d923354d62">Code review: 11 Move The Engine Out Of main</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/409adc4aeeb6676f2bec0220cb4bd3d923354d62.patch">Patch for step 11</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ec7c2b11da15dda867e37f74aac9d0ac8dcf996c">Code review: 11 Move The Engine Out Of main</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ec7c2b11da15dda867e37f74aac9d0ac8dcf996c.patch">Patch for step 11</a>
 </div>
 
 ### Code review
@@ -44,17 +109,16 @@ cargo run -- configs/xbox-style.json
 The view is small, and its comments say why each field exists:
 
 ```rust src/remapper.rs
-/// What a window can look at while the engine runs. The engine writes it
-/// every millisecond, the window reads it whenever it draws a frame.
+/// What the engine and the window share. The engine writes the controller's state
+/// and the messages, the window writes what the user clicked (learning, save, reset).
 #[derive(Default)]
 pub struct View {
-    /// Buttons and axes as the pretend controller has them right now.
     pub state: ControllerState,
-    /// How far the gyro has turned since the window last asked. The state
-    /// itself forgets gyro movement after every report, so it adds up here.
+    // The gyro added up since the start, so the window can draw where it points. The
+    // state itself only holds movement since the last report.
     pub yaw: i64,
     pub pitch: i64,
-    /// For each device in the config, is it plugged in?
+    // One entry per config input: is that device plugged in right now?
     pub connected: Vec<bool>,
 }
 ```
@@ -62,7 +126,7 @@ pub struct View {
 and `publish` is the only place that writes to it:
 
 ```rust src/remapper.rs
-/// Copy what the window needs. Taking the lock is quick, and nothing else holds it for long.
+/// Copy what the window needs into the View. The lock is held only for the copy.
 fn publish(view: &SharedView, state: &ControllerState, devices: &[Option<InputDevice>]) {
     let mut view = view.lock().unwrap();
     view.state = state.clone();
@@ -80,6 +144,52 @@ A new command, `gamepad-remapper gui <config.json>`, spawns the remapper on its 
 
 Most of the window is drawing, and drawing is hard to test and easy to judge: **look at it**. But three little calculations hide inside it, and *those* can be tested, so pull them out as plain functions first: where a stick's dot goes inside its ring, how much of a trigger's bar to fill, and where the gyro's dot jumps when you turn the pad. One word to notice in their tests is **"and no further"**: a dot that leaves its ring when the stick reads slightly past full scale looks broken, so the functions clamp.
 
+### Immediate mode, in one small window
+
+Most window toolkits are **retained**: you create a button object once, keep it, and register a callback that runs when it is clicked. egui is **immediate**: once per frame, egui calls *your* function, and your function describes the whole window again from your current data. A button is drawn and asked "were you clicked?" in the same line. Here is a complete egui program, a counter and a dot, using the `eframe` version this project uses (`cargo add eframe@0.38`):
+
+```rust src/main.rs
+use eframe::egui;
+
+struct Counter {
+    presses: u32,
+}
+
+impl eframe::App for Counter {
+    // Called for every frame. Nothing from the last frame is kept: we describe the whole window again.
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        egui::CentralPanel::default().show(ui, |ui| {
+            ui.label(format!("pressed {} times", self.presses));
+            // The button is drawn *and* asked "were you clicked?" in the same line.
+            if ui.button("Press me").clicked() {
+                self.presses += 1;
+            }
+            // Draw on the rest of the panel: a dot that moves right with each press.
+            let (_, painter) = ui.allocate_painter(ui.available_size(), egui::Sense::hover());
+            let area = painter.clip_rect();
+            let x = area.left() + 20.0 + 15.0 * (self.presses % 20) as f32;
+            painter.circle_filled(egui::pos2(x, area.center().y), 10.0, egui::Color32::from_rgb(109, 40, 217));
+        });
+    }
+}
+
+fn main() -> eframe::Result {
+    eframe::run_native(
+        "counter",
+        eframe::NativeOptions::default(),
+        Box::new(|_cc| Ok(Box::new(Counter { presses: 0 }))),
+    )
+}
+```
+
+Click the button and the label and the dot both move. There is no "update the label" code: the next frame simply describes a different window. For us this is ideal, because our data, the shared `View`, changes a thousand times a second by itself, and an immediate-mode window shows it without any bookkeeping.
+
+The same program shows the three parts of the window in this step:
+
+- **Widgets** (`ui.label`, `ui.button`) for text and the Save and Reset buttons.
+- **A painter** (`allocate_painter`) for shapes: `rect_filled`, `circle_filled`, `circle_stroke`. Positions are `Pos2` in pixels, with **y growing downwards**, and offsets are `Vec2`.
+- **Asking for the next frame.** egui only redraws when something happens *in the window*, like a mouse move or a click. Our pad changes without the window knowing, so `ui.ctx().request_repaint()` at the end says "draw again as soon as you can".
+
 ### Assignment 12: A Window To Watch It
 
 Here is the assignment:
@@ -92,17 +202,22 @@ Here is the assignment:
 - Hint: everything is placed as a fraction of the window's area, so it scales with the window.
 
 ```rust src/gui.rs
+    /// A centred stick draws its dot in the middle.
     #[test]
     fn a_centred_stick_leaves_the_dot_in_the_middle() {
         assert_eq!(stick_offset(0, 0, 50.0), Vec2::ZERO);
     }
 
+    /// A full stick reaches the edge of its ring, and a value beyond the scale
+    /// stops there.
     #[test]
     fn a_full_stick_reaches_the_edge_and_no_further() {
         assert_eq!(stick_offset(32767, -32767, 50.0), Vec2::new(50.0, -50.0));
         assert_eq!(stick_offset(99999, 0, 50.0).x, 50.0);
     }
 
+    /// Triggers fill from empty to full, about half at half pressure, and never go
+    /// negative.
     #[test]
     fn triggers_fill_from_nothing_to_all() {
         assert_eq!(trigger_fill(0), 0.0);
@@ -111,6 +226,7 @@ Here is the assignment:
         assert_eq!(trigger_fill(-5), 0.0, "never a negative bar");
     }
 
+    /// A small turn moves the dot about a pixel, a huge one is capped.
     #[test]
     fn a_small_gyro_nudge_is_small_and_a_huge_one_is_capped() {
         assert!(gyro_kick(800, 0).x.abs() <= 1.01);
@@ -134,8 +250,8 @@ cargo run -- gui configs/xbox-style.json
 The sticks are at rest, the triggers empty, and the gyro dot sits in the middle, since this pad has no gyro. Move a stick and the dot follows, pull a trigger and the bar fills, unplug the pad and the dot turns red. Commit it as `12 A Window To Watch It`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/22846145e31816997d79a3bf39442623f30520fb">Code review: 12 A Window To Watch It</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/22846145e31816997d79a3bf39442623f30520fb.patch">Patch for step 12</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/1353a1f0a7771e04ceb1b0af1b7bc70b7c9f8c36">Code review: 12 A Window To Watch It</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/1353a1f0a7771e04ceb1b0af1b7bc70b7c9f8c36.patch">Patch for step 12</a>
 </div>
 
 ### Code review
@@ -143,18 +259,20 @@ The sticks are at rest, the triggers empty, and the gyro dot sits in the middle,
 The three calculations are what is worth reading. The first two scale a reading to the picture and clamp:
 
 ```rust src/gui.rs
-/// Stick values run from -32767 to 32767. Turn one into how far, in pixels, the dot sits from the middle.
+/// How far to draw a stick's dot from its centre. The value is clamped, so a
+/// reading off the scale stays inside the circle.
 pub fn stick_offset(x: i32, y: i32, radius: f32) -> Vec2 {
     let scale = |v: i32| (v as f32 / 32767.0).clamp(-1.0, 1.0) * radius;
     Vec2::new(scale(x), scale(y))
 }
 
-/// A trigger goes from 0 (let go) to 32767 (all the way). Turn it into 0.0 to 1.0.
+/// How full to draw a trigger's bar, from 0 to 1. Never negative, never over full.
 pub fn trigger_fill(value: i32) -> f32 {
     (value as f32 / 32767.0).clamp(0.0, 1.0)
 }
 
-/// How far a burst of gyro movement should push the dot.
+/// How far one frame's gyro movement pushes the dot, capped so a hard turn cannot
+/// throw it out of its box.
 fn gyro_kick(yaw: i64, pitch: i64) -> Vec2 {
     let scale = |v: i64| (v as f32 / 800.0).clamp(-40.0, 40.0);
     Vec2::new(scale(yaw), scale(pitch))
@@ -164,11 +282,15 @@ fn gyro_kick(yaw: i64, pitch: i64) -> Vec2 {
 How the window and the remapper share the program is in `main`: the engine goes on its own thread, the window takes the main one. This is the end of `main`, from the `if !show_window` check:
 
 ```rust src/main.rs
+    // Without a window, the engine runs on this thread until it stops.
     if !show_window {
         return remapper::run(config, None);
     }
 
+    // With a window, the engine runs on its own thread and the window on this one:
+    // most systems want windows on the main thread.
     let names = config.inputs.iter().map(|i| short_name(&i.source)).collect();
+    // The View is how the two threads talk. Each gets its own handle to it.
     let view = Arc::new(Mutex::new(remapper::View::default()));
     let for_engine = Arc::clone(&view);
     std::thread::spawn(move || {
@@ -217,8 +339,8 @@ cargo run -- gui configs/xbox-style.json      # press X, then Y: the left, then 
 48 tests pass. Commit it as `13 Put X And Y Back`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/7c5474380cce365a494b7029ce9a14e5c97d424f">Code review: 13 Put X And Y Back</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/7c5474380cce365a494b7029ce9a14e5c97d424f.patch">Patch for step 13</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/40eb9e2f04bc244a3317460b531d50cadefc7e40">Code review: 13 Put X And Y Back</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/40eb9e2f04bc244a3317460b531d50cadefc7e40.patch">Patch for step 13</a>
 </div>
 
 ### Code review
@@ -226,6 +348,9 @@ cargo run -- gui configs/xbox-style.json      # press X, then Y: the left, then 
 The fix is two lines in the config. The part worth doing properly is the **test**, with the reason written next to it (the comment tagged `(13.1)` in the repository) and in the failure messages, so that when it fails in a year it tells the person exactly which buttons and why, instead of "assertion failed":
 
 ```rust src/config.rs
+    /// The xpad driver reports the X button as BTN_X, which the kernel defines as
+    /// BTN_NORTH. The Xbox config swaps north and west so X and Y end up where they are
+    /// printed.
     #[test]
     fn on_an_xbox_pad_btn_north_is_the_left_button() {
         let config = Config::parse(include_str!("../configs/xbox-style.json")).unwrap();

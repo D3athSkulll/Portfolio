@@ -59,6 +59,8 @@ Here is the assignment:
 The reverse lookup, and a test that every name we can print parses back to its own code:
 
 ```rust src/codes.rs
+    /// From a number back to a name: we expect the modern name (BTN_SOUTH, not
+    /// BTN_A), and None for a number the header does not define.
     #[test]
     fn going_back_picks_the_most_specific_name() {
         assert_eq!(key_name(0x130), Some("BTN_SOUTH"));
@@ -69,6 +71,8 @@ The reverse lookup, and a test that every name we can print parses back to its o
         assert_eq!(key_name(0xfff0), None);
     }
 
+    /// Round trip over every code: whatever name we give a number must read back as
+    /// the same number, or a saved config would change meaning.
     #[test]
     fn every_code_we_can_name_parses_back_to_itself() {
         for code in 0..=0x2ff {
@@ -90,10 +94,11 @@ The reverse lookup, and a test that every name we can print parses back to its o
 The two rules, as tests. After `assign_key(0, 0x137, Button::South)` South has exactly one key (the new one), the right bumper has none, and the old South key is unbound. That last part is a choice, and the test says so; a friendlier design would swap the two (see the Big Task).
 
 ```rust src/config.rs
+    /// Assigning the right bumper's key to South: South has only that key, the old
+    /// South key is unbound, and the right bumper button lost its key.
     #[test]
     fn assigning_a_key_moves_the_button_to_it() {
         let mut config = Config::parse(include_str!("../configs/xbox-style.json")).unwrap();
-        // Let the right bumper (BTN_TR, 0x137) press South instead.
         config.assign_key(0, 0x137, Button::South);
 
         let keys = &config.inputs[0].keys;
@@ -101,11 +106,11 @@ The two rules, as tests. After `assign_key(0, 0x137, Button::South)` South has e
         assert_eq!(south, [0x137], "South has exactly one key now, the new one");
         assert!(keys.iter().all(|k| k.button != Button::RightBumper || k.code != 0x137));
         assert_eq!(keys.iter().filter(|k| k.code == 0x137).count(), 1, "a key means one thing");
-        // The old South key (BTN_SOUTH, 0x130) is now unbound, and the right bumper too.
         assert!(!keys.iter().any(|k| k.code == 0x130));
         assert!(!keys.iter().any(|k| k.button == Button::RightBumper));
     }
 
+    /// Repeating an assignment must not add a second copy of the key.
     #[test]
     fn assigning_the_same_key_again_changes_nothing() {
         let mut config = Config::parse(include_str!("../configs/xbox-style.json")).unwrap();
@@ -126,8 +131,8 @@ cargo run -- gui my-config.json
 54 tests pass. In the window: click **B**, then press the **X** button on the pad. The window says *B (East) now follows BTN_NORTH (key 0x133)*, and from now on pressing X lights **B**. Commit it as `14 Click A Button, Press The Key You Want`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/c1b4d12d9be685d01f0faf6cb94ded998b235c1b">Code review: 14 Click A Button, Press The Key You Want</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/c1b4d12d9be685d01f0faf6cb94ded998b235c1b.patch">Patch for step 14</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/35d14147d04e8c458c42dfc0a7436d182631ac13">Code review: 14 Click A Button, Press The Key You Want</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/35d14147d04e8c458c42dfc0a7436d182631ac13.patch">Patch for step 14</a>
 </div>
 
 ### Code review
@@ -135,13 +140,15 @@ cargo run -- gui my-config.json
 `assign_key` is the two rules in six lines. Note the asymmetry from the Hint:
 
 ```rust src/config.rs
-    /// Make `code` on device `slot` press `button`, taking the button away
-    /// from whatever it was bound to before. A button has one home, and a
-    /// physical key can only mean one thing.
+    /// Make key `code` on device `slot` press `button`. A button has only one key in
+    /// the whole config, and a key means only one button on its device, so both old
+    /// bindings go first.
     pub fn assign_key(&mut self, slot: usize, code: u16, button: Button) {
         for input in &mut self.inputs {
+            // Take the button away from every device...
             input.keys.retain(|k| k.button != button);
         }
+        // ...and take the key away from whatever button it pressed before.
         self.inputs[slot].keys.retain(|k| k.code != code);
         self.inputs[slot].keys.push(KeyEntry { code, button });
     }
@@ -150,7 +157,8 @@ cargo run -- gui my-config.json
 `learn_key` is the glue: it looks at what each device last saw, and rebuilds the tables on the spot. The call to `release_all_buttons` is the stuck button fix:
 
 ```rust src/remapper.rs
-/// A key went down. If the window is waiting to learn one, bind it.
+/// Bind the key just pressed to the button the window is waiting for, and rebuild
+/// that device's rules on the spot.
 fn learn_key(
     view: &SharedView,
     config: &mut Config,
@@ -160,10 +168,18 @@ fn learn_key(
     state: &mut ControllerState,
 ) {
     let mut view = view.lock().unwrap();
+    // Not learning: the key press was just a key press.
     let Some(button) = view.learning.take() else { return };
 
+    // The press that started this was already counted under the old rules, and its
+    // release will be counted under the new ones. Without releasing everything, the old
+    // button would never be let go.
     config.assign_key(slot, code, button);
+    // The rules changed while keys may be held: let go of everything so no button
+    // sticks.
     state.release_all_buttons();
+    // Name the key the way the kernel does, with its code, for example BTN_SOUTH
+    // (key 0x130).
     let key = format!("{} (key {code:#05x})", crate::codes::key_name(code).unwrap_or("an unnamed key"));
     let what = format!("{} ({button:?}) now follows {key}", button.label());
     match device.reload(&config.inputs[slot]) {
@@ -200,6 +216,67 @@ Two details make the saved file nicer to own:
 - **Write to a temporary name, then rename.** If the program crashes halfway through writing, a rename never leaves a half-written config: the old one is still there.
 - **Keep the pairs on one line.** `serde_json::to_string_pretty` puts `["BTN_SOUTH", "south"]` on four lines, which is unreadable. A small `one_line_pairs` pass over the output puts them back, so the saved file still looks like the one you wrote by hand.
 
+### The other half of try_from
+
+Chapter 2 read a pair of names and turned it into a number with `#[serde(try_from = "...")]`. Writing needs the opposite: hold a number, write a name. serde's matching attribute is `into`, and it needs a `From` going the other way. This is chapter 2's `Key` with both directions (add `serde` with `derive`, and `serde_json`):
+
+```rust src/main.rs
+use serde::{Deserialize, Serialize};
+
+/// Read as ["BTN_SOUTH", "south"], held as a number, written back as a name.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(try_from = "(String, String)", into = "(String, String)")]
+struct Key {
+    code: u16,
+    button: String,
+}
+
+const NAMES: [(&str, u16); 2] = [("BTN_SOUTH", 0x130), ("BTN_EAST", 0x131)];
+
+impl TryFrom<(String, String)> for Key {
+    type Error = String;
+    fn try_from((name, button): (String, String)) -> Result<Key, String> {
+        let (_, code) = NAMES.iter().find(|(n, _)| *n == name).ok_or(format!("unknown key name {name:?}"))?;
+        Ok(Key { code: *code, button })
+    }
+}
+
+/// The other direction. `into` needs `From<Key>` for the pair (which gives `Into` for free).
+impl From<Key> for (String, String) {
+    fn from(key: Key) -> (String, String) {
+        let (name, _) = NAMES.iter().find(|(_, c)| *c == key.code).expect("every code we hold has a name");
+        (name.to_string(), key.button)
+    }
+}
+
+fn main() {
+    let read: Vec<Key> = serde_json::from_str(r#"[["BTN_EAST", "south"]]"#).unwrap();
+    println!("held:    {read:?}");
+    let written = serde_json::to_string(&read).unwrap();
+    println!("written: {written}");
+    let again: Vec<Key> = serde_json::from_str(&written).unwrap();
+    println!("same after a round trip: {}", again == read);
+    println!("pretty:\n{}", serde_json::to_string_pretty(&read).unwrap());
+}
+```
+
+```text
+held:    [Key { code: 305, button: "south" }]
+written: [["BTN_EAST","south"]]
+same after a round trip: true
+pretty:
+[
+  [
+    "BTN_EAST",
+    "south"
+  ]
+]
+```
+
+Two things to notice. `into` needs `Clone`, because serde converts a *copy* and leaves your value alone. And look at the pretty output: one short rule has become six lines. That is why `one_line_pairs` exists.
+
+Why a temporary file and a rename? Writing a file is many small writes, and a crash or a full disk can stop it halfway, leaving a config that no longer parses: the one file you need in order to start again. `rename` is different. When both names are on the same filesystem, the kernel swaps the name over in one step, so anyone who opens the path gets either the whole old file or the whole new one. That is also why the temporary file goes *next to* the real one, not in `/tmp`. `/tmp` is often a different filesystem, and there `rename` fails rather than copying.
+
 ### Assignment 15: Save What You Learned
 
 Here is the assignment:
@@ -211,6 +288,7 @@ Here is the assignment:
 - Hint: compare `serde_json::to_string(&config)` of the original and of the re-read copy, and also `derive_features()`, so that a field lost on the way out is noticed.
 
 ```rust src/config.rs
+    /// Round trip: write a config out, read it back, and nothing has changed.
     #[test]
     fn a_saved_config_reads_back_the_same() {
         for example in [EXAMPLE, include_str!("../configs/xbox-style.json")] {
@@ -222,13 +300,13 @@ Here is the assignment:
         }
     }
 
+    /// The tidied file has each pair on one line and still reads back the same.
     #[test]
     fn pairs_are_put_back_on_one_line() {
         let config = Config::parse(EXAMPLE).unwrap();
         let tidy = one_line_pairs(&serde_json::to_string_pretty(&config).unwrap());
         assert!(tidy.contains(r#"["BTN_SOUTH", "south"],"#), "{tidy}");
         assert!(tidy.contains(r#"["REL_X", "yaw_diff", 1023, -1023],"#), "{tidy}");
-        // Still valid, and still the same config.
         let again = Config::parse(&tidy).unwrap();
         assert_eq!(again.derive_features(), config.derive_features());
         assert_eq!(again.inputs[2].axes[0].src, config.inputs[2].axes[0].src);
@@ -258,8 +336,8 @@ and the file looks like the one you wrote by hand. This is the end of the key li
 Commit it as `15 Save What You Learned`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/a360b1dac164c270e7baf0ba668ff479de417be4">Code review: 15 Save What You Learned</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/a360b1dac164c270e7baf0ba668ff479de417be4.patch">Patch for step 15</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/d5ef316860f5f15a31627cb22ad7197177c43d23">Code review: 15 Save What You Learned</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/d5ef316860f5f15a31627cb22ad7197177c43d23.patch">Patch for step 15</a>
 </div>
 
 ### Code review
@@ -267,11 +345,12 @@ Commit it as `15 Save What You Learned`.
 `save` is the temporary name and the rename. Read the two `with_context` messages: each says which file failed and what we were doing to it.
 
 ```rust src/config.rs
-    /// Write the config back as JSON. It goes to a temporary file first and
-    /// is then renamed, so a crash half way never leaves a broken config behind.
+    /// Write the config back to a file, with kernel names and tidy pairs.
     pub fn save(&self, path: impl AsRef<Path>) -> Result<()> {
         let path = path.as_ref();
         let text = one_line_pairs(&serde_json::to_string_pretty(self)?);
+        // Write a temporary file and rename it over the real one. A rename is all or
+        // nothing, so a crash half way cannot leave a broken config behind.
         let temporary = path.with_extension("json.tmp");
         fs::write(&temporary, text + "\n").with_context(|| format!("cannot write {}", temporary.display()))?;
         fs::rename(&temporary, path).with_context(|| format!("cannot replace {}", path.display()))?;
@@ -282,13 +361,15 @@ Commit it as `15 Save What You Learned`.
 and the tidy pass is a plain function from text to text, so it has its own test:
 
 ```rust src/config.rs
-/// serde_json prints every item of every list on its own line, which turns
-/// `["BTN_SOUTH", "south"]` into four lines. The pairs are what you read
-/// and edit by hand, so put each one back on a single line.
+/// serde_json's pretty printer puts every item of a list on its own line, so one key
+/// pair takes four lines. This puts each innermost list back on one line, so a saved file
+/// still reads like the one written by hand.
 fn one_line_pairs(pretty: &str) -> String {
     let mut out = Vec::new();
     let mut lines = pretty.lines();
     while let Some(line) = lines.next() {
+        // A line that is only "[" opens a list of plain values (a pair). Anything
+        // else is copied as it is.
         if line.trim() != "[" {
             out.push(line.to_string());
             continue;
@@ -296,6 +377,8 @@ fn one_line_pairs(pretty: &str) -> String {
         let indent = &line[..line.len() - line.trim_start().len()];
         let mut items = Vec::new();
         let mut closing = "]";
+        // Collect the items up to the closing bracket, then write them on a single
+        // line.
         for inner in lines.by_ref() {
             if inner.trim_start().starts_with(']') {
                 closing = inner.trim();
@@ -338,12 +421,16 @@ Here is the assignment:
 - Write the tests below first, with a helper that writes a temporary config.
 
 ```rust src/remapper.rs
+    /// A copy of the Xbox-style config in the temp directory, so tests can save over
+    /// it.
     fn temp_config(name: &str) -> PathBuf {
         let path = std::env::temp_dir().join(format!("remapper-{name}-{}.json", std::process::id()));
         std::fs::write(&path, include_str!("../configs/xbox-style.json")).unwrap();
         path
     }
 
+    /// Teach South a new key, ask for a reset: South is back on its old key, the
+    /// request and the half-finished learn are cleared, and the message says so.
     #[test]
     fn reset_brings_back_the_saved_config() {
         let path = temp_config("reset");
@@ -351,7 +438,6 @@ Here is the assignment:
         let view: SharedView = Arc::new(Mutex::new(View::default()));
         let mut state = ControllerState::new();
 
-        // Teach it something, then ask the window's Reset.
         config.assign_key(0, 0x137, Button::South);
         let south_keys = |c: &Config| c.inputs[0].keys.iter().filter(|k| k.button == Button::South).map(|k| k.code).collect::<Vec<_>>();
         assert_eq!(south_keys(&config), [0x137]);
@@ -370,6 +456,7 @@ Here is the assignment:
         std::fs::remove_file(&path).unwrap();
     }
 
+    /// Without a request, the taught key stays.
     #[test]
     fn reset_does_nothing_unless_asked() {
         let path = temp_config("quiet");
@@ -381,6 +468,8 @@ Here is the assignment:
         std::fs::remove_file(&path).unwrap();
     }
 
+    /// A save writes the taught key to the file, and reading the file back finds
+    /// it.
     #[test]
     fn saving_writes_what_was_taught() {
         let path = temp_config("save");
@@ -420,8 +509,8 @@ cargo run -- gui my-config.json      # teach a key, then click Reset
 Commit it as `16 A Reset Button`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/e869bb641cc605db70b624cd4c32f8789daf20fc">Code review: 16 A Reset Button</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/e869bb641cc605db70b624cd4c32f8789daf20fc.patch">Patch for step 16</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/f76c1e9f5c182220bec0570c6bccd06f78da5fca">Code review: 16 A Reset Button</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/f76c1e9f5c182220bec0570c6bccd06f78da5fca.patch">Patch for step 16</a>
 </div>
 
 ### Code review
@@ -429,8 +518,7 @@ Commit it as `16 A Reset Button`.
 `reset_if_asked` is the whole feature. Read it for its order: take the request flag first (so a reset asked twice is one reset), then refuse if the devices differ, and only then swap the config and rebuild.
 
 ```rust src/remapper.rs
-/// The window has a Reset button. When it was pressed, read the config file
-/// again, which brings back whatever was last saved (or the file you started with).
+/// If the window asked for a reset, read the config file again and go back to it.
 fn reset_if_asked(
     view: &SharedView,
     config: &mut Config,
@@ -439,12 +527,16 @@ fn reset_if_asked(
     state: &mut ControllerState,
 ) {
     let mut view = view.lock().unwrap();
+    // Read and clear the request in one step.
     if !std::mem::take(&mut view.reset_requested) {
         return;
     }
+    // A reset also cancels a half-finished learn.
     view.learning = None;
 
     let fresh = match Config::load(path) {
+        // Open devices are matched to the config by position, so a file that now
+        // lists other devices cannot be applied to them. Then the user has to restart.
         Ok(fresh) if fresh.same_devices(config) => fresh,
         Ok(_) => {
             view.message = "the file now lists other devices, restart to use it".to_string();
@@ -456,6 +548,7 @@ fn reset_if_asked(
         }
     };
     *config = fresh;
+    // Give every open device the old rules back.
     for (slot, device) in devices.iter_mut().enumerate() {
         if let Some(device) = device {
             if let Err(e) = device.reload(&config.inputs[slot]) {
@@ -463,6 +556,8 @@ fn reset_if_asked(
             }
         }
     }
+    // The rules changed while keys may be held: let go of everything so no button
+    // sticks.
     state.release_all_buttons();
     view.message = format!("back to the config in {}", path.display());
     log::info!("{}", view.message);
@@ -472,9 +567,9 @@ fn reset_if_asked(
 and the one method it leans on:
 
 ```rust src/config.rs
-    /// Do both configs read the same devices, in the same order? Only then can
-    /// one replace the other while the program runs, because the open devices
-    /// are matched to the config by position.
+    /// True if both configs list the same device paths in the same order. Open
+    /// devices are matched to the config by position, so only then may one config replace
+    /// the other while the program runs.
     pub fn same_devices(&self, other: &Config) -> bool {
         self.inputs.len() == other.inputs.len()
             && self.inputs.iter().zip(&other.inputs).all(|(a, b)| a.source == b.source)

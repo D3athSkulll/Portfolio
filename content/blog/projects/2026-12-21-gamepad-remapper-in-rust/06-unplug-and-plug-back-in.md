@@ -12,6 +12,90 @@ Notice what the watcher does *not* do: it does not say **what** changed. Parsing
 
 One trap carries over from chapter 5: reading the news must *use it up*, or the loop wakes for ever.
 
+### What inotify hands you
+
+inotify is three calls and one record:
+
+```c /usr/include/sys/inotify.h
+extern int inotify_init1 (int __flags) __THROW;
+extern int inotify_add_watch (int __fd, const char *__name, uint32_t __mask)
+  __THROW;
+```
+
+`inotify_init1` gives you a file. `inotify_add_watch` adds a directory to it, with a mask of the kinds of change you want to hear about. From then on, the file becomes readable whenever something matching happens, and `read` hands you records of this shape:
+
+```c /usr/include/sys/inotify.h
+struct inotify_event
+{
+  int wd;		/* Watch descriptor.  */
+  uint32_t mask;	/* Watch mask.  */
+  uint32_t cookie;	/* Cookie to synchronize two events.  */
+  uint32_t len;		/* Length (including NULs) of name.  */
+  char name __flexarr;	/* Name.  */
+};
+```
+
+Unlike an evdev record, this one has no fixed size: 16 bytes of header, then `len` bytes of file name. Because it is just a file, it goes into the epoll list from chapter 5 like any other, as `Source::Inotify`.
+
+We ask for three kinds of change:
+
+- `IN_CREATE`: a file appeared in the directory.
+- `IN_MOVED_TO`: a file was renamed into it. udev makes some links by creating them under a temporary name and renaming them into place.
+- `IN_ATTRIB`: a file's owner or permissions changed.
+
+The last one looks odd for a hot-plug watcher, and it is the subject of a bug story later in this chapter. You can watch the order of news yourself. This program does what udev does for a new pad: it creates a file, then changes its permissions. It uses the `libc` crate (`cargo add libc`):
+
+```rust src/main.rs
+use std::ffi::CString;
+use std::os::unix::fs::PermissionsExt;
+
+fn main() {
+    let dir = std::env::temp_dir().join("inotify-peek");
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let fd = unsafe { libc::inotify_init1(libc::IN_NONBLOCK) };
+    let c_dir = CString::new(dir.to_str().unwrap()).unwrap();
+    let mask = libc::IN_CREATE | libc::IN_MOVED_TO | libc::IN_ATTRIB;
+    unsafe { libc::inotify_add_watch(fd, c_dir.as_ptr(), mask) };
+
+    // Do what udev does for a new pad: make the node, then change who may read it.
+    let node = dir.join("event99");
+    std::fs::write(&node, b"").unwrap();
+    std::fs::set_permissions(&node, std::fs::Permissions::from_mode(0o660)).unwrap();
+
+    let mut buffer = [0u8; 4096];
+    let n = unsafe { libc::read(fd, buffer.as_mut_ptr().cast(), buffer.len()) };
+    println!("one read gave {n} bytes");
+    let mut at = 0;
+    while at < n as usize {
+        // Each record: wd (4), mask (4), cookie (4), len (4), then `len` bytes of name.
+        let field = |i: usize| u32::from_ne_bytes(buffer[at + i..at + i + 4].try_into().unwrap());
+        let (mask, len) = (field(4), field(12) as usize);
+        let name = String::from_utf8_lossy(&buffer[at + 16..at + 16 + len]);
+        let what = match mask {
+            libc::IN_CREATE => "IN_CREATE",
+            libc::IN_ATTRIB => "IN_ATTRIB",
+            libc::IN_MOVED_TO => "IN_MOVED_TO",
+            _ => "other",
+        };
+        println!("  {what:<11} {:?}  (record of {} bytes)", name.trim_end_matches('\0'), 16 + len);
+        at += 16 + len;
+    }
+    let again = unsafe { libc::read(fd, buffer.as_mut_ptr().cast(), buffer.len()) };
+    println!("read again: {again} ({})", std::io::Error::last_os_error());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+```
+
+```text
+one read gave 64 bytes
+  IN_CREATE   "event99"  (record of 32 bytes)
+  IN_ATTRIB   "event99"  (record of 32 bytes)
+read again: -1 (Resource temporarily unavailable (os error 11))
+```
+
+Three things to take from the output. Two changes arrived in **one** read, so a reader must expect several records at once. The file appeared *before* it could be read by the right people, and that is exactly the order a real pad's node goes through. And the second read found nothing: reading **used up** the news, which is what keeps epoll from waking us for ever. Our watcher keeps that last property and throws the rest away, because, as said above, any news gets the same answer.
+
 ### Assignment 9: Unplug And Plug Back In
 
 Here is the assignment:
@@ -26,6 +110,8 @@ Here is the assignment:
 A directory in `/tmp` stands in for `/dev/input`:
 
 ```rust src/watcher.rs
+    /// A new file next to a configured path is noticed once, and the news is gone
+    /// after reading.
     #[test]
     fn creating_a_file_in_a_watched_directory_is_noticed() {
         let dir = std::env::temp_dir().join(format!("pad-watch-{}", std::process::id()));
@@ -64,8 +150,8 @@ cargo test
 43 tests pass. The live check needs a device you can unplug, which is the next assignment. Commit this step as `09 Unplug And Plug Back In`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/74b8340ab09dc8feec96a624c7332f4fd6c0490e">Code review: 09 Unplug And Plug Back In</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/74b8340ab09dc8feec96a624c7332f4fd6c0490e.patch">Patch for step 9</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/674c5b8660f82125e6a55f41cc0ebf60d2f67e04">Code review: 09 Unplug And Plug Back In</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/674c5b8660f82125e6a55f41cc0ebf60d2f67e04.patch">Patch for step 9</a>
 </div>
 
 ### Code review
@@ -74,27 +160,36 @@ The watcher is small. Look at which directories it adds and why `/dev/input` is 
 
 ```rust src/watcher.rs
 impl DeviceWatcher {
-    /// Watch `/dev/input` and the directory of every path in `sources`
-    /// (usually `/dev/input/by-id`, where the stable names live).
+    /// Watch the directory of every device path in the config, and /dev/input itself.
     pub fn new<'a>(sources: impl IntoIterator<Item = &'a str>) -> io::Result<DeviceWatcher> {
+        // SAFETY: inotify_init1 takes only flags. Non-blocking, so changed() can read
+        // until empty.
         let fd = unsafe { libc::inotify_init1(libc::IN_NONBLOCK | libc::IN_CLOEXEC) };
         if fd < 0 {
             return Err(io::Error::last_os_error());
         }
-        // SAFETY: inotify_init1 just gave us this descriptor.
+        // SAFETY: the descriptor was just created and nothing else owns it.
         let fd = unsafe { OwnedFd::from_raw_fd(fd) };
 
+        // /dev/input is always watched. udev gives us permission on the event node
+        // there, not on the by-id link, and that permission change is the news that the
+        // device can be opened.
         let mut dirs: Vec<&Path> = vec![Path::new("/dev/input")];
         for source in sources {
             if let Some(dir) = Path::new(source).parent() {
+                // Several devices in one directory need only one watch.
                 if !dirs.contains(&dir) {
                     dirs.push(dir);
                 }
             }
         }
         for dir in dirs {
+            // inotify wants a C string. A path with a zero byte in it cannot be one.
             let c_dir = CString::new(dir.as_os_str().as_bytes()).map_err(io::Error::other)?;
+            // SAFETY: c_dir is a valid C string that lives until the call returns.
             let wd = unsafe { libc::inotify_add_watch(fd.as_raw_fd(), c_dir.as_ptr(), WATCH_FOR) };
+            // A directory that does not exist yet is not fatal: the other watches
+            // still work, so warn and carry on.
             if wd < 0 {
                 log::warn!("cannot watch {}: {}", dir.display(), io::Error::last_os_error());
             }
@@ -102,16 +197,20 @@ impl DeviceWatcher {
         Ok(DeviceWatcher { fd })
     }
 
+    /// The file descriptor, to register with the event loop.
     pub fn fd(&self) -> RawFd {
         self.fd.as_raw_fd()
     }
 
-    /// Has anything changed since last time? Reads and throws away the news
-    /// so that the file stops being "readable" until the next change.
+    /// Did anything change since the last call? Reads and throws away all waiting
+    /// notices: which file changed does not matter, because the remapper simply retries
+    /// every missing device.
     pub fn changed(&self) -> bool {
         let mut buffer = [0u8; 4096];
         let mut any = false;
         loop {
+            // SAFETY: we read at most buffer.len() bytes into a buffer that lives
+            // for the whole call.
             let n = unsafe { libc::read(self.fd.as_raw_fd(), buffer.as_mut_ptr().cast(), buffer.len()) };
             if n <= 0 {
                 return any;
@@ -126,6 +225,8 @@ In `main`, the only new arm in the loop is the one that reacts to the news. It i
 
 ```rust src/main.rs
                 Source::Inotify => {
+                    // Something changed in /dev/input: try to open every missing
+                    // device.
                     if watcher.changed() {
                         connect_missing(&config, &mut devices, &event_loop)?;
                     }
@@ -135,7 +236,9 @@ In `main`, the only new arm in the loop is the one that reacts to the news. It i
 and `connect_missing` is the blunt rule itself: skip what is connected, retry the rest.
 
 ```rust src/main.rs
-/// Try again to open every device that is not connected yet.
+/// Try to open every device that is not connected. A failure is normal here (the file
+/// may appear before we are allowed to open it), so it is only a debug message, and the
+/// next change will try again.
 fn connect_missing(config: &Config, devices: &mut [Option<InputDevice>], event_loop: &EventLoop) -> Result<()> {
     for (slot, input) in config.inputs.iter().enumerate() {
         if devices[slot].is_some() {
@@ -176,6 +279,43 @@ It uses `/dev/uinput`, the sibling of `/dev/uhid`. You write the description of 
 
 Its ioctl numbers use the same `const fn` as chapter 4, with the letter `'U'` in place of `'E'`.
 
+### How uinput builds a device
+
+Chapter 5 made a pad with `/dev/uhid`, at the **HID** level: we described the reports' bytes, and the kernel's HID drivers turned them into evdev events. `/dev/uinput` works one level up. We describe an **evdev** device directly ("I have these keys, and these axes with these ranges") and write `input_event` records, the same 24 byte records we have been reading since chapter 4. The pair matches the two doors of chapter 1: uhid is a fake for games that read HID, uinput is a fake for programs that read evdev, and our remapper reads evdev.
+
+Creating one is a short conversation of ioctls with the letter `'U'`:
+
+```c /usr/include/linux/uinput.h
+#define UI_DEV_CREATE		_IO(UINPUT_IOCTL_BASE, 1)
+#define UI_DEV_DESTROY		_IO(UINPUT_IOCTL_BASE, 2)
+#define UI_DEV_SETUP _IOW(UINPUT_IOCTL_BASE, 3, struct uinput_setup)
+#define UI_ABS_SETUP _IOW(UINPUT_IOCTL_BASE, 4, struct uinput_abs_setup)
+#define UI_SET_EVBIT		_IOW(UINPUT_IOCTL_BASE, 100, int)
+#define UI_SET_KEYBIT		_IOW(UINPUT_IOCTL_BASE, 101, int)
+#define UI_SET_ABSBIT		_IOW(UINPUT_IOCTL_BASE, 103, int)
+#define UI_GET_SYSNAME(len)	_IOC(_IOC_READ, UINPUT_IOCTL_BASE, 44, len)
+```
+
+In order:
+
+1. `UI_SET_EVBIT(EV_KEY)` and `UI_SET_EVBIT(EV_ABS)`: "this device has keys and absolute axes".
+2. `UI_SET_KEYBIT(code)` once per key, and `UI_SET_ABSBIT(code)` once per axis: which ones.
+3. `UI_ABS_SETUP` once per axis, with its range. This is the same `input_absinfo` that chapter 4 *read* with `EVIOCGABS`, now *written*:
+
+   ```c /usr/include/linux/uinput.h
+   struct uinput_abs_setup {
+   	__u16  code; /* axis code */
+   	/* __u16 filler; */
+   	struct input_absinfo absinfo;
+   };
+   ```
+
+   Note the commented-out filler. C pads the struct so that `absinfo` starts at a 4 byte boundary. Our `#[repr(C)]` copy pads it the same way, and that is why, unlike chapter 5's uhid structs, this one must **not** be `packed`.
+4. `UI_DEV_SETUP` with the name and the vendor and product numbers, then `UI_DEV_CREATE`. The device now exists, and a new `/dev/input/eventN` appears.
+5. `UI_GET_SYSNAME` says which `inputN` it became under `/sys/devices/virtual/input/`. The `eventN` inside that directory is the node to link to.
+
+After that, pressing a button is two writes to the uinput file: an `EV_KEY` record with the code and the value 1, then an `EV_SYN` record that closes the bundle. You have been reading the same records since chapter 4.
+
 ### Assignment 10: A Fake Pad, Docs And A udev Rule
 
 Here is the assignment:
@@ -203,8 +343,8 @@ cargo run --example fake_pad -- /tmp/fakepads/pad 5
 What you should see in terminal 1 is: **not connected yet** (the fake pad does not exist when the remapper starts, and that is fine); **connected** a second after the fake pad starts; **lost** after five seconds; and, if you run the fake pad again, **connected** again. Run it a few times in a row: each time it is the same slot coming back. Commit it as `10 A Fake Pad, Docs And A udev Rule`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ac894d12daaf5a75d2804fda117af4aced391915">Code review: 10 A Fake Pad, Docs And A udev Rule</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ac894d12daaf5a75d2804fda117af4aced391915.patch">Patch for step 10</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/9d6cb1519300306c6a6615e2e3efa14e2fb6139c">Code review: 10 A Fake Pad, Docs And A udev Rule</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/9d6cb1519300306c6a6615e2e3efa14e2fb6139c.patch">Patch for step 10</a>
 </div>
 
 ### Code review
@@ -212,19 +352,20 @@ What you should see in terminal 1 is: **not connected yet** (the fake pad does n
 The fake pad begins by saying which keys and axes an Xbox 360 pad has, and with which ranges. The order of `KEYS` is the order used by `configs/xbox-style.json`:
 
 ```rust examples/fake_pad.rs
-/// The keys an Xbox 360 pad has, in the order used by configs/xbox-style.json.
+/// The buttons an Xbox 360 pad reports: A, B, X, Y, the bumpers, select, start, mode
+/// and the two stick clicks.
 const KEYS: [u16; 11] = [0x130, 0x131, 0x133, 0x134, 0x136, 0x137, 0x13a, 0x13b, 0x13c, 0x13d, 0x13e];
 
-/// (axis code, minimum, maximum), as the Xbox 360 pad reports them.
+/// Every axis the fake pad claims, with the range a real Xbox 360 pad reports.
 const AXES: [(u16, i32, i32); 8] = [
-    (0, -32768, 32767),  // ABS_X
-    (1, -32768, 32767),  // ABS_Y
-    (2, 0, 255),         // ABS_Z, the left trigger
-    (3, -32768, 32767),  // ABS_RX
-    (4, -32768, 32767),  // ABS_RY
-    (5, 0, 255),         // ABS_RZ, the right trigger
-    (0x10, -1, 1),       // ABS_HAT0X
-    (0x11, -1, 1),       // ABS_HAT0Y
+    (0, -32768, 32767), // ABS_X, left stick x
+    (1, -32768, 32767), // ABS_Y, left stick y
+    (2, 0, 255), // ABS_Z, left trigger
+    (3, -32768, 32767), // ABS_RX, right stick x
+    (4, -32768, 32767), // ABS_RY, right stick y
+    (5, 0, 255), // ABS_RZ, right trigger
+    (0x10, -1, 1), // ABS_HAT0X, d-pad left and right
+    (0x11, -1, 1), // ABS_HAT0Y, d-pad up and down
 ];
 ```
 

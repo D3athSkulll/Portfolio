@@ -38,6 +38,8 @@ Here is the assignment:
 The tests start with the round trip of the sticky notes, then the real calls:
 
 ```rust src/event_loop.rs
+    /// Every kind of Source, including a high slot number, comes back from its
+    /// token.
     #[test]
     fn tokens_survive_the_round_trip() {
         for source in [Source::Uhid, Source::Timer, Source::Inotify, Source::Input(0), Source::Input(41)] {
@@ -45,6 +47,8 @@ The tests start with the round trip of the sticky notes, then the real calls:
         }
     }
 
+    /// With nothing registered, wait times out with an empty list instead of
+    /// blocking.
     #[test]
     fn nothing_ready_means_an_empty_answer() {
         let event_loop = EventLoop::new().unwrap();
@@ -52,6 +56,8 @@ The tests start with the round trip of the sticky notes, then the real calls:
         assert!(ready.is_empty());
     }
 
+    /// A 2 ms timer wakes the loop three times in a row when each tick is
+    /// acknowledged.
     #[test]
     fn a_timer_wakes_the_loop_again_and_again() {
         let event_loop = EventLoop::new().unwrap();
@@ -64,10 +70,12 @@ The tests start with the round trip of the sticky notes, then the real calls:
         }
     }
 
+    /// A pipe stands in for a device: quiet before the write, reported as its own
+    /// slot after, and silent again once unregistered.
     #[test]
     fn a_readable_file_reports_its_own_slot() {
-        // A pipe is the simplest file that can be made readable on demand.
         let mut ends = [0 as RawFd; 2];
+        // SAFETY: pipe writes two descriptors into an array of two.
         check(unsafe { libc::pipe(ends.as_mut_ptr()) }).unwrap();
         let (read_end, write_end) = unsafe { (OwnedFd::from_raw_fd(ends[0]), OwnedFd::from_raw_fd(ends[1])) };
 
@@ -75,6 +83,7 @@ The tests start with the round trip of the sticky notes, then the real calls:
         event_loop.register(read_end.as_raw_fd(), Source::Input(3)).unwrap();
         assert!(event_loop.wait(Some(Duration::from_millis(5))).unwrap().is_empty());
 
+        // SAFETY: one byte from a valid byte string to an open pipe.
         unsafe { libc::write(write_end.as_raw_fd(), b"x".as_ptr().cast(), 1) };
         assert_eq!(event_loop.wait(Some(Duration::from_millis(500))).unwrap(), [Source::Input(3)]);
 
@@ -95,8 +104,8 @@ cargo run -- configs/xbox-style.json
 37 tests pass. Press **A** and the report changes, as before, but now the program sleeps in `epoll_wait` between events. Then **unplug the pad**. The program says `lost …` and keeps running with an empty slot, and the timer keeps ticking. Commit it as `07 Waiting For Many Things At Once`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/03d05b327c2c9d8b106cfaccad32cce7a8fa010c">Code review: 07 Waiting For Many Things At Once</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/03d05b327c2c9d8b106cfaccad32cce7a8fa010c.patch">Patch for step 7</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/e68a9d44b2f127ad782c6376a64b57fe0e6624bf">Code review: 07 Waiting For Many Things At Once</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/e68a9d44b2f127ad782c6376a64b57fe0e6624bf.patch">Patch for step 7</a>
 </div>
 
 ### Code review
@@ -105,7 +114,7 @@ The sticky notes, and the two directions of the squashing:
 
 ```rust src/event_loop.rs
 impl Source {
-    /// epoll can only carry one plain number back to us, so we squash the enum into one.
+    /// The number stored with a file descriptor in epoll.
     fn to_token(self) -> u64 {
         match self {
             Source::Uhid => 0,
@@ -115,6 +124,7 @@ impl Source {
         }
     }
 
+    /// And back again, when epoll reports that file as ready.
     fn from_token(token: u64) -> Source {
         match token {
             0 => Source::Uhid,
@@ -130,26 +140,32 @@ impl Source {
 
 ```rust src/event_loop.rs
 impl EventLoop {
+    /// Create the epoll instance. CLOEXEC keeps it from leaking into programs we
+    /// might start.
     pub fn new() -> io::Result<EventLoop> {
         let fd = check(unsafe { libc::epoll_create1(libc::EPOLL_CLOEXEC) })?;
-        // SAFETY: epoll_create1 just gave us this descriptor and nobody else owns it.
+        // SAFETY: epoll_create1 just returned this descriptor, and nothing else owns
+        // it.
         Ok(EventLoop { epoll: unsafe { OwnedFd::from_raw_fd(fd) } })
     }
 
-    /// Start watching `fd` for "there is something to read".
+    /// Wake up when `fd` has something to read, and say it was `source`.
     pub fn register(&self, fd: RawFd, source: Source) -> io::Result<()> {
         let mut event = libc::epoll_event { events: libc::EPOLLIN as u32, u64: source.to_token() };
         check(unsafe { libc::epoll_ctl(self.epoll.as_raw_fd(), libc::EPOLL_CTL_ADD, fd, &mut event) })?;
         Ok(())
     }
 
-    /// Stop watching `fd`. Call this before closing it.
+    /// Stop watching `fd`. Must happen before the file is closed, while epoll still
+    /// knows it.
     pub fn unregister(&self, fd: RawFd) -> io::Result<()> {
         check(unsafe { libc::epoll_ctl(self.epoll.as_raw_fd(), libc::EPOLL_CTL_DEL, fd, std::ptr::null_mut()) })?;
         Ok(())
     }
 
-    /// Sleep until something is ready, then say what. `None` waits forever.
+    /// Sleep until at least one registered file is ready, or the timeout passes
+    /// (None waits for ever), and return who is ready. Up to 16 at a time; any others are
+    /// reported next time.
     pub fn wait(&self, timeout: Option<Duration>) -> io::Result<Vec<Source>> {
         let mut events = [libc::epoll_event { events: 0, u64: 0 }; 16];
         let timeout_ms = timeout.map_or(-1, |t| t.as_millis() as libc::c_int);
@@ -159,6 +175,8 @@ impl EventLoop {
             };
             match check(n) {
                 Ok(n) => break n as usize,
+                // A signal arrived while we slept. Nothing is wrong: just wait
+                // again.
                 Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
                 Err(e) => return Err(e),
             }
@@ -172,22 +190,31 @@ impl EventLoop {
 
 ```rust src/main.rs
 fn main() -> Result<()> {
+    // Log at info level unless RUST_LOG says otherwise; RUST_LOG=debug shows the
+    // chatty messages.
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
 
     let mut args = std::env::args().skip(1);
+    // The first argument is either a command (watch, gui) or the config path.
     let Some(first) = args.next() else {
         bail!("usage: gamepad-remapper <config.json>\n       gamepad-remapper watch <device>");
     };
 
+    // `watch <device>` prints a device's raw events, to find out which code each
+    // button and axis has before writing a config.
     if first == "watch" {
         let Some(device) = args.next() else {
             bail!("usage: gamepad-remapper watch /dev/input/by-id/<your device>");
         };
         return watch(&device);
     }
+    // Anything else is the path of a config file.
     let config_path = first;
 
+    // Read and check the config before anything else, so a typo is reported before
+    // any device is touched.
     let config = config::Config::load(&config_path)?;
+    // Say what was read from the config, one line per device.
     for input in &config.inputs {
         log::info!(
             "{}: {} keys, {} axes",
@@ -197,8 +224,12 @@ fn main() -> Result<()> {
         );
     }
 
+    // From here on the program sleeps in epoll until a device, the timer or the
+    // virtual pad needs it.
     let event_loop = EventLoop::new()?;
 
+    // One slot per config input, in config order. None while that device is
+    // unplugged. A slot's number is also its epoll Source and its index in config.inputs.
     let mut devices: Vec<Option<InputDevice>> = Vec::new();
     for (slot, input) in config.inputs.iter().enumerate() {
         match InputDevice::open(input) {
@@ -207,6 +238,7 @@ fn main() -> Result<()> {
                 log::info!("connected {}", input.source);
                 devices.push(Some(device));
             }
+            // A missing device is not an error: it can be connected later.
             Err(e) => {
                 log::warn!("not connected yet: {e:#}");
                 devices.push(None);
@@ -214,23 +246,31 @@ fn main() -> Result<()> {
         }
     }
 
+    // One report every millisecond, like a wired pad.
     let timer = Timer::every(Duration::from_millis(1))?;
     event_loop.register(timer.fd(), Source::Timer)?;
 
     let mut state = ControllerState::new();
+    // Until the virtual pad exists (step 8), the report is printed, and only when it
+    // changes.
     let mut last_report = sinput::build_input_report(&state);
 
     loop {
+        // Sleep until something is ready, then handle each ready source.
         for source in event_loop.wait(None)? {
             match source {
                 Source::Input(slot) => {
+                    // The device may have been dropped earlier in this same batch.
                     let Some(device) = devices[slot].as_mut() else { continue };
+                    // Unplugged: stop watching it and free its slot.
                     if device.poll(&mut state) == Poll::Gone {
                         log::warn!("lost {}", config.inputs[slot].source);
                         event_loop.unregister(device.fd())?;
                         devices[slot] = None;
                     }
                 }
+                // Time for a report. The tick must be acknowledged, or the timer
+                // stays ready and epoll wakes us at once, over and over.
                 Source::Timer => {
                     timer.acknowledge();
                     let report = sinput::build_input_report(&state);
@@ -238,8 +278,11 @@ fn main() -> Result<()> {
                         println!("{report:?}");
                         last_report = report;
                     }
+                    // Gyro movement has been reported, so start counting again from
+                    // zero.
                     state.clear_motion();
                 }
+                // Nothing creates these sources yet.
                 Source::Uhid | Source::Inotify => {}
             }
         }
@@ -298,15 +341,16 @@ Here is the assignment:
 The walker test and its helper come from the descriptor's own rules:
 
 ```rust src/sinput.rs
-    /// Walk the descriptor item by item and add up how many bits each input
-    /// report holds. An item is one prefix byte (the low two bits say how many
-    /// data bytes follow, 3 meaning four) and then its data.
+    /// A tiny descriptor reader for the test below: walks the items and adds up size
+    /// times count for every Input item, per report id.
     fn input_bits_per_report(descriptor: &[u8]) -> Vec<(u8, usize)> {
         let (mut report_id, mut size, mut count) = (0u8, 0usize, 0usize);
         let mut reports: Vec<(u8, usize)> = Vec::new();
         let mut at = 0;
         while at < descriptor.len() {
             let prefix = descriptor[at];
+            // The low two bits of an item's first byte give its data length: 0, 1,
+            // 2, or 3 meaning 4.
             let data_len = match prefix & 3 {
                 3 => 4,
                 n => n as usize,
@@ -315,11 +359,13 @@ The walker test and its helper come from the descriptor's own rules:
             for (i, byte) in descriptor[at + 1..at + 1 + data_len].iter().enumerate() {
                 data |= (*byte as usize) << (8 * i);
             }
+            // The rest of the first byte says which item it is: Report ID, Report
+            // Size, Report Count, or Input.
             match prefix & 0xFC {
-                0x84 => report_id = data as u8,  // Report ID
-                0x74 => size = data,             // Report Size
-                0x94 => count = data,            // Report Count
-                0x80 => {                        // Input
+                0x84 => report_id = data as u8,
+                0x74 => size = data,
+                0x94 => count = data,
+                0x80 => {
                     match reports.iter_mut().find(|(id, _)| *id == report_id) {
                         Some((_, bits)) => *bits += size * count,
                         None => reports.push((report_id, size * count)),
@@ -332,13 +378,14 @@ The walker test and its helper come from the descriptor's own rules:
         reports
     }
 
+    /// The descriptor must describe exactly the 64 bytes build_input_report writes,
+    /// or a game would read our bytes in the wrong places.
     #[test]
     fn the_descriptor_promises_the_report_we_build() {
         let reports = input_bits_per_report(HID_DESCRIPTOR);
         let main_report_bytes = reports[0].1 / 8 + 1;
         assert_eq!(reports[0].0, 1);
         assert_eq!(main_report_bytes, INPUT_REPORT_SIZE);
-        // The command report that carries the features answer is 64 bytes too.
         assert_eq!(reports[1].0, 2);
         assert_eq!(reports[1].1 / 8 + 1, 64);
     }
@@ -347,6 +394,8 @@ The walker test and its helper come from the descriptor's own rules:
 The other tests are small and each pins one decision. The reply is wrapped in its header, only the exact output report counts as a features request (one of them is the empty input, which an earlier version of mine would have panicked on), a create request has the right size and offsets, and a long name is cut and not overflowed:
 
 ```rust src/uhid.rs
+    /// The reply starts with report 2 and command 2, carries the payload, and is
+    /// zero after it.
     #[test]
     fn the_features_reply_is_wrapped_in_its_header() {
         let payload = [0xAB; FEATURES_PAYLOAD_SIZE];
@@ -356,6 +405,8 @@ The other tests are small and each pins one decision. The reply is wrapped in it
         assert!(reply[26..].iter().all(|&b| b == 0));
     }
 
+    /// Only report 3 with command 2 is a features request, and a short report is
+    /// not one.
     #[test]
     fn only_the_right_output_report_counts_as_a_features_request() {
         assert!(is_features_request(&[0x03, 0x02, 0, 0]));
@@ -365,6 +416,8 @@ The other tests are small and each pins one decision. The reply is wrapped in it
         assert!(!is_features_request(&[]));
     }
 
+    /// The bytes we write match the kernel's layout: the type first, the name at
+    /// offset 4, and the descriptor at offset 280.
     #[test]
     fn a_created_request_starts_with_its_kind_and_carries_the_descriptor() {
         let mut event = Event::new(UHID_CREATE2);
@@ -376,10 +429,11 @@ The other tests are small and each pins one decision. The reply is wrapped in it
         assert_eq!(bytes.len(), 4380);
         assert_eq!(u32::from_ne_bytes(bytes[..4].try_into().unwrap()), UHID_CREATE2);
         assert_eq!(&bytes[4..8], b"Pad\0");
-        // 4 (kind) + 128 + 64 + 64 + 2 + 2 + 16 = 280 is where the descriptor begins.
         assert_eq!(&bytes[280..283], &[1, 2, 3]);
     }
 
+    /// A name longer than the field is cut, and the last byte stays the closing
+    /// zero.
     #[test]
     fn long_names_are_cut_not_overflowed() {
         let mut field = [0xFFu8; 8];
@@ -426,8 +480,8 @@ cargo run -- watch /dev/input/event25
 My A press arrived as code `0x130`, value 1, then value 0: the same event the real pad made, now coming from a pad that is made of software. I did exactly this on the Kreo pad. Commit it as `08 Creating The Virtual Controller`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/2fa091d3667b88daf7b3f4bd886d70c80771dba4">Code review: 08 Creating The Virtual Controller</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/2fa091d3667b88daf7b3f4bd886d70c80771dba4.patch">Patch for step 8</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/37fa26946abbe6fa2dfe6f9aacc1e4fede12806d">Code review: 08 Creating The Virtual Controller</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/37fa26946abbe6fa2dfe6f9aacc1e4fede12806d.patch">Patch for step 8</a>
 </div>
 
 ### Code review
@@ -435,12 +489,16 @@ My A press arrived as code `0x130`, value 1, then value 0: the same event the re
 The three structs and the compile time asserts are the part to read twice, because everything else trusts them:
 
 ```rust src/uhid.rs
+/// struct uhid_create2_req, field by field. packed, because the kernel's struct has
+/// no padding: rd_size sits right after the 64-byte uniq field.
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct Create2 {
+    // name, phys and uniq are C strings in fixed buffers of the kernel's sizes.
     name: [u8; 128],
     phys: [u8; 64],
     uniq: [u8; 64],
+    // The report descriptor's length, then the descriptor itself in rd_data.
     rd_size: u16,
     bus: u16,
     vendor: u32,
@@ -450,6 +508,7 @@ struct Create2 {
     rd_data: [u8; DATA_MAX],
 }
 
+/// struct uhid_input2_req: the length of the report, then the report.
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct Input2 {
@@ -457,8 +516,8 @@ struct Input2 {
     data: [u8; DATA_MAX],
 }
 
-/// A request is a number saying what it is, followed by space for the largest
-/// kind of request. A `union` is that space seen as several different shapes.
+/// The part of uhid_event after the type: one of the request structs, depending on
+/// the type. `raw` is the largest member and gives the union the kernel's size.
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 union Payload {
@@ -467,6 +526,7 @@ union Payload {
     raw: [u8; PAYLOAD_SIZE],
 }
 
+/// struct uhid_event: a u32 type, then the payload.
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct Event {
@@ -479,18 +539,24 @@ struct Event {
 
 ```rust src/uhid.rs
 impl VirtualPad {
+    /// Open /dev/uhid and ask the kernel to create our gamepad.
     pub fn create(config: &Config) -> Result<VirtualPad> {
         let file = OpenOptions::new()
             .read(true)
             .write(true)
+            // Non-blocking, so that handle_requests can read until nothing is left
+            // and return.
             .custom_flags(libc::O_NONBLOCK)
             .open("/dev/uhid")
             .context("cannot open /dev/uhid (see the README about permissions)")?;
 
         let mut event = Event::new(UHID_CREATE2);
-        // SAFETY: we are about to fill in the `create2` shape of the union, and nothing else.
+        // SAFETY: the message is a CREATE2, so create2 is the member the kernel
+        // will read.
         let create = unsafe { &mut event.payload.create2 };
         copy_text(&mut create.name, "Remapped Gamepad");
+        // uniq is the id the system lists for this device. The serial a game reads
+        // is a separate thing, in the features answer.
         copy_text(&mut create.uniq, "000000000002");
         create.rd_size = HID_DESCRIPTOR.len() as u16;
         create.bus = BUS_USB;
@@ -506,36 +572,43 @@ impl VirtualPad {
                 config.gyro_max,
             )),
         };
+        // Writing the CREATE2 message is what makes the device appear.
         pad.file.write_all(event.as_bytes()).context("the kernel refused to create the virtual device")?;
         Ok(pad)
     }
 
+    /// The file descriptor, so the event loop can tell us when a game writes to the
+    /// pad.
     pub fn fd(&self) -> RawFd {
         self.file.as_raw_fd()
     }
 
-    /// Hand a finished input report to the kernel.
+    /// Send one input report: the controller's current state.
     pub fn send_report(&mut self, report: &[u8; INPUT_REPORT_SIZE]) -> io::Result<()> {
         self.send_data(report)
     }
 
+    /// Wrap 64 bytes in an INPUT2 message and write it.
     fn send_data(&mut self, data: &[u8; 64]) -> io::Result<()> {
         let mut event = Event::new(UHID_INPUT2);
-        // SAFETY: filling in the `input2` shape.
+        // SAFETY: the message is an INPUT2, so input2 is the member the kernel will
+        // read.
         let input = unsafe { &mut event.payload.input2 };
         input.size = data.len() as u16;
         input.data[..data.len()].copy_from_slice(data);
         self.file.write_all(event.as_bytes())
     }
 
-    /// The kernel talks back: a game opened the device, closed it, or asked a
-    /// question. We only answer the one question that matters.
+    /// Read every message the kernel has for us. A features request gets our
+    /// answer, anything else (rumble, LEDs) is logged and ignored.
     pub fn handle_requests(&mut self) -> io::Result<()> {
         let mut buffer = [0u8; EVENT_SIZE];
         loop {
             match self.file.read(&mut buffer) {
                 Ok(n) if n >= 4 => {
                     let kind = u32::from_ne_bytes([buffer[0], buffer[1], buffer[2], buffer[3]]);
+                    // struct uhid_output_req: 4096 bytes of data, then its real
+                    // length as a u16.
                     if kind == UHID_OUTPUT {
                         let data = &buffer[4..4 + DATA_MAX];
                         let size = u16::from_ne_bytes([buffer[4 + DATA_MAX], buffer[5 + DATA_MAX]]) as usize;
@@ -548,6 +621,7 @@ impl VirtualPad {
                         }
                     }
                 }
+                // A message too short to have a type: nothing more to read.
                 Ok(_) => return Ok(()),
                 Err(e) if e.kind() == io::ErrorKind::WouldBlock => return Ok(()),
                 Err(e) => return Err(e),
