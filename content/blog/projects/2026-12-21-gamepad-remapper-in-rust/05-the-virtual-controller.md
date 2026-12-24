@@ -95,8 +95,8 @@ cargo run -- configs/xbox-style.json
 37 tests pass. Press **A** and the report changes, as before, but now the program sleeps in `epoll_wait` between events. Then **unplug the pad**. The program says `lost …` and keeps running with an empty slot, and the timer keeps ticking. Commit it as `07 Waiting For Many Things At Once`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/60d1e3f029dd6b4353887daae2939b201f3fbb9f">Code review: 07 Waiting For Many Things At Once</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/60d1e3f029dd6b4353887daae2939b201f3fbb9f.patch">Patch for step 7</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/03d05b327c2c9d8b106cfaccad32cce7a8fa010c">Code review: 07 Waiting For Many Things At Once</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/03d05b327c2c9d8b106cfaccad32cce7a8fa010c.patch">Patch for step 7</a>
 </div>
 
 ### Code review
@@ -426,8 +426,8 @@ cargo run -- watch /dev/input/event25
 My A press arrived as code `0x130`, value 1, then value 0: the same event the real pad made, now coming from a pad that is made of software. I did exactly this on the Kreo pad. Commit it as `08 Creating The Virtual Controller`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/68e39d79b1bd31462f787c05b9c4d760f430ae39">Code review: 08 Creating The Virtual Controller</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/68e39d79b1bd31462f787c05b9c4d760f430ae39.patch">Patch for step 8</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/2fa091d3667b88daf7b3f4bd886d70c80771dba4">Code review: 08 Creating The Virtual Controller</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/2fa091d3667b88daf7b3f4bd886d70c80771dba4.patch">Patch for step 8</a>
 </div>
 
 ### Code review

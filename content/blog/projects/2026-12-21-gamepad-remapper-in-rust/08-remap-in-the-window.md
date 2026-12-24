@@ -126,8 +126,8 @@ cargo run -- gui my-config.json
 54 tests pass. In the window: click **B**, then press the **X** button on the pad. The window says *B (East) now follows BTN_NORTH (key 0x133)*, and from now on pressing X lights **B**. Commit it as `14 Click A Button, Press The Key You Want`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/d3422cc6896331f80a635dacd2fffa12790f1b18">Code review: 14 Click A Button, Press The Key You Want</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/d3422cc6896331f80a635dacd2fffa12790f1b18.patch">Patch for step 14</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/c1b4d12d9be685d01f0faf6cb94ded998b235c1b">Code review: 14 Click A Button, Press The Key You Want</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/c1b4d12d9be685d01f0faf6cb94ded998b235c1b.patch">Patch for step 14</a>
 </div>
 
 ### Code review
@@ -258,8 +258,8 @@ and the file looks like the one you wrote by hand. This is the end of the key li
 Commit it as `15 Save What You Learned`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/95f4d17365f2e7d1962a26cf0325a8a761e67ea3">Code review: 15 Save What You Learned</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/95f4d17365f2e7d1962a26cf0325a8a761e67ea3.patch">Patch for step 15</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/a360b1dac164c270e7baf0ba668ff479de417be4">Code review: 15 Save What You Learned</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/a360b1dac164c270e7baf0ba668ff479de417be4.patch">Patch for step 15</a>
 </div>
 
 ### Code review
@@ -420,8 +420,8 @@ cargo run -- gui my-config.json      # teach a key, then click Reset
 Commit it as `16 A Reset Button`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/e9fee10fa4a05b5ee9a07d176dbe67875daa35fb">Code review: 16 A Reset Button</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/e9fee10fa4a05b5ee9a07d176dbe67875daa35fb.patch">Patch for step 16</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/e869bb641cc605db70b624cd4c32f8789daf20fc">Code review: 16 A Reset Button</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/e869bb641cc605db70b624cd4c32f8789daf20fc.patch">Patch for step 16</a>
 </div>
 
 ### Code review

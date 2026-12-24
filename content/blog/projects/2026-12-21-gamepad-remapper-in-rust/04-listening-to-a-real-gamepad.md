@@ -122,8 +122,8 @@ Now write your config. Mine, for the Kreo pad, uses `ABS_X` and `ABS_Y` for the 
 Commit it as `05 Listening To A Real Gamepad`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/76a07fdae19b2ee47e7d2ece3d5e3eeece98e7d4">Code review: 05 Listening To A Real Gamepad</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/76a07fdae19b2ee47e7d2ece3d5e3eeece98e7d4.patch">Patch for step 5</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/3e2f4b2c65bd0ee360e556a939a2fe224b393134">Code review: 05 Listening To A Real Gamepad</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/3e2f4b2c65bd0ee360e556a939a2fe224b393134.patch">Patch for step 5</a>
 </div>
 
 ### Code review
@@ -358,8 +358,8 @@ When I did this on the Kreo pad, every one of those numbers was what I had worke
 Commit it as `06 Turning Events Into Button Presses`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/00d49c43ba02f212d7e62ffed74f926b4d1469d5">Code review: 06 Turning Events Into Button Presses</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/00d49c43ba02f212d7e62ffed74f926b4d1469d5.patch">Patch for step 6</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/df85e61767f80c13917eb08d7a1a89c83e531721">Code review: 06 Turning Events Into Button Presses</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/df85e61767f80c13917eb08d7a1a89c83e531721.patch">Patch for step 6</a>
 </div>
 
 ### Code review

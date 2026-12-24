@@ -35,8 +35,8 @@ cargo run -- configs/xbox-style.json
 43 tests pass and the program behaves exactly as before. Commit it as `11 Move The Engine Out Of main`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/a7f837924ee47fd58012e75ecdf750e64e6eafa0">Code review: 11 Move The Engine Out Of main</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/a7f837924ee47fd58012e75ecdf750e64e6eafa0.patch">Patch for step 11</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/409adc4aeeb6676f2bec0220cb4bd3d923354d62">Code review: 11 Move The Engine Out Of main</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/409adc4aeeb6676f2bec0220cb4bd3d923354d62.patch">Patch for step 11</a>
 </div>
 
 ### Code review
@@ -134,8 +134,8 @@ cargo run -- gui configs/xbox-style.json
 The sticks are at rest, the triggers empty, and the gyro dot sits in the middle, since this pad has no gyro. Move a stick and the dot follows, pull a trigger and the bar fills, unplug the pad and the dot turns red. Commit it as `12 A Window To Watch It`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/95ecd0c7c528b30f9756a3e5733a87c859cf8a96">Code review: 12 A Window To Watch It</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/95ecd0c7c528b30f9756a3e5733a87c859cf8a96.patch">Patch for step 12</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/22846145e31816997d79a3bf39442623f30520fb">Code review: 12 A Window To Watch It</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/22846145e31816997d79a3bf39442623f30520fb.patch">Patch for step 12</a>
 </div>
 
 ### Code review
@@ -217,8 +217,8 @@ cargo run -- gui configs/xbox-style.json      # press X, then Y: the left, then 
 48 tests pass. Commit it as `13 Put X And Y Back`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/3045837b2d03c09928f3a66bf73d18744fe69d34">Code review: 13 Put X And Y Back</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/3045837b2d03c09928f3a66bf73d18744fe69d34.patch">Patch for step 13</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/7c5474380cce365a494b7029ce9a14e5c97d424f">Code review: 13 Put X And Y Back</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/7c5474380cce365a494b7029ce9a14e5c97d424f.patch">Patch for step 13</a>
 </div>
 
 ### Code review

@@ -35,7 +35,7 @@ Each chapter answers one question, in time for the next.
 
 ## How to follow the commits
 
-The project is **17 commits**, and each is one step you can build and try. The repository is [Popocatepetll/gamepad-remapper-rs](https://github.com/Popocatepetll/gamepad-remapper-rs), branch `remapper-final`. Its comments carry tags like `(7.2)`: the step, then a number in the order the comments appear. Each one explains *why*, and the blog hides them in its code blocks, so read them on GitHub. Every step in the chapters has the same shape:
+The project is **17 commits**, and each is one step you can build and try. The repository is [Popocatepetll/gamepad-remapper-rs](https://github.com/Popocatepetll/gamepad-remapper-rs), branch `main`. Every comment in the code carries a tag like `(7.2)`: the step that wrote it, then a number in the order the comments appear. Each one says what a thing is for or why it is the way it is, and the blog hides the tags in its code blocks, so read them on GitHub. Each commit also has a few review comments pinned to its lines. Every step in the chapters has the same shape:
 
 1. **Knowledge first**: the idea, the system calls and the trap to avoid, before you are asked to write anything.
 2. **An assignment**, as a list of exact things to build: names, numbers and the strings the program must print. Where a hint is fair, it is a bullet.
@@ -51,7 +51,7 @@ git add -A
 git commit -m "05 Listening To A Real Gamepad"
 ```
 
-A patch applies only on a tree that already has the steps before it. To compare your work with mine, add the repository as a remote, run `git fetch origin remapper-final`, and `git diff` against the step you are on.
+A patch applies only on a tree that already has the steps before it. To compare your work with mine, add the repository as a remote, run `git fetch origin main`, and `git diff` against the step you are on.
 
 Two rules shaped the project, and you will see them again and again:
 

@@ -64,8 +64,8 @@ cargo test
 43 tests pass. The live check needs a device you can unplug, which is the next assignment. Commit this step as `09 Unplug And Plug Back In`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/cd7bcce94f9081e2f9ce4e41a0837c075adcf167">Code review: 09 Unplug And Plug Back In</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/cd7bcce94f9081e2f9ce4e41a0837c075adcf167.patch">Patch for step 9</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/74b8340ab09dc8feec96a624c7332f4fd6c0490e">Code review: 09 Unplug And Plug Back In</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/74b8340ab09dc8feec96a624c7332f4fd6c0490e.patch">Patch for step 9</a>
 </div>
 
 ### Code review
@@ -203,8 +203,8 @@ cargo run --example fake_pad -- /tmp/fakepads/pad 5
 What you should see in terminal 1 is: **not connected yet** (the fake pad does not exist when the remapper starts, and that is fine); **connected** a second after the fake pad starts; **lost** after five seconds; and, if you run the fake pad again, **connected** again. Run it a few times in a row: each time it is the same slot coming back. Commit it as `10 A Fake Pad, Docs And A udev Rule`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/aef720534aaa0f2102f369bbc596bd536733450b">Code review: 10 A Fake Pad, Docs And A udev Rule</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/aef720534aaa0f2102f369bbc596bd536733450b.patch">Patch for step 10</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ac894d12daaf5a75d2804fda117af4aced391915">Code review: 10 A Fake Pad, Docs And A udev Rule</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ac894d12daaf5a75d2804fda117af4aced391915.patch">Patch for step 10</a>
 </div>
 
 ### Code review

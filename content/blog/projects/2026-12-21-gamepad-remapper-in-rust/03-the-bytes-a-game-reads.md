@@ -156,8 +156,8 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; fin
 All 24 tests pass with a plain `cargo test`. There is still no device, no root and no pad: the whole chapter is bytes and decisions, and it is already checked. Commit it as `04 The Bytes A Game Reads`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/72fe9f93f20c64d4ac62b4b5ca3fd4b781e5aefe">Code review: 04 The Bytes A Game Reads</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/72fe9f93f20c64d4ac62b4b5ca3fd4b781e5aefe.patch">Patch for step 4</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/23c87602576c60b1aeee774e36ebd63c1ca95606">Code review: 04 The Bytes A Game Reads</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/23c87602576c60b1aeee774e36ebd63c1ca95606.patch">Patch for step 4</a>
 </div>
 
 ### Code review

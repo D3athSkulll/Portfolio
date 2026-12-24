@@ -138,8 +138,8 @@ test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 The order of the lines is not fixed: tests run in parallel. Commit it as `02 Words And A Memory For The Controller`. (The screenshot in [chapter 9](./09-looking-back.md) shows the full list at the end of the project, 61 tests.)
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ad3df3e0145b1bbb2f41ee9d5bf42ad5b2ee3f95">Code review: 02 Words And A Memory For The Controller</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ad3df3e0145b1bbb2f41ee9d5bf42ad5b2ee3f95.patch">Patch for step 2</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/60d74f3d5e59e3d737e09dc3a2b34708eaa22453">Code review: 02 Words And A Memory For The Controller</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/60d74f3d5e59e3d737e09dc3a2b34708eaa22453.patch">Patch for step 2</a>
 </div>
 
 ### Code review
@@ -390,8 +390,8 @@ The program does not open those devices yet, so it works on a machine that has n
 Commit it as `03 Reading The Settings File`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ec33d3d9e15435c677ec3ee964ce0b98ba5be0bd">Code review: 03 Reading The Settings File</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/ec33d3d9e15435c677ec3ee964ce0b98ba5be0bd.patch">Patch for step 3</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/1b15f38028d3b20cd0837117054892242605e22c">Code review: 03 Reading The Settings File</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/1b15f38028d3b20cd0837117054892242605e22c.patch">Patch for step 3</a>
 </div>
 
 ### Code review

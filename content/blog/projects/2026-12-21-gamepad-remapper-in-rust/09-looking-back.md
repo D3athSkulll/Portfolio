@@ -22,8 +22,8 @@ Here is the assignment:
 Ask someone who has not read this post to follow the Quick start with your pad. Where they stop, the README is missing a sentence. Commit it as `17 Document The Window`.
 
 <div class="step-links">
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/602259ff808c3944c8a744b4276f941691785e10">Code review: 17 Document The Window</a>
-<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/602259ff808c3944c8a744b4276f941691785e10.patch">Patch for step 17</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/71c2e2dea43f4d69beaa4bc0b057866804ca82e4">Code review: 17 Document The Window</a>
+<a href="https://github.com/Popocatepetll/gamepad-remapper-rs/commit/71c2e2dea43f4d69beaa4bc0b057866804ca82e4.patch">Patch for step 17</a>
 </div>
 
 ### Code review
