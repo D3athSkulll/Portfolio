@@ -154,6 +154,8 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
 - A picture with a title, `![alt](./images/x.svg "Label")`, alone in its paragraph becomes a button with that label; the
   picture opens under it on click and is not downloaded before. Neighbours share one row (a stack on phones). Works in every
   post: `blog/figures.ts`, styles `.b-figs` in `blog/theme.css`. Pictures without a title show as usual.
+  On phones the opened picture fits the width and a tap opens it enlarged (`Lightbox.tsx`). Blog text scales with the screen
+  (`clamp` on `body` in `blog/theme.css`); check blog changes at 300px.
 - race-to-break has 24 hand-drawn (Excalidraw look) SVGs, 1 to 4 after each paragraph, `01-` to `11a-` (2026-12-26). The owner wants
   technical steps only (no people, legal or timeline pictures), many steps, coloured stage panels, and real branches and
   loops where the flow is not linear. Fonts are embedded in each SVG. Four dark

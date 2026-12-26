@@ -59,7 +59,7 @@
   background: var(--b-bg);
   color: var(--b-text);
   font-family: var(--b-sans);
-  font-size: 15px;
+  font-size: clamp(13.5px, 11px + 0.833vw, 15px); /* follows the width on phones */
   line-height: 1.7;
   overscroll-behavior-y: auto;
 }
@@ -321,8 +321,6 @@
 /* the same for a diagram written as a plain Markdown image */
 .b-prose p:has(> img:only-child[src$=".svg"]) { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--b-line); border-radius: 6px; background: #fff; }
 .b-prose p > img:only-child[src$=".svg"] { width: 100%; min-width: 640px; max-width: none; border-radius: 0; }
-/* these diagrams carry more text, so they stay larger on phones */
-@media (max-width: 700px) { .b-prose p > img:only-child[src*="/race-to-break/"] { min-width: 860px; } }
 
 /* pictures with a title fold into buttons (figures.ts): a row on wide screens, a stack on phones */
 .b-figs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.4em 0 1.6em; }
@@ -346,8 +344,19 @@
 @media (max-width: 700px) {
   .b-figs { flex-direction: column; flex-wrap: nowrap; }
   .b-figs::before { flex: none; }
+}
+/* very narrow phones: the full title still fits between the tools */
+@media (max-width: 380px) {
+  .b-bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px; padding: 0 6px; }
+  .b-bar-title { font-size: clamp(0.8rem, 4.5vw, 1rem); text-align: center; }
+  .b-bar .b-icon { min-width: 34px; padding: 0 4px; }
+}
+@media (max-width: 700px) {
   .b-fig { min-height: 46px; }
   .b-figpanel { flex: none; order: 0; }
+  /* the whole picture fits the screen; a tap opens it large enough to read (Lightbox) */
+  .b-prose .b-figpanel > p > img:only-child { min-width: 0; }
+  .b-figpanel > p::after { content: "Tap the picture to read it"; display: block; padding: 7px; font-size: 0.76em; text-align: center; color: #5f5a75; }
 }
 
 .b-prose code { font-family: var(--b-mono); font-size: 0.875em; padding: 0.1em 0.3em; border-radius: 3px; background: var(--b-code-bg); }

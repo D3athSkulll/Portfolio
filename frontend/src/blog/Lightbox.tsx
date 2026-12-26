@@ -9,7 +9,8 @@ export interface Picture {
 
 /** Full-screen image viewer: scroll / drag to pan, pinch or tap to zoom. */
 export function Lightbox({ picture, onClose }: { picture: Picture; onClose: () => void }) {
-  const [zoomed, setZoomed] = useState(false);
+  // a wide diagram is unreadable when fitted to a phone, so it opens enlarged there
+  const [zoomed, setZoomed] = useState(() => window.innerWidth <= 700 && /\.svg$/.test(picture.src));
   const close = useRef<HTMLButtonElement>(null);
   const closeFn = useRef(onClose);
   closeFn.current = onClose;
