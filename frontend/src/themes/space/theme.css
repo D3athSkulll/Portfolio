@@ -421,3 +421,10 @@ html.space-play { overflow: hidden; }
 :root[data-theme="space"] .t-app { color: var(--panel-fg); text-transform: uppercase; letter-spacing: 0.04em; }
 :root[data-theme="space"] .t-app-icon { border: 1px solid color-mix(in srgb, var(--mc) 75%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--mc) 18%, transparent); color: color-mix(in srgb, var(--mc) 40%, #fff); }
 :root[data-theme="space"] .t-app[aria-current="page"] .t-app-icon { background: color-mix(in srgb, var(--mc) 55%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--mc) 70%, transparent); color: #fff; }
+
+/* a lit console switch */
+:root[data-theme="space"] .t-google {
+  border: 1px solid var(--accent); border-radius: 999px; background: #202124;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent); transition: box-shadow 0.2s;
+}
+:root[data-theme="space"] .t-google:hover { box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 75%, transparent); }

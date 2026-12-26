@@ -101,6 +101,9 @@ body { overscroll-behavior-y: none; }
 .blink { animation: blink 1.3s step-end infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
+/* ---- frame around Google's sign-in button; themes add the look ---- */
+.t-google { width: fit-content; max-width: 100%; height: fit-content; overflow: hidden; color-scheme: light; }
+
 /* ---- common loader shown briefly while switching themes ---- */
 .theme-switching {
   position: fixed;

@@ -339,3 +339,11 @@
 :root[data-theme="retro"] .t-app-icon { background: var(--mc); color: #fff; border: 3px solid #000; box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.45), inset -2px -2px 0 rgba(0, 0, 0, 0.3), 4px 4px 0 #000; }
 :root[data-theme="retro"] .t-app:active .t-app-icon { box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.3), 2px 2px 0 #000; }
 :root[data-theme="retro"] .t-app[aria-current="page"] .t-app-label { background: #000; color: #ffd23f; padding: 0 6px; }
+
+/* a chunky key that presses down */
+:root[data-theme="retro"] .t-google {
+  border: 3px solid #000; background: #fff; box-shadow: 5px 5px 0 var(--accent-2);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+:root[data-theme="retro"] .t-google:hover { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--accent-2); }
+:root[data-theme="retro"] .t-google:active { transform: translate(5px, 5px); box-shadow: none; }

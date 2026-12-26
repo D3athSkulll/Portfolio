@@ -228,3 +228,9 @@
 :root[data-theme="vim"] .t-app { color: var(--panel-fg); }
 :root[data-theme="vim"] .t-app-icon { color: var(--accent); border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 6px; }
 :root[data-theme="vim"] .t-app[aria-current="page"] .t-app-icon { background: var(--accent); color: var(--on-accent); }
+
+/* outlined like the focused pane */
+:root[data-theme="vim"] .t-google {
+  border: 1px dashed var(--accent); border-radius: 4px; background: #202124; transition: box-shadow 0.15s;
+}
+:root[data-theme="vim"] .t-google:hover { border-style: solid; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }

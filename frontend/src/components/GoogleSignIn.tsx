@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTheme } from "../theme";
 
 export interface GoogleUser {
   /** Google's signed proof of who this is; the server checks it. */
@@ -45,7 +46,9 @@ function readUser(credential: string): GoogleUser {
 
 /** Google's own button, plus its pop-up offering the account signed in on this browser. */
 export function GoogleSignIn({ onSignIn }: { onSignIn: (user: GoogleUser) => void }) {
+  const look = useTheme().def.googleButton;
   const slot = useRef<HTMLDivElement>(null);
+  const [google, setGoogle] = useState<GoogleId>();
   const done = useRef(onSignIn);
   done.current = onSignIn;
 
@@ -53,12 +56,12 @@ export function GoogleSignIn({ onSignIn }: { onSignIn: (user: GoogleUser) => voi
     let live = true;
     let id: GoogleId | undefined;
     loadGoogle().then(
-      (google) => {
-        if (!live || !slot.current) return;
-        id = google;
+      (loaded) => {
+        if (!live) return;
+        id = loaded;
         id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: (r) => done.current(readUser(r.credential)) });
-        id.renderButton(slot.current, { size: "medium", text: "signin_with" });
         id.prompt();
+        setGoogle(id);
       },
       () => {}, // blocked by the browser: other addresses still work
     );
@@ -68,5 +71,16 @@ export function GoogleSignIn({ onSignIn }: { onSignIn: (user: GoogleUser) => voi
     };
   }, []);
 
-  return <div ref={slot} className="min-h-8 [color-scheme:light]" />;
+  // Google draws the button in its own frame: only its presets reach inside, .t-google styles around it
+  useEffect(() => {
+    if (!google || !slot.current) return;
+    slot.current.replaceChildren();
+    google.renderButton(slot.current, { ...look, size: "large", text: "signin_with" });
+  }, [google, look]);
+
+  return (
+    <div className="min-h-12">
+      <div ref={slot} className={google ? "t-google" : undefined} />
+    </div>
+  );
 }

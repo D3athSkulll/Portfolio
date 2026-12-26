@@ -37,6 +37,7 @@ export default {
   loading: "▚ acquiring signal…",
   broken: (msg) => `⚠ TELEMETRY FAULT — ${msg}`,
   titlebarStatus: "TELEMETRY NOMINAL",
+  googleButton: { theme: "filled_black", shape: "pill" },
   windowControls: {
     minimize: "Minimize window",
     restore: "Restore window",

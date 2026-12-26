@@ -42,6 +42,8 @@ export interface ThemeStrings {
   bullet: string;
   /** Labels for the window's three title-bar buttons and the button that reopens it. */
   windowControls: { minimize: string; restore: string; maximize: string; close: string; reopen: string };
+  /** Google's presets for its sign-in button; the frame around it is `.t-google` in theme.css. */
+  googleButton: { theme: "outline" | "filled_blue" | "filled_black"; shape: "rectangular" | "pill" };
   /** Scrolling ribbon under the header; leave out for none. */
   ticker?: string[];
   /** All other interface wording. */

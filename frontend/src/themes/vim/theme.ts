@@ -33,6 +33,7 @@ export default {
   eof: "EOF. waiting for input...",
   loading: "> loading...",
   broken: (msg) => `▓ UNDER CONSTRUCTION — ${msg}`,
+  googleButton: { theme: "filled_black", shape: "rectangular" },
   windowControls: {
     minimize: "Minimize window",
     restore: "Restore window",

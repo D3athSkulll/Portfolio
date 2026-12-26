@@ -14,6 +14,7 @@ export default {
   aka: ", aka",
   prompt: "»",
   bullet: "⚡",
+  googleButton: { theme: "outline", shape: "rectangular" },
   windowControls: {
     minimize: "Minimize window",
     restore: "Restore window",
