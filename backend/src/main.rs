@@ -225,7 +225,7 @@ async fn send_contact_email(
     let msg = Message::builder()
         .from(from.parse::<Mailbox>()?)
         .to(to.parse::<Mailbox>()?)
-        .reply_to(format!("{name} <{email}>").parse::<Mailbox>()?)
+        .reply_to(Mailbox::new(Some(name.to_owned()), email.parse()?))
         .subject(format!("Portfolio contact — {name}"))
         .header(ContentType::TEXT_PLAIN)
         .body(format!(

@@ -98,6 +98,9 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
   `POST /api/contact`, `/blog-assets` and `/assets` (cached 1 year), SPA fallback from `frontend/dist`.
 - Contact form (`ContactForm` in `pages.tsx`): posts `{name, email, message}`. Server needs a name, an email
   with `@` (max 254) and a message of 5+ chars. Replies 202 (sent or mock), 422 invalid, 502 mail failure.
+  The form says "sent" only for `status: "sent"`; mock and failures offer the email link. `npm run mail:setup` connects Resend
+  (API key, test mail, saves `SMTP_URL` in `.env`); Vercel needs the same three variables. The owner did not want a personal
+  mailbox connected; sending with no service at all fails because Vercel blocks port 25.
   The same rules live in `main.rs` and `api/contact.ts`, so change both.
 - Boot: the inline script in `index.html` picks the theme (`?theme=`, then `localStorage.theme`, then `vim`),
   sets `data-theme` and `data-base`, and colours the loader. `Layout` removes it when data arrives (6s fallback).

@@ -556,7 +556,10 @@ function ContactForm({ mailto }: { mailto?: string }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(f),
       });
-      setState(res.ok ? "ok" : "err");
+      // "mock" means no mail account is connected, so nothing was delivered
+      const sent = res.ok && (await res.json()).status === "sent";
+      setState(sent ? "ok" : "err");
+      if (sent) setF({ name: "", email: "", message: "" });
     } catch {
       setState("err");
     }

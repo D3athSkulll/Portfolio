@@ -154,6 +154,9 @@ Copy [`.env.example`](.env.example) to `.env` (git-ignored, auto-loaded by
 | `CONTACT_TO` | recipient address for contact-form submissions |
 | `CONTACT_FROM` | from address on delivered mail (defaults to `CONTACT_TO`) |
 
+With [Resend](https://resend.com): sign up with the `CONTACT_TO` address, set `CONTACT_FROM=onboarding@resend.dev`, then run
+`npm run mail:setup`. It asks for an API key, sends a test mail and saves `SMTP_URL`. On Vercel, add the same three variables and redeploy.
+
 ---
 
 ## Authoring

@@ -38,7 +38,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     await transport.sendMail({
       from,
       to,
-      replyTo: `${name} <${email}>`,
+      replyTo: { name, address: email },
       subject: `Portfolio contact — ${name}`,
       text: `From: ${name} <${email}>\n\n${message}\n`,
     });

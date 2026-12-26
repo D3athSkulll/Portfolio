@@ -103,7 +103,7 @@ export default {
     ready: "Buffer_Ready",
     send: "TRANSMIT_DATA ▶",
     sending: "TRANSMITTING...",
-    sent: "» MESSAGE QUEUED. THANKS.",
+    sent: "» MESSAGE SENT. THANKS.",
     failed: "» TRANSMISSION FAILED.",
     useEmail: "use email instead",
     notFound: "PAGE NOT FOUND — this corner of the information superhighway is ▓ UNDER CONSTRUCTION ▓.",

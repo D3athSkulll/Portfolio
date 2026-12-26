@@ -11,6 +11,7 @@
     "build": "node scripts/build.mjs",
     "bloggen": "cd backend && cargo run --bin bloggen --",
     "gen:types": "cross-env TS_RS_EXPORT_DIR=../frontend/src/types cargo test --manifest-path backend/Cargo.toml export_bindings",
+    "mail:setup": "node scripts/mail-setup.mjs",
     "write": "node scripts/studio/server.mjs",
     "blog": "node scripts/blog.mjs",
     "blog:list": "node scripts/blog.mjs list",
