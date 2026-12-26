@@ -321,6 +321,34 @@
 /* the same for a diagram written as a plain Markdown image */
 .b-prose p:has(> img:only-child[src$=".svg"]) { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--b-line); border-radius: 6px; background: #fff; }
 .b-prose p > img:only-child[src$=".svg"] { width: 100%; min-width: 640px; max-width: none; border-radius: 0; }
+/* these diagrams carry more text, so they stay larger on phones */
+@media (max-width: 700px) { .b-prose p > img:only-child[src*="/race-to-break/"] { min-width: 860px; } }
+
+/* pictures with a title fold into buttons (figures.ts): a row on wide screens, a stack on phones */
+.b-figs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.4em 0 1.6em; }
+.b-fig {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 13px; cursor: pointer;
+  font: inherit; font-size: 0.86em; font-weight: 600; text-align: left; color: var(--b-text);
+  background: color-mix(in srgb, var(--b-accent) 13%, var(--b-bg));
+  border: 1.5px solid color-mix(in srgb, var(--b-accent) 60%, var(--b-bg)); border-radius: 8px; scroll-margin: calc(var(--b-bar) + 12px) 0 12px;
+}
+.b-fig svg { flex: none; color: var(--b-accent); }
+.b-fig::after { content: "▾"; margin-left: auto; padding-left: 4px; color: var(--b-accent); }
+.b-fig[aria-expanded="true"]::after { content: "▴"; }
+.b-fig:hover { border-color: var(--b-accent); background: color-mix(in srgb, var(--b-accent) 22%, var(--b-bg)); }
+.b-fig[aria-expanded="true"], .b-fig[aria-expanded="true"] svg, .b-fig[aria-expanded="true"]::after { color: var(--b-bg); }
+.b-fig[aria-expanded="true"] { background: var(--b-accent); border-color: var(--b-accent); }
+.b-figs::before { content: "View diagrams"; flex: 0 0 100%; font-size: 0.78em; color: var(--b-muted); }
+.b-fig:focus-visible { outline: 2px solid var(--b-accent); outline-offset: 2px; }
+.b-figpanel { flex: 0 0 100%; min-width: 0; order: 1; }
+.b-figpanel[hidden] { display: none; }
+.b-figpanel > p { margin: 4px 0 0; }
+@media (max-width: 700px) {
+  .b-figs { flex-direction: column; flex-wrap: nowrap; }
+  .b-figs::before { flex: none; }
+  .b-fig { min-height: 46px; }
+  .b-figpanel { flex: none; order: 0; }
+}
 
 .b-prose code { font-family: var(--b-mono); font-size: 0.875em; padding: 0.1em 0.3em; border-radius: 3px; background: var(--b-code-bg); }
 .b-code { position: relative; }

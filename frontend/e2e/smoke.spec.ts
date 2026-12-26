@@ -120,7 +120,11 @@ test("LaTeX formulas are typeset", async ({ page }) => {
 test("old post links redirect to the new section", async ({ page }) => {
   await page.goto("/blog/race-to-break");
   await expect(page).toHaveURL(/\/blog\/articles\/race-to-break$/);
+  const diagram = page.locator(".b-fig").first();
   const img = page.locator(".b-prose img").first();
+  await expect(img).toBeHidden(); // diagrams stay closed until asked for
+  await diagram.click();
+  await expect(diagram).toHaveAttribute("aria-expanded", "true");
   await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 });
 

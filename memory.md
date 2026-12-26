@@ -151,8 +151,14 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
 - Current: articles finding-my-ikigai, race-to-break, i-do-remember; projects band-attention, backend-from-first-principles, black-box-for-a-spacecraft.
 - Project sidebar shows only the part of a chapter title before the first ": " and no automatic numbers: numbers are
   typed into the titles (backend-from-first-principles: `13.1 …`, appendix `A.1`; file names carry the same numbers).
-- race-to-break has one picture per paragraph (2026-12-25): the two PNGs are the owner's originals, the rest are SVG
-  step-strip diagrams (numbered steps, caption under each) in the owner's style. A diagram written as a plain Markdown
+- A picture with a title, `![alt](./images/x.svg "Label")`, alone in its paragraph becomes a button with that label; the
+  picture opens under it on click and is not downloaded before. Neighbours share one row (a stack on phones). Works in every
+  post: `blog/figures.ts`, styles `.b-figs` in `blog/theme.css`. Pictures without a title show as usual.
+- race-to-break has 24 hand-drawn (Excalidraw look) SVGs, 1 to 4 after each paragraph, `01-` to `11a-` (2026-12-26). The owner wants
+  technical steps only (no people, legal or timeline pictures), many steps, coloured stage panels, and real branches and
+  loops where the flow is not linear. Fonts are embedded in each SVG. Four dark
+  "In action" posters (`03c`, `06d`, `07d`, `09c`, `11b`) close the Steam, Denuvo, hypervisor, PS4 and GTA 6 groups. "Edit 1 (26 Dec 2026)" at the end covers the GTA 6 fan ports. The two old PNGs stay in `images/`, unused.
+  A diagram written as a plain Markdown
   `.svg` image is boxed and scrolls sideways on phones (`.b-prose p:has(> img[src$=".svg"])` in `blog/theme.css`).
 - Gotcha: port 8080 serves `frontend/dist`, which goes stale; rebuild with `cd frontend && npx vite build` (or use `npm run dev`).
 

@@ -30,6 +30,7 @@ export const text = {
   zoomOut: "Zoom out",
   close: "Close",
   openImage: "Open image",
+  diagrams: "Diagrams",
   light: "Light mode",
   dark: "Dark mode",
   loading: "Loading…",

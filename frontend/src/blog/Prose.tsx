@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Lightbox, type Picture } from "./Lightbox";
+import { foldFigures, toggleFigure } from "./figures";
 import { text } from "./text";
 
 /** KaTeX is large, so it is only fetched for pages that actually have formulas. */
@@ -24,7 +25,7 @@ export function Prose({ html }: { html: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [picture, setPicture] = useState<Picture | null>(null);
-  const markup = useMemo(() => ({ __html: html }), [html]);
+  const markup = useMemo(() => ({ __html: foldFigures(html) }), [html]);
 
   useEffect(() => {
     const root = ref.current;
@@ -74,7 +75,7 @@ export function Prose({ html }: { html: string }) {
         className="b-prose"
         dangerouslySetInnerHTML={markup}
         onClick={(e) => {
-          if (open(e.target)) return;
+          if (toggleFigure(e.target) || open(e.target)) return;
           const href = (e.target as HTMLElement).closest("a")?.getAttribute("href");
           if (!href?.startsWith("/blog/")) return;
           if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;

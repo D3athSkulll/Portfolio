@@ -187,12 +187,13 @@ window.Word = (() => {
 
   function imageIsland(alt, src, mdText) {
     const box = island("picture", "Image", mdText ?? `![${alt}](${src})`);
+    const title = /\s"[^"]*"\)$/.exec(mdText ?? "")?.[0].slice(0, -1) ?? ""; // the button label
     const img = h("img", { src: shown(src), alt });
     const caption = h("input", { value: alt, placeholder: "Describe the picture (for screen readers)" });
     caption.setAttribute("aria-label", "Image description");
     caption.addEventListener("input", () => {
       img.alt = caption.value;
-      box.dataset.md = `![${caption.value.replace(/[[\]]/g, "")}](${src})`;
+      box.dataset.md = `![${caption.value.replace(/[[\]]/g, "")}](${src}${title})`;
       changed();
     });
     box.append(img, caption);
@@ -250,7 +251,7 @@ window.Word = (() => {
     if (token.type === "code") return /^(`{3,}|~{3,})/.test(raw) ? codeIsland(token.lang ?? "", token.text, raw) : sourceIsland(raw);
     if (token.type === "mathBlock") return mathIsland(token.tex, raw);
     if (token.type === "pageBreak") return pageIsland(raw);
-    const image = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(raw);
+    const image = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)$/.exec(raw);
     if (image) return imageIsland(image[1], image[2], raw);
     if (["paragraph", "heading", "list", "blockquote", "table", "hr"].includes(token.type)) return rich(raw) ?? sourceIsland(raw);
     return sourceIsland(raw);
