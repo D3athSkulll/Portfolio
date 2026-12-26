@@ -13,7 +13,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const body =
     typeof req.body === "string" ? safeParse(req.body) : (req.body ?? {});
-  const name = String(body.name ?? "").trim();
+  // one line only: the name goes into mail headers
+  const name = String(body.name ?? "").replace(/[\s\p{Cc}]+/gu, " ").trim();
   const email = String(body.email ?? "").trim();
   const message = String(body.message ?? "").trim();
 
@@ -36,7 +37,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const transport = nodemailer.createTransport(smtpUrl);
     await transport.sendMail({
-      from,
+      // the visitor's name on our own address: mail sent as their address would be forged
+      from: { name: `${name} (via Portfolio)`, address: from.match(/<(.+)>/)?.[1] ?? from },
       to,
       replyTo: { name, address: email },
       subject: `Portfolio contact — ${name}`,

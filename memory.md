@@ -101,6 +101,8 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
   The form says "sent" only for `status: "sent"`; mock and failures offer the email link. `npm run mail:setup` connects Resend
   (API key, test mail, saves `SMTP_URL` in `.env`); Vercel needs the same three variables. The owner did not want a personal
   mailbox connected; sending with no service at all fails because Vercel blocks port 25.
+  Mail shows as `<visitor> (via Portfolio)` from `CONTACT_FROM`, with the visitor in Reply-To. Resend without a domain
+  only delivers to `shivam.deolankar@gmail.com`.
   The same rules live in `main.rs` and `api/contact.ts`, so change both.
 - Boot: the inline script in `index.html` picks the theme (`?theme=`, then `localStorage.theme`, then `vim`),
   sets `data-theme` and `data-base`, and colours the loader. `Layout` removes it when data arrives (6s fallback).

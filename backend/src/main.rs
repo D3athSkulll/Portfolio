@@ -169,7 +169,14 @@ struct ContactForm {
 /// Validate a contact message. With no SMTP env configured this runs in "mock"
 /// mode (202 + logged); the frontend also offers a `mailto:` fallback.
 async fn contact(Json(form): Json<ContactForm>) -> impl IntoResponse {
-    let name = form.name.trim();
+    // one line only: the name goes into mail headers
+    let name = form
+        .name
+        .split(|c: char| c.is_whitespace() || c.is_control())
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    let name = name.as_str();
     let email = form.email.trim();
     let message = form.message.trim();
     if name.is_empty() || message.len() < 5 || !email.contains('@') || email.len() > 254 {
@@ -223,7 +230,11 @@ async fn send_contact_email(
     let from: String = std::env::var("CONTACT_FROM").unwrap_or_else(|_| to.clone());
 
     let msg = Message::builder()
-        .from(from.parse::<Mailbox>()?)
+        // the visitor's name on our own address: mail sent as their address would be forged
+        .from(Mailbox::new(
+            Some(format!("{name} (via Portfolio)")),
+            from.parse::<Mailbox>()?.email,
+        ))
         .to(to.parse::<Mailbox>()?)
         .reply_to(Mailbox::new(Some(name.to_owned()), email.parse()?))
         .subject(format!("Portfolio contact — {name}"))
