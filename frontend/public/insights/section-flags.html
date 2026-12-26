@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Separating section flags from optimization flags | Shivam Deolankar</title>
+<meta name="description" content="Changing the optimization flags also removed two flags that the linker depends on, which broke the build. They now have a separate option, SECTION_FLAGS.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Separating section flags from optimization flags</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, Build system</td></tr>
+<tr><th>Status</th><td>Merged on 9 March 2026 by Kinsey Moore</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1089">!1089</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5497">#5497</a></td></tr>
+</table></div>
+<p>With the tests enabled and <code>OPTIMIZATION_FLAGS = -g</code> set in the RTEMS build configuration, the build failed with this:</p>
+<pre><code>check.c:367: undefined reference to `Stack_checker_Reporter'</code></pre>
+<p>The stack checker is the part of RTEMS that detects tasks running past the end of their stack. The cause was not in its code but in the compiler flags.</p>
+<p>The full configuration was:</p>
+<pre><code>[DEFAULT]
+RTEMS_POSIX_API = True
+BUILD_TESTS = True
+OPTIMIZATION_FLAGS = -g
+[sparc/erc32]</code></pre>
+<p>It happened on several boards, among them <code>sparc/erc32</code>, <code>aarch64/raspberrypi4b</code> and <code>aarch64/zynqmp_apu</code>, and a clean rebuild did not help. That already suggested a cause outside any single board.</p>
+<h2>Finding the cause</h2>
+<p>lostux <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5497">reported the error</a>. I built six boards across SPARC, RISC-V and AArch64 and <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5497#note_143253">all of them passed</a>. lostux then <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5497#note_143257">found the difference</a> in their own configuration, the <code>-g</code> line. Kinsey Moore <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5497#note_143267">explained why it matters</a>. The option doesn&#39;t add to the default flags, it replaces them, and the defaults were carrying two flags that have nothing to do with optimization.</p>
+<h2>What the two flags do</h2>
+<p>By default a compiler puts all the functions of a file into one block called <code>.text</code>. With <code>-ffunction-sections</code> every function gets its own section, and <code>-fdata-sections</code> does the same for variables. The linker can then throw away each section that nobody uses, which is known as “garbage collection”.</p>
+<p><code>check.c</code> depends on this. One of its functions, <code>rtems_stack_checker_switch_extension()</code>, refers to <code>Stack_checker_Reporter</code>, and that symbol exists only when the application turns the stack checker on.</p>
+<pre><code>with the section flags
+  .text.rtems_stack_checker_switch_extension
+     nobody calls it, so the linker drops it along with its reference
+
+without them
+  .text   (all of check.c in one block)
+     one function is needed, so everything stays
+     and Stack_checker_Reporter has to exist</code></pre>
+<p>So RTEMS needs these flags to link correctly, while they sat in an option that users are free to overwrite.</p>
+<p>The reason the function refers to it is simple. On every task switch it checks whether the stack pointer is still in range and whether a known pattern at the end of the stack is intact. If not, it calls the reporter:</p>
+<pre><code>if ( !sp_ok || !pattern_ok ) {
+  Stack_checker_Reporter( running, pattern_ok );
+}</code></pre>
+<p>The reporter is chosen by the application, so <code>check.c</code> can only declare it. The application&#39;s configuration defines it, and only when the stack checker is enabled.</p>
+<h2>The change</h2>
+<p>We discussed improving the comments, and Joel Sherrill was <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5497#note_143343">wary of adding one more variable</a>. In the end the flags moved to an option of their own, <code>SECTION_FLAGS</code>, as <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5497#note_143326">Kinsey had proposed</a>. They come out of all five optimization files (<code>-O0</code>, <code>-O1</code>, <code>-O2</code>, <code>-Og</code> and <code>-Os</code>):</p>
+<pre><code>   - -O2
+   - -g
+<del>-  - -fdata-sections</del>
+<del>-  - -ffunction-sections</del></code></pre>
+<p>and go into the compiler flags for the BSP, the CPU kit and the tests separately:</p>
+<pre><code><del>-CFLAGS = ... ${OPTIMIZATION_FLAGS} ${ABI_FLAGS}</del>
+<ins>+CFLAGS = ... ${SECTION_FLAGS} ${OPTIMIZATION_FLAGS} ${ABI_FLAGS}</ins></code></pre>
+<p>Users can now write whatever they like in <code>OPTIMIZATION_FLAGS</code> and the section flags survive. Anyone who really wants to change them still can, through <code>SECTION_FLAGS</code>.</p>
+<p>There were three options on the table:</p>
+<div class="scroll"><table>
+<tr><th>Option</th><th>Why it was or wasn&#39;t taken</th></tr>
+<tr><td>Better comments on <code>OPTIMIZATION_FLAGS</code></td><td>Helps those who read them, and the build still breaks for the others</td></tr>
+<tr><td>A code change in the stack checker</td><td>The code is correct, and other files could have the same problem</td></tr>
+<tr><td>A separate build option</td><td>Users can&#39;t remove the flags by accident</td></tr>
+</table></div>
+<p>The new option is described in <code>optsectionflags.yml</code>. <code>BSP_OPTIMIZATION_FLAGS</code>, <code>CPUKIT_OPTIMIZATION_FLAGS</code> and <code>TEST_OPTIMIZATION_FLAGS</code> can each be set separately in RTEMS, so each of them now starts with <code>${SECTION_FLAGS}</code> and depends on the new file:</p>
+<pre><code> default:
+ - enabled-by: true
+<del>-  value: ${OPTIMIZATION_FLAGS}</del>
+<ins>+  value: ${SECTION_FLAGS} ${OPTIMIZATION_FLAGS}</ins>
+<del>-links: []</del>
+<ins>+links:</ins>
+<ins>+- role: build-dependency</ins>
+<ins>+  uid: optsectionflags</ins></code></pre>
+<p>In the review, Kinsey noticed that nothing enforces a copyright line in these files, and Gedare Bloom <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1089#note_144113">asked for one</a>, as a license without a copyright holder is unclear. He also asked for the option to be <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1089#note_144569">documented</a>, so its description now explains what the flags are for and how to override them.</p>
+<h2>Testing</h2>
+<p>I built <code>sparc/erc32</code> with the tests enabled and <code>OPTIMIZATION_FLAGS = -g</code>, the same configuration that failed before. It now links. I also <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1089#note_143808">looked inside the object file</a> with <code>objdump</code> to confirm that the functions of <code>check.c</code> really sit in their own sections.</p>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

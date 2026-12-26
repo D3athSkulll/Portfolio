@@ -5,6 +5,8 @@ const ROUTES = [
   "/experience",
   "/projects",
   "/collaborations",
+  "/open-source",
+  "/open-source/rtems",
   "/skills",
   "/designs",
   "/education",
@@ -196,6 +198,32 @@ test("contact form points out an email address that can't exist", async ({ page 
   await form.getByRole("button").click();
   await expect(form.getByText("DOES NOT EXIST")).toBeVisible();
   await expect(form.locator("textarea")).toHaveValue("Hello there"); // nothing typed is lost
+});
+
+test("open source lists contributions and opens a plain insight page", async ({ page }) => {
+  await page.goto("/open-source");
+  // organisations come first, and nothing else
+  await expect(page.locator("main a[href^='/open-source/']")).toHaveCount(2);
+  await expect(page.locator("article")).toHaveCount(0);
+  await page.getByRole("link", { name: /^RTEMS/ }).click();
+  await expect(page).toHaveURL(/\/open-source\/rtems$/);
+  const move = page.locator("article", { hasText: "Move FatFs core" });
+  // each card has one button; the numbers and links are on the insight page
+  await expect(page.locator("article").first()).toBeVisible();
+  for (const card of await page.locator("article").all()) {
+    await expect(card.getByRole("link")).toHaveText(["View insights"]);
+  }
+  await move.getByRole("link", { name: "View insights" }).click();
+  await expect(page).toHaveURL(/\/insights\/fatfs-move\.html$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Moving FatFs into contrib");
+  await expect(page.locator(".facts").getByRole("link", { name: "#5433" })).toHaveAttribute("href", /work_items\/5433$/);
+  await expect(page.locator(".facts").getByRole("link", { name: "!1071" })).toHaveAttribute("href", /merge_requests\/1071$/);
+  await page.getByRole("link", { name: "All RTEMS contributions" }).first().click();
+  await expect(page).toHaveURL(/\/open-source\/rtems$/);
+  await page.getByRole("link", { name: "All organisations" }).click();
+  await expect(page).toHaveURL(/\/open-source$/);
+  await page.getByRole("link", { name: /^Rust and LLVM/ }).click();
+  await expect(page.locator("article")).toHaveCount(1);
 });
 
 test("unknown route shows the 404 section", async ({ page }) => {

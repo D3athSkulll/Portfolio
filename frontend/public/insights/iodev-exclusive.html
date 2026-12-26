@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documenting exclusive access in iodev | Shivam Deolankar</title>
+<meta name="description" content="RTEMS drivers can give one task exclusive access to a device through the OBTAIN and RELEASE commands. The documentation now explains how long that access lasts and what happens while waiting for an event.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Documenting exclusive access in iodev</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, Device API</td></tr>
+<tr><th>Status</th><td>Merged on 13 November 2026 by Joel Sherrill</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1581">!1581</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5787">#5787</a></td></tr>
+</table></div>
+<p><code>iodev</code> is a small framework in RTEMS for device drivers. A program opens the device and sends it commands through <code>ioctl()</code> calls. One useful job often needs several of them in a row, for example configure, start and wait. If another task sends its own command in between, the sequence can go wrong.</p>
+<p>Two commands exist to prevent that, <code>RTEMS_IODEV_IOCTL_OBTAIN</code> and <code>RTEMS_IODEV_IOCTL_RELEASE</code>. The documentation described them as “Obtains the iodev device” and “Releases the iodev device”, which leaves open for how long, and against whom. Aaron Nyholm <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5787">asked for the use case to be written down</a>.</p>
+<h2>Two kinds of locking</h2>
+<p>Every <code>ioctl()</code> call takes a lock while it runs, so a single command is always safe. The lock is a “recursive mutex”, which one task can take several times. It counts how often it was taken and is free again only when the count is back at zero. <code>OBTAIN</code> takes it once more and leaves it that way, so the device stays with that task across all its following calls, until it calls <code>RELEASE</code>.</p>
+<pre><code>OBTAIN        the device is yours
+  configure
+  start       other tasks have to wait
+  wait
+RELEASE       free for everyone again</code></pre>
+<p>Waiting for an event needs a closer look, as other tasks should be able to use the device during a long wait. Aaron Nyholm changed that in <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1492">!1492</a>, and its review showed that the purpose of <code>OBTAIN</code> was not written down anywhere. The framework releases its own lock while a task waits, otherwise no one could send a command to the device in the meantime. The old text said just that, and a reader could take it to mean that waiting also gives up the exclusive access. It doesn&#39;t. Kinsey Moore <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1581#note_162497">suggested a clearer wording</a>, and that is what the header says now:</p>
+<pre><code>The iodev lock is not held by iodev internals when wait_event is
+called so that other IOCTL calls can occur while waiting on an
+event. This does not affect exclusive access obtained through
+the use of RTEMS_IODEV_IOCTL_OBTAIN.</code></pre>
+<p>The count explains why both statements are true:</p>
+<div class="scroll"><table>
+<tr><th>Step</th><th>Count without <code>OBTAIN</code></th><th>Count after <code>OBTAIN</code></th></tr>
+<tr><td>Before the wait command</td><td>0</td><td>1</td></tr>
+<tr><td>The command starts and takes the lock</td><td>1</td><td>2</td></tr>
+<tr><td>The framework releases it for the wait</td><td>0, others can use the device</td><td>1, still held</td></tr>
+<tr><td>The event arrives and it is taken again</td><td>1</td><td>2</td></tr>
+<tr><td>The command ends</td><td>0</td><td>1</td></tr>
+</table></div>
+<p>Sebastian Huber had <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1492#note_159740">asked about this case</a>, as the release has no effect for a task that used <code>OBTAIN</code>. Chris Johns <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1492#note_160053">confirmed that this is intended</a>: <code>OBTAIN</code> blocks all other access until <code>RELEASE</code>, so that a task can complete a sequence of operations.</p>
+<p>No code changed here, only the comments for the two commands and for the wait function in <code>iodev.h</code>.</p>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

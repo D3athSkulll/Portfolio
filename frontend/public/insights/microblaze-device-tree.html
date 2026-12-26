@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device tree compiler warnings on MicroBlaze | Shivam Deolankar</title>
+<meta name="description" content="The device tree of the MicroBlaze FPGA board, the file that describes its hardware, gave warnings with newer compilers. I corrected the SPI node name and replaced the numeric clock references with labels.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Device tree compiler warnings on MicroBlaze</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, MicroBlaze boards</td></tr>
+<tr><th>Status</th><td>Merged on 16 December 2026 by Joel Sherrill</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1629">!1629</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5653">#5653</a></td></tr>
+<tr><th>Related changes</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems-release/-/merge_requests/50">rtems-release!50</a> (issue <a href="https://gitlab.rtems.org/rtems/rtos/rtems-release/-/work_items/32">#32</a>): Notes the renamed SPI node in the RTEMS 7.1 release notes.<br><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1628">rtems!1628</a> (issue <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5837">#5837</a>): Applies the same correction to the copy used by the fdt01 test.</td></tr>
+</table></div>
+<p>A “device tree” is a text file that describes the hardware on a board: which devices exist, at what address, and which clock drives them. A program called <code>dtc</code> compiles it into the binary form that the operating system reads. Newer versions of <code>dtc</code> are stricter, and the file for the MicroBlaze FPGA board started giving nine warnings. RTEMS builds this file for a test called <code>fdt01</code>, so they showed up <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5653">even in a SPARC build</a>.</p>
+<p>wmthornton-dev <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5653#note_154887">worked out the two rules</a> behind them.</p>
+<p>The warnings looked like this:</p>
+<pre><code>Warning (spi_bus_bridge): /amba_pl/axi_quad_spi@44a00000:
+  node name for SPI buses should be 'spi'
+Warning (spi_bus_reg): Failed prerequisite 'spi_bus_bridge'
+Warning (clocks_property): /cpus/cpu@0:clocks:
+  cell 0 is not a phandle reference</code></pre>
+<p>The last one was repeated for every device with a clock. They come from <code>dtc</code> and not from the C compiler, so they don&#39;t stop the build even when warnings are treated as errors.</p>
+<h2>Generic node names</h2>
+<pre><code><del>-axi_quad_spi@44a00000 {</del>
+<ins>+spi@44a00000 {</ins></code></pre>
+<p>A node should be named after the kind of device and not after the product. The exact model already has its place in the <code>compatible</code> line. <code>dtc</code> also uses the name to recognise an SPI bus and check it further, so one bad name caused two of the warnings.</p>
+<h2>Clock references</h2>
+<p>Each device says which clock it uses, and the file had plain numbers for that:</p>
+<pre><code><del>-clk_bus_0@1 {</del>
+<ins>+clk_bus_0: clk_bus_0@1 {</ins>
+   phandle = &lt;0x7&gt;;
+ };
+
+ timer@41c00000 {
+<del>-  clocks = &lt;0x7&gt;;</del>
+<ins>+  clocks = &lt;&amp;clk_bus_0&gt;;</ins>
+ };</code></pre>
+<p>A “phandle” is the number by which one node refers to another. The <code>0x7</code> was the correct one, so nothing was broken, but neither <code>dtc</code> nor a reader could tell that it meant a clock. With a label in front of the clock and <code>&amp;clk_bus_0</code> in the device, the compiler fills in the number itself. The CPU and six devices needed this.</p>
+<p>The two clocks and their users are:</p>
+<div class="scroll"><table>
+<tr><th>Clock</th><th>Old number</th><th>Used by</th></tr>
+<tr><td><code>clk_cpu</code></td><td><code>0x2</code></td><td>The processor</td></tr>
+<tr><td><code>clk_bus_0</code></td><td><code>0x7</code></td><td>DMA, two GPIO blocks, I2C, timer and serial port</td></tr>
+</table></div>
+<h2>The test copy and the release note</h2>
+<p>The <code>fdt01</code> test has its own copy of the file in the test suite, and that one <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5837">had to be clean</a> for the 7.1 release. Both copies got the same change, and the compiled versions stored next to them were generated again. RTEMS stores the compiled tree as a C array in a header, <code>microblaze-dtb.h</code>, so that it can be built into the program. If only the text file changes, the board keeps using the old tree.</p>
+<p>I ran <code>fdt01</code> on <code>pc686</code> under QEMU. I don&#39;t have a MicroBlaze setup, so the board itself was not tested.</p>
+<p>Renaming a node has a side effect, which <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1629#note_164108">Gedare Bloom brought up</a>. An application that looks for <code>axi_quad_spi@44a00000</code> by name won&#39;t find it any more. The alias <code>spi0</code> still works as it was updated along, and the new path is mentioned in the RTEMS 7.1 release notes.</p>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

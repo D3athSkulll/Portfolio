@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parity handling in the Zynq UART driver | Shivam Deolankar</title>
+<meta name="description" content="The Zynq UART driver always sent data without a parity bit, whatever the program asked for, and had odd and even parity swapped. Both are fixed and tested on hardware.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Parity handling in the Zynq UART driver</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, Serial driver</td></tr>
+<tr><th>Status</th><td>Merged on 18 May 2026 by Kinsey Moore</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1212">!1212</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5554">#5554</a></td></tr>
+</table></div>
+<p>Parity is the simplest error check there is. For each byte sent over a serial line, the sender adds one extra bit so that the number of ones comes out even, or odd, whichever both sides agreed on. If a bit flips on the way, the count no longer matches and the receiver knows.</p>
+<p>A program asks for it through two flags in <code>termios</code>. <code>PARENB</code> turns parity on and <code>PARODD</code> picks odd over even. On Xilinx Zynq boards you could set both and still get no parity bit, as rvanderwal <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5554">reported</a>.</p>
+<h2>The two bugs</h2>
+<p>The driver builds a value for the UART&#39;s mode register, where parity is a field of three bits:</p>
+<pre><code><del>-mode |= ZYNQ_UART_MODE_PAR(ZYNQ_UART_MODE_PAR_NONE);</del>
+<del>-if (term-&gt;c_cflag &amp; PARENB) {</del>
+<del>-  if (!(term-&gt;c_cflag &amp; PARODD)) {</del>
+<del>-    mode |= ZYNQ_UART_MODE_PAR(ZYNQ_UART_MODE_PAR_ODD);</del>
+<del>-  } else {</del>
+<del>-    mode |= ZYNQ_UART_MODE_PAR(ZYNQ_UART_MODE_PAR_EVEN);</del>
+<del>-  }</del>
+<del>-}</del>
+<ins>+if (!(term-&gt;c_cflag &amp; PARENB)) {</ins>
+<ins>+  mode |= ZYNQ_UART_MODE_PAR(ZYNQ_UART_MODE_PAR_NONE);</ins>
+<ins>+} else if (term-&gt;c_cflag &amp; PARODD) {</ins>
+<ins>+  mode |= ZYNQ_UART_MODE_PAR(ZYNQ_UART_MODE_PAR_ODD);</ins>
+<ins>+} else {</ins>
+<ins>+  mode |= ZYNQ_UART_MODE_PAR(ZYNQ_UART_MODE_PAR_EVEN);</ins>
+ }</code></pre>
+<p>The old code started with “no parity” and then added the real choice on top. But <code>|=</code> can only switch bits on, it never switches one off. “No parity” is the value 4 and “odd” is 1:</p>
+<pre><code>100   no parity, always set first
+001   odd, which the old code added when even was requested
+101   the top bit is still on, so the UART sends no parity</code></pre>
+<p>The condition around <code>PARODD</code> was also inverted. It picked odd when the program asked for even, and even when it asked for odd. The first bug hid this one, as neither setting ever took effect, so both had to be fixed together.</p>
+<p>These are the values of the field in the Zynq hardware, from the driver&#39;s header:</p>
+<div class="scroll"><table>
+<tr><th>Value</th><th>Bits</th><th>Mode</th></tr>
+<tr><td>0</td><td><code>000</code></td><td>Even</td></tr>
+<tr><td>1</td><td><code>001</code></td><td>Odd</td></tr>
+<tr><td>2</td><td><code>010</code></td><td>Space, the parity bit is always 0</td></tr>
+<tr><td>3</td><td><code>011</code></td><td>Mark, the parity bit is always 1</td></tr>
+<tr><td>4</td><td><code>100</code></td><td>None</td></tr>
+</table></div>
+<p>Even parity is 0, so adding it with <code>|=</code> changed nothing at all. Together, the old code gave this:</p>
+<div class="scroll"><table>
+<tr><th>Program asks for</th><th>Old code sets</th><th>Result</th></tr>
+<tr><td>No parity</td><td><code>100</code></td><td>No parity</td></tr>
+<tr><td>Odd</td><td><code>100</code> | <code>000</code> = <code>100</code></td><td>No parity</td></tr>
+<tr><td>Even</td><td><code>100</code> | <code>001</code> = <code>101</code></td><td>No parity</td></tr>
+</table></div>
+<p>The new code chooses exactly one value. <code>termios</code> has no separate flag for even parity. <code>PARENB</code> alone means even, and <code>PARENB</code> with <code>PARODD</code> means odd.</p>
+<h2>Testing on hardware</h2>
+<p>I built it for <code>aarch64/zynqmp_apu</code> and wrote a small test program, but couldn&#39;t get the UART working under QEMU. Kinsey Moore was <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1212#note_148852">clear that QEMU isn&#39;t enough</a> here anyway, and wmthornton-dev added that driver fixes in RTEMS <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1212#note_148988">have to be tested on real hardware</a>, as there were cases where “what should work” did not.</p>
+<p>I didn&#39;t have a board, so Kinsey <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1212#note_150450">tested it</a> with the <code>termios</code> test program, which can switch between the parity modes, and it worked as expected. The review also showed that my first version cleared the parity bits when they were <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1212#note_149528">already clear at that point</a>, so that line was removed.</p>
+<p>The same bug was in RTEMS 6, so the fix was carried over to that branch in <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1252">!1252</a>.</p>
+<p>The file is shared, and both the Zynq-7000 and the newer UltraScale+ boards use this driver, so the fix applies to all of them.</p>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

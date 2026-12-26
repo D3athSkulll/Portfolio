@@ -3,7 +3,7 @@
  *  `space` — SPACE-theme mission-control label (e.g. FLIGHT.LOG)
  *  `color` — neobrutalist accent used when a route is active/hovered. */
 import {
-  Award, BookOpen, Briefcase, ClipboardCheck, FileText, Folder, GraduationCap, Heart, Mail,
+  Award, BookOpen, Briefcase, ClipboardCheck, FileText, Folder, GitMerge, GraduationCap, Heart, Mail,
   Palette, Trophy, User, Users, Wrench, type LucideIcon,
 } from "lucide-react";
 
@@ -22,6 +22,7 @@ export const routes: RouteDef[] = [
   { path: "/experience", label: "Work", file: "WORK.LOG", space: "FLIGHT.LOG", color: "#ff3b1f", icon: Briefcase },
   { path: "/projects", label: "Projects", file: "PROJECTS/", space: "PAYLOAD.MANIFEST", color: "#e11d74", icon: Folder },
   { path: "/collaborations", label: "Collabs", file: "COLLABS/", space: "JOINT-OPS.LOG", color: "#0ea5e9", icon: Users },
+  { path: "/open-source", label: "Open Source", file: "PATCHES/", space: "UPSTREAM.LOG", color: "#16a34a", icon: GitMerge },
   { path: "/skills", label: "Skills", file: "SKILLS.DAT", space: "SYS.DIAG", color: "#7c3aed", icon: Wrench },
   { path: "/designs", label: "Designs", file: "DESIGNS/", space: "OPTICS.ARRAY", color: "#2563eb", icon: Palette },
   { path: "/education", label: "School", file: "SCHOOL.SYS", space: "TRAINING.REC", color: "#0891b2", icon: GraduationCap },

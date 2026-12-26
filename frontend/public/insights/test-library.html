@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Separating the unit tests from the validation tests | Shivam Deolankar</title>
+<meta name="description" content="The unit tests depended on a library that belongs to the validation tests, so disabling one group broke the other. The shared helpers now live in a common test library under testsuites/support.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Separating the unit tests from the validation tests</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, Tests</td></tr>
+<tr><th>Status</th><td>Merged on 26 October 2026 by Sebastian Huber</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1253">!1253</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5568">#5568</a></td></tr>
+</table></div>
+<p>RTEMS has several groups of tests, and each can be switched on or off in the build configuration. Chris Johns <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5568">found</a> that setting <code>BUILD_VALIDATIONTESTS = False</code> while keeping the other tests broke the build. <code>ts-unit-no-clock-0.exe</code>, a unit test, failed to link.</p>
+<p>The unit tests were calling helpers such as <code>SetFatalHandler()</code> and <code>CallWithinISR()</code>. Those lived in a library called <code>libvalidation</code>, which belongs to the validation tests. Turn that group off and the library goes with it, and nothing in the build files said that the unit tests needed it.</p>
+<p>The configuration that showed it:</p>
+<pre><code>[DEFAULT]
+RTEMS_POSIX_API = True
+RTEMS_DEBUG = True
+BUILD_TESTS = True
+BUILD_TMTESTS = False
+BUILD_VALIDATIONTESTS = False</code></pre>
+<p>Some background on the names. “Unit tests” check single functions. “Validation tests” check that RTEMS meets its written requirements, which matters for users who need to qualify it, for example for space missions. Chris also noted in the issue that the documentation of these options doesn&#39;t mention any dependency between them.</p>
+<h2>Finding the right home</h2>
+<p>I first added the missing dependency, and Chris <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1253#note_150497">preferred to separate the two groups properly</a>. Three places were tried for the shared helpers.</p>
+<p><strong>A new library, <code>libtestsupport</code>.</strong> It worked, but RTEMS already had a library for this purpose, <code>librtemstest</code>. Sebastian Huber <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1253#note_150985">suggested using that</a>.</p>
+<p><strong>Inside <code>librtemstest</code> in <code>cpukit</code>.</strong> Most helpers moved easily, except <code>tx-call-within-isr.c</code>. It has to trigger an interrupt from software, and every board does that in its own way, through a header called <code>tm27.h</code>. <code>cpukit</code> is the part of RTEMS that knows nothing about boards, so the header <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1253#note_151400">was not visible there</a>. Adding the board headers to its include path made it build, and Gedare Bloom <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1253#note_151721">rejected that</a> as it breaks the separation between the two layers.</p>
+<p>The reason for <code>tm27.h</code> is worth explaining. Some tests need code to run inside an interrupt, and <code>CallWithinISR()</code> provides that. It puts a request in a list, triggers an interrupt, and the interrupt handler takes the request and runs it:</p>
+<pre><code>void CallWithinISRRaise( void )
+{
+  Cause_tm27_intr();     /* defined by each board */
+}</code></pre>
+<p>Sebastian <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1253#note_151514">explained</a> that triggering an interrupt from software is surprisingly hard to do across many boards. Not every interrupt controller supports it, and some that do have limits that make it useless for tests. So each board brings its own method in <code>tm27.h</code>, which was first written for one timing test. Another idea was to define an interface in <code>cpukit</code> and let each board implement it, but then test code would end up in the library that every application links.</p>
+<p><strong>All of <code>librtemstest</code> in <code>testsuites/support</code>.</strong> If the library needs the board, then <code>cpukit</code> is the wrong place for the library. <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1253#note_151751">Sebastian&#39;s proposal</a> was to move the whole thing out, headers included. This is what got merged.</p>
+<pre><code>before                               after
+cpukit/libtest/        librtemstest  testsuites/support/src/
+cpukit/include/rtems/  test headers  testsuites/support/include/rtems/
+testsuites/validation/ helpers       testsuites/support/src/
+libvalidation                        removed</code></pre>
+<h2>What the review caught</h2>
+<p>Sebastian built each version on <code>sparc/leon3</code> and <code>sparc/gr740</code> and <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1253#note_161074">went through it in detail</a>. The points he found were:</p>
+<ul>
+<li><strong>The library was built twice.</strong> One test listed it as a dependency even though its group already did. Everything still worked, and only the build log showed <code>librtemstest.a</code> being linked two times.</li>
+<li><strong>The Ada tests lost a header.</strong> They include <code>rtems/test-info.h</code> and had no include path of their own, so they were depending on where it used to be.</li>
+<li><strong>The headers promised too much.</strong> The new public headers declared functions that exist nowhere in the tree. A test author calling one would get a link error.</li>
+<li><strong>The same stack size macros were in two files.</strong> Identical copies compile fine, until somebody changes only one.</li>
+<li><strong>Small edits hid in the move.</strong> A trailing comma and a reordered block are harmless, but they make it harder to confirm that nothing else changed.</li>
+</ul>
+<p>Two more came up in the second round. Two tests for the SPARC <code>gr712rc</code>, <code>gr740</code> and <code>gr765</code> boards still named the removed library, which the build tool ignores without a warning. And the commit message described steps between two versions of the merge request instead of the change itself.</p>
+<p>Earlier, he had also pointed out why the <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1253#note_151642">stack size macros matter</a>. Measuring test coverage needs a build without optimization, and that code uses far more stack, so the tests need larger stacks there.</p>
+<p>This is his <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1253#note_161169">final check</a>:</p>
+<div class="scroll"><table>
+<tr><th>Board</th><th>Configuration</th><th>Result</th></tr>
+<tr><td><code>sparc/leon3</code></td><td>The one from the issue, validation tests off</td><td>No warnings, <code>ts-unit-no-clock-0</code> and <code>tftpfs</code> pass</td></tr>
+<tr><td><code>sparc/gr740</code></td><td>SMP, debug and validation tests on</td><td>No warnings, <code>ts-validation-0</code>, <code>ts-validation-smp-only-0</code> and <code>ts-validation-no-clock-0</code> pass on four processors</td></tr>
+</table></div>
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/embedded-brains/rtems/commit/581b999583e7f77e6c02975a81c5938589cdb3ea">Sebastian&#39;s version for the pre-qualified RTEMS</a></li>
+</ul>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

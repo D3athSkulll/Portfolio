@@ -20,6 +20,7 @@ export default {
     "work.log": "flight.log",
     "projects/": "payload.manifest/",
     "collabs/": "joint-ops/",
+    "patches/": "upstream.log",
     "skills.dat": "sys.diagnostics",
     "designs/": "optics.array/",
     "school.sys": "training.record",

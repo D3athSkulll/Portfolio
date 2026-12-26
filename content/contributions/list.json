@@ -1,0 +1,412 @@
+[
+  {
+    "ref": "rtems/rtos/rtems!1682",
+    "project": "RTEMS",
+    "title": "cpukit/fatfs: Fix Coverity defects in FatFS",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1682",
+    "state": "open",
+    "opened": "2026-12-21",
+    "issues": [
+      {
+        "label": "#5880",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5880"
+      }
+    ],
+    "area": "FatFs",
+    "summary": "Coverity, a static analysis tool, reported ten defects in the FatFs library. I traced each one through the code: six are false alarms, one was already fixed, and this change fixes the remaining three.",
+    "insight": "fatfs-coverity"
+  },
+  {
+    "ref": "rtems/rtos/rtems-release!50",
+    "project": "RTEMS",
+    "title": "notes: Add MicroBlaze FPGA device tree release note fro RTEMS 7.1",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems-release/-/merge_requests/50",
+    "state": "merged",
+    "opened": "2026-12-11",
+    "merged": "2026-12-18",
+    "mergedBy": "Kinsey Moore",
+    "issues": [
+      {
+        "label": "#32",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems-release/-/work_items/32"
+      }
+    ],
+    "area": "Release notes",
+    "summary": "Notes the renamed SPI node in the RTEMS 7.1 release notes.",
+    "partOf": "rtems/rtos/rtems!1629"
+  },
+  {
+    "ref": "rtems/tools/rtems-tools!112",
+    "project": "RTEMS",
+    "title": "rtems-test: Remove obsolete SS555 BSP references",
+    "url": "https://gitlab.rtems.org/rtems/tools/rtems-tools/-/merge_requests/112",
+    "state": "merged",
+    "opened": "2026-12-09",
+    "merged": "2026-12-10",
+    "mergedBy": "Joel Sherrill",
+    "issues": [
+      {
+        "label": "#51",
+        "url": "https://gitlab.rtems.org/rtems/tools/rtems-tools/-/work_items/51"
+      }
+    ],
+    "area": "Tools",
+    "summary": "Removes SS555 from the board lists of rtems-test.",
+    "partOf": "rtems/rtos/rtems!1630"
+  },
+  {
+    "ref": "rtems/rtos/rtems-release!49",
+    "project": "RTEMS",
+    "title": "release-notes: Document removal of the SS555 BSP",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems-release/-/merge_requests/49",
+    "state": "merged",
+    "opened": "2026-12-09",
+    "merged": "2026-12-10",
+    "mergedBy": "Joel Sherrill",
+    "issues": [
+      {
+        "label": "#31",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems-release/-/work_items/31"
+      }
+    ],
+    "area": "Release notes",
+    "summary": "Lists SS555 among the boards removed in RTEMS 7.1.",
+    "partOf": "rtems/rtos/rtems!1630"
+  },
+  {
+    "ref": "rtems/docs/rtems-docs!282",
+    "project": "RTEMS",
+    "title": "user/bsps: Remove obsolete SS555 BSP documentation",
+    "url": "https://gitlab.rtems.org/rtems/docs/rtems-docs/-/merge_requests/282",
+    "state": "merged",
+    "opened": "2026-12-09",
+    "merged": "2026-12-10",
+    "mergedBy": "Kinsey Moore",
+    "issues": [
+      {
+        "label": "#172",
+        "url": "https://gitlab.rtems.org/rtems/docs/rtems-docs/-/work_items/172"
+      }
+    ],
+    "area": "User manual",
+    "summary": "Removes the SS555 section from the user manual.",
+    "partOf": "rtems/rtos/rtems!1630"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1630",
+    "project": "RTEMS",
+    "title": "bsps/powerpc: Remove SS555 BSP from RTEMS",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1630",
+    "state": "merged",
+    "opened": "2026-12-08",
+    "merged": "2026-12-10",
+    "mergedBy": "Vijay Banerjee",
+    "issues": [
+      {
+        "label": "#5839",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5839"
+      }
+    ],
+    "area": "PowerPC boards",
+    "summary": "The SS555, a PowerPC board, was deprecated in RTEMS 6.4. This removes its code and build files, along with its entries in the tools, the documentation and the release notes.",
+    "insight": "ss555-removal"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1629",
+    "project": "RTEMS",
+    "title": "bsps/microblaze: Fix device tree compiler warnings for Microblaze",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1629",
+    "state": "merged",
+    "opened": "2026-12-08",
+    "merged": "2026-12-16",
+    "mergedBy": "Joel Sherrill",
+    "issues": [
+      {
+        "label": "#5653",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5653"
+      }
+    ],
+    "area": "MicroBlaze boards",
+    "summary": "The device tree of the MicroBlaze FPGA board, the file that describes its hardware, gave warnings with newer compilers. I corrected the SPI node name and replaced the numeric clock references with labels.",
+    "insight": "microblaze-device-tree"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1628",
+    "project": "RTEMS",
+    "title": "testsuites/libtests/fdt01: Fix device tree compiler warnings",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1628",
+    "state": "merged",
+    "opened": "2026-12-08",
+    "merged": "2026-12-10",
+    "mergedBy": "Kinsey Moore",
+    "issues": [
+      {
+        "label": "#5837",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5837"
+      }
+    ],
+    "area": "Tests",
+    "summary": "Applies the same correction to the copy used by the fdt01 test.",
+    "partOf": "rtems/rtos/rtems!1629"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1602",
+    "project": "RTEMS",
+    "title": "bsps/i386: Fix pc686 SMP build with APIC refactoring",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1602",
+    "state": "merged",
+    "opened": "2026-11-23",
+    "merged": "2026-11-23",
+    "mergedBy": "Joel Sherrill",
+    "issues": [
+      {
+        "label": "#5832",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5832"
+      }
+    ],
+    "area": "x86 boards",
+    "summary": "The APIC refactoring broke the multi-core build of pc686. The startup code now uses the shared interrupt controller functions instead of accessing the registers directly.",
+    "insight": "pc686-smp"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1581",
+    "project": "RTEMS",
+    "title": "cpukit/dev: Document exclusive iodev access",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1581",
+    "state": "merged",
+    "opened": "2026-11-12",
+    "merged": "2026-11-13",
+    "mergedBy": "Joel Sherrill",
+    "issues": [
+      {
+        "label": "#5787",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5787"
+      }
+    ],
+    "area": "Device API",
+    "summary": "RTEMS drivers can give one task exclusive access to a device through the OBTAIN and RELEASE commands. The documentation now explains how long that access lasts and what happens while waiting for an event.",
+    "insight": "iodev-exclusive"
+  },
+  {
+    "ref": "rtems/docs/rtems-docs!276",
+    "project": "RTEMS",
+    "title": "posix-users: Update B0 baud rate handling",
+    "url": "https://gitlab.rtems.org/rtems/docs/rtems-docs/-/merge_requests/276",
+    "state": "merged",
+    "opened": "2026-11-09",
+    "merged": "2026-11-09",
+    "mergedBy": "Joel Sherrill",
+    "issues": [
+      {
+        "label": "#170",
+        "url": "https://gitlab.rtems.org/rtems/docs/rtems-docs/-/work_items/170"
+      }
+    ],
+    "area": "POSIX guide",
+    "summary": "Documents the ENOTSUP error for B0 in the POSIX Users Guide.",
+    "partOf": "rtems/rtos/rtems!1564"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1564",
+    "project": "RTEMS",
+    "title": "termios: Handle B0 baud rate in tcsetattr",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1564",
+    "state": "merged",
+    "opened": "2026-11-05",
+    "merged": "2026-11-10",
+    "mergedBy": "Joel Sherrill",
+    "issues": [
+      {
+        "label": "#5558",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5558"
+      }
+    ],
+    "area": "Serial (termios)",
+    "summary": "A baud rate of zero (B0) is a request to hang up the line, which RTEMS does not support, and in several UART drivers it could lead to a divide by zero. After auditing the drivers, termios now rejects it in one central place.",
+    "insight": "b0-baud-rate"
+  },
+  {
+    "ref": "llvm/llvm-project#234781",
+    "kind": "investigation",
+    "project": "Rust and LLVM",
+    "title": "[CodeGen] Miscompilation caused by stack-coloring optimization",
+    "url": "https://github.com/llvm/llvm-project/issues/234781",
+    "state": "open",
+    "opened": "2026-10-22",
+    "issues": [
+      {
+        "label": "rust#164667",
+        "url": "https://github.com/rust-lang/rust/issues/164667"
+      }
+    ],
+    "area": "Compiler",
+    "summary": "A correct Rust program printed a wrong result with optimization enabled. I traced it to LLVM, where a variable is read again after its stack slot has been reused. The report is open and the root cause is being narrowed down.",
+    "insight": "rust-llvm-miscompile"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1253",
+    "project": "RTEMS",
+    "title": "testsuites/support: Move librtemstest out of cpukit",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1253",
+    "state": "merged",
+    "opened": "2026-05-19",
+    "merged": "2026-10-26",
+    "mergedBy": "Sebastian Huber",
+    "issues": [
+      {
+        "label": "#5568",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5568"
+      }
+    ],
+    "area": "Tests",
+    "summary": "The unit tests depended on a library that belongs to the validation tests, so disabling one group broke the other. The shared helpers now live in a common test library under testsuites/support.",
+    "insight": "test-library"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1219",
+    "project": "RTEMS",
+    "title": "libdl/sparc: Fix overflow in relocation bitmask",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1219",
+    "state": "merged",
+    "opened": "2026-04-24",
+    "merged": "2026-05-19",
+    "mergedBy": "Chris Johns",
+    "issues": [
+      {
+        "label": "#5557",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5557"
+      }
+    ],
+    "area": "Dynamic loader",
+    "summary": "The table of relocation masks for SPARC stored unsigned 32-bit values in signed integers, which overflowed. The masks now use the correct type.",
+    "insight": "sparc-relocation"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1212",
+    "project": "RTEMS",
+    "title": "bsps/zynq-uart: fix parity configuration handling",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1212",
+    "state": "merged",
+    "opened": "2026-04-20",
+    "merged": "2026-05-18",
+    "mergedBy": "Kinsey Moore",
+    "issues": [
+      {
+        "label": "#5554",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5554"
+      }
+    ],
+    "area": "Serial driver",
+    "summary": "The Zynq UART driver always sent data without a parity bit, whatever the program asked for, and had odd and even parity swapped. Both are fixed and tested on hardware.",
+    "insight": "zynq-parity"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1116",
+    "project": "RTEMS",
+    "title": "aarch64/xilinx-zynqmp: Use FDT to define PCIe memory mappings",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1116",
+    "state": "merged",
+    "opened": "2026-03-10",
+    "merged": "2026-10-06",
+    "mergedBy": "Gedare Bloom",
+    "issues": [
+      {
+        "label": "#5510",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5510"
+      }
+    ],
+    "area": "AArch64 boards",
+    "summary": "The PCIe address ranges of the ZynqMP board were hardcoded. RTEMS now reads them from the device tree at boot, and falls back to the earlier ranges if the PCIe node is missing.",
+    "insight": "pcie-device-tree"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1111",
+    "project": "RTEMS",
+    "title": "bsps/i386: Standardize APIC definitions across x86 BSPs",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1111",
+    "state": "merged",
+    "opened": "2026-03-07",
+    "merged": "2026-10-08",
+    "mergedBy": "Joel Sherrill",
+    "issues": [
+      {
+        "label": "#5516",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5516"
+      }
+    ],
+    "area": "x86 boards",
+    "summary": "The 32-bit and 64-bit x86 ports each had their own definitions for the same interrupt controller, the APIC. The common registers are now in one shared header, with a single way of accessing them.",
+    "insight": "shared-apic"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1103",
+    "project": "RTEMS",
+    "title": "testsuites/sptests: Edit spclock_err02 for post-2100 validation",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1103",
+    "state": "merged",
+    "opened": "2026-03-03",
+    "merged": "2026-05-19",
+    "mergedBy": "Kinsey Moore",
+    "issues": [
+      {
+        "label": "#5507",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5507"
+      }
+    ],
+    "area": "Tests",
+    "summary": "The clock test now covers dates from 2100 to 4095. It checks the leap year rules for a few chosen years and the limits of the supported range, without a noticeable increase in run time.",
+    "insight": "leap-years"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1089",
+    "project": "RTEMS",
+    "title": "build: Separate SECTION_FLAGS from OPTIMIZATION_FLAGS",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1089",
+    "state": "merged",
+    "opened": "2026-02-26",
+    "merged": "2026-03-09",
+    "mergedBy": "Kinsey Moore",
+    "issues": [
+      {
+        "label": "#5497",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5497"
+      }
+    ],
+    "area": "Build system",
+    "summary": "Changing the optimization flags also removed two flags that the linker depends on, which broke the build. They now have a separate option, SECTION_FLAGS.",
+    "insight": "section-flags"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1071",
+    "project": "RTEMS",
+    "title": "cpukit: Move FatFs core to cpukit/contrib",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1071",
+    "state": "merged",
+    "opened": "2026-02-22",
+    "merged": "2026-06-01",
+    "mergedBy": "Gedare Bloom",
+    "issues": [
+      {
+        "label": "#5433",
+        "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5433"
+      }
+    ],
+    "area": "FatFs",
+    "summary": "FatFs is the library that lets RTEMS read FAT disks such as SD cards. I moved it to the folder for third-party code and gave it a single public header, so it can be tracked and updated separately.",
+    "insight": "fatfs-move"
+  },
+  {
+    "ref": "rtems/rtos/rtems!1069",
+    "project": "RTEMS",
+    "title": "cpukit/error: Make RTEMS_ERROR_* shifts 16-bit host clean",
+    "url": "https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1069",
+    "state": "merged",
+    "opened": "2026-02-21",
+    "merged": "2026-03-06",
+    "mergedBy": "Kinsey Moore",
+    "issues": [],
+    "area": "Error codes",
+    "summary": "The RTEMS error flags are now calculated from the size of their type, without the undefined shift that the earlier formula had on 16-bit systems.",
+    "insight": "error-flags"
+  }
+]

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Removing the SS555 board support | Shivam Deolankar</title>
+<meta name="description" content="The SS555, a PowerPC board, was deprecated in RTEMS 6.4. This removes its code and build files, along with its entries in the tools, the documentation and the release notes.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Removing the SS555 board support</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, PowerPC boards</td></tr>
+<tr><th>Status</th><td>Merged on 10 December 2026 by Vijay Banerjee</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1630">!1630</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5839">#5839</a></td></tr>
+<tr><th>Related changes</th><td><a href="https://gitlab.rtems.org/rtems/tools/rtems-tools/-/merge_requests/112">rtems-tools!112</a> (issue <a href="https://gitlab.rtems.org/rtems/tools/rtems-tools/-/work_items/51">#51</a>): Removes SS555 from the board lists of rtems-test.<br><a href="https://gitlab.rtems.org/rtems/rtos/rtems-release/-/merge_requests/49">rtems-release!49</a> (issue <a href="https://gitlab.rtems.org/rtems/rtos/rtems-release/-/work_items/31">#31</a>): Lists SS555 among the boards removed in RTEMS 7.1.<br><a href="https://gitlab.rtems.org/rtems/docs/rtems-docs/-/merge_requests/282">rtems-docs!282</a> (issue <a href="https://gitlab.rtems.org/rtems/docs/rtems-docs/-/work_items/172">#172</a>): Removes the SS555 section from the user manual.</td></tr>
+</table></div>
+<p>The SS555 is a PowerPC board, and its support package in RTEMS was marked as deprecated in version 6.4. Deprecated means that it still works but is planned for removal. Chris Johns <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5839">opened the issue</a> to remove it for 7.1.</p>
+<p>In RTEMS, the code for one board is called a “board support package” or BSP. It contains everything that the rest of the system can&#39;t know: how the board starts, where its memory is, and how its clock, interrupts and serial port work.</p>
+<h2>What was removed</h2>
+<p>A board in RTEMS is referred to in many places besides its own folder. Joel Sherrill <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1630#note_163843">listed the ones outside the main repository</a>.</p>
+<div class="scroll"><table>
+<tr><th>Repository</th><th>What went away</th></tr>
+<tr><td><code>rtems</code></td><td>The driver, startup and linker files under <code>bsps/powerpc/ss555</code></td></tr>
+<tr><td><code>rtems</code></td><td>Its build description, with the options for console, watchdog and baud settings</td></tr>
+<tr><td><code>rtems</code></td><td>An exception for this board in the <code>BUILD_LIBDEBUGGER</code> option</td></tr>
+<tr><td><code>rtems-tools</code></td><td>Three entries in the lists used by <code>rtems-test</code></td></tr>
+<tr><td><code>rtems-docs</code></td><td>Its section in the user manual, which only said “TODO”</td></tr>
+<tr><td><code>rtems-release</code></td><td>Nothing removed, but it is now listed among the boards dropped in 7.1</td></tr>
+</table></div>
+<p>The <code>BUILD_LIBDEBUGGER</code> option is on for PowerPC, except for a few boards named one by one, and this was one of them:</p>
+<pre><code>   - powerpc
+   - not: bsps/powerpc/mpc55xxevb
+   - not: bsps/powerpc/qoriq
+<del>-  - not: bsps/powerpc/ss555</del>
+   - not: bsps/powerpc/t32mppc</code></pre>
+<p><code>libdebugger</code> lets a debugger connect to a running RTEMS system. If the line had stayed, the option would refer to a board that no longer exists.</p>
+<p>The files in <code>rtems-tools</code> matter because <code>rtems-test</code> and the build checks go through those lists. The board was named in the list of all PowerPC boards, in the list of boards without multi-core support, and in the list that sorts boards by how well they are supported.</p>
+<p>There is no simulator for the SS555, so no test configuration had to be removed. Joel confirmed that <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1630#note_163940">these were all the pieces</a>.</p>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

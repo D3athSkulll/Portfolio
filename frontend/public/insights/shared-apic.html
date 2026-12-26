@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared APIC definitions for the x86 ports | Shivam Deolankar</title>
+<meta name="description" content="The 32-bit and 64-bit x86 ports each had their own definitions for the same interrupt controller, the APIC. The common registers are now in one shared header, with a single way of accessing them.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Shared APIC definitions for the x86 ports</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, x86 boards</td></tr>
+<tr><th>Status</th><td>Merged on 8 October 2026 by Joel Sherrill</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1111">!1111</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5516">#5516</a></td></tr>
+</table></div>
+<p>The APIC is the interrupt controller inside every modern x86 processor. Each core has a “Local APIC”, and the operating system uses it to acknowledge interrupts, to find out which core it is running on, and to wake up the other cores. It is controlled through registers at fixed offsets in memory.</p>
+<p>RTEMS supports x86 twice, as the 32-bit <code>i386</code> port and the 64-bit <code>x86_64</code> one. The hardware is the same, but each port had its own list of these registers with its own names. DonutAnees <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5516">suggested merging them</a>.</p>
+<h2>Two ways to reach a register</h2>
+<p>The registers are 32 bits wide and the manuals give their positions in bytes. The PC code did pointer arithmetic with the byte offset, while the 64-bit code treated the registers as an array of 32-bit values. An array index counts elements and not bytes, so the offset has to be divided by four:</p>
+<pre><code>#define LAPIC_EOI            0xB0
+#define LAPIC_OFFSET(val)    ((val) &gt;&gt; 2)
+#define LAPIC_REGISTER_EOI   LAPIC_OFFSET(LAPIC_EOI)   /* 0x2C */
+
+bsp_lapic_base[LAPIC_REGISTER_EOI] = LAPIC_EOI_ACK;</code></pre>
+<p>Both ports now use the array style, with one set of names.</p>
+<p>These are the registers that the two ports use the most:</p>
+<div class="scroll"><table>
+<tr><th>Register</th><th>Offset</th><th>Purpose</th></tr>
+<tr><td><code>LAPIC_ID</code></td><td><code>0x20</code></td><td>Number of this core&#39;s APIC, in the top 8 bits</td></tr>
+<tr><td><code>LAPIC_EOI</code></td><td><code>0xB0</code></td><td>“End of interrupt”, written when a handler is done</td></tr>
+<tr><td><code>LAPIC_SPIV</code></td><td><code>0xF0</code></td><td>Spurious interrupt vector, with the bit that enables the APIC</td></tr>
+<tr><td><code>LAPIC_ESR</code></td><td><code>0x280</code></td><td>Error status</td></tr>
+<tr><td><code>LAPIC_ICR_LOW</code>, <code>LAPIC_ICR_HIGH</code></td><td><code>0x300</code>, <code>0x310</code></td><td>Send an interrupt to another core</td></tr>
+</table></div>
+<p>The PC port listed about thirty offsets and flags by name. The 64-bit port had only the few it needed, some of them as plain numbers such as <code>LAPIC_OFFSET(0x0B0)</code>. The shared header takes the full list and builds the array indexes from it.</p>
+<h2>Where a shared file should live</h2>
+<p>My first version deleted the <code>pc386</code> header and made it include the one from <code>x86_64</code>. It built, but Joel Sherrill pointed out that RTEMS code must not <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1111#note_146391">“reach up and over”</a> into another board&#39;s folder, even more so when it belongs to another architecture. Gedare Bloom also noted that a 32-bit port should not be using names that start with <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1111#note_145144"><code>amd64_</code></a>.</p>
+<p>The final layout has three files:</p>
+<pre><code>bsps/include/bsp/apic.h             registers and bits, shared
+bsps/i386/include/bsp/i386-apic.h   only for i386
+bsps/x86_64/amd64/include/apic.h    only for amd64</code></pre>
+<p>The architecture headers include the shared one and add what is their own, and the common names start with <code>bsp_</code>.</p>
+<p>DonutAnees also pointed out that a few macros of the <code>pc386</code> header <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5516#note_144787">did not exist in the 64-bit one</a>, so simply deleting it could lose something still in use. The I/O APIC definitions are an example. The I/O APIC is a separate chip that collects interrupts from devices, and only the i386 code uses those names, so they stay in <code>i386-apic.h</code>.</p>
+<p>The same change also touched the <code>README.md</code> of the board. Kinsey Moore found <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1111#note_150969">several mistakes there</a>, including text that had moved into code blocks, and I corrected the formatting in a later version.</p>
+<h2>Testing and its limit</h2>
+<p>Both boards built. The <code>pc386</code> test run under QEMU <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1111#note_146956">gave these results</a>:</p>
+<div class="scroll"><table>
+<tr><th>Passed</th><th>Failed</th><th>Timeout</th><th>Expected failures</th><th>Total</th></tr>
+<tr><td>593</td><td>10</td><td>54</td><td>30</td><td>702</td></tr>
+</table></div>
+<p>For <code>amd64</code> I only checked that it builds, as running it needs extra setup (UEFI firmware and a boot image). However, <code>pc386</code> stands for the original 386 processor, which has a single core, and in RTEMS 7 it no longer offers the multi-core (SMP) option. I had <a href="https://users.rtems.org/t/error-in-testing-smp-mode-for-pc386-and-amd64-and-other-bsps/763">asked about this on the forum</a>, where frank_k explained that <code>pc686</code> is the one to use for SMP.</p>
+<p>The multi-core startup code of the PC port was changed here too, and the <code>pc386</code> build could not check it. It did break the <code>pc686</code> SMP build, which I fixed in <a href="/insights/pc686-smp.html">a follow-up</a>.</p>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

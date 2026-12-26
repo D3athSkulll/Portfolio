@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving FatFs into contrib | Shivam Deolankar</title>
+<meta name="description" content="FatFs is the library that lets RTEMS read FAT disks such as SD cards. I moved it to the folder for third-party code and gave it a single public header, so it can be tracked and updated separately.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Moving FatFs into contrib</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, FatFs</td></tr>
+<tr><th>Status</th><td>Merged on 1 June 2026 by Gedare Bloom</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1071">!1071</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5433">#5433</a></td></tr>
+</table></div>
+<p>FatFs is a small library by ChaN that reads and writes FAT and exFAT, the formats used by most SD cards and pen drives. RTEMS includes it as one of its filesystems. This change moves the library out of the RTEMS source folders and into <code>contrib/</code>, the place for imported third-party code.</p>
+<h2>The problem</h2>
+<p><code>contrib/</code> has <a href="https://github.com/RTEMS/rtems/blob/main/contrib/README.md">a fixed procedure</a> for imported code. The original files come in as one commit without any changes, that commit gets a tag with the version, and changes made for RTEMS follow as separate commits. The source is also listed in a table in the README. Anyone can then compare two versions of the library, or see exactly what RTEMS changed. FatFs R0.16 did not follow that. The imported code and the RTEMS code around it were in one folder:</p>
+<pre><code>cpukit/libfs/src/fatfs/
+    ff.c  ff.h  ffconf.h  ffsystem.c  ffunicode.c     from FatFs
+    diskio.c  diskio.h                                from FatFs
+    rtems-diskio.c  rtems-fatfs-*.c  rtems-fatfs.h    written for RTEMS</code></pre>
+<p>When a new FatFs version is released, nothing in this layout says which files to replace and which to keep.</p>
+<h2>How the pieces fit together</h2>
+<ul>
+<li><strong><code>ff.c</code></strong> is the filesystem itself. It handles files, folders and the FAT tables.</li>
+<li><strong><code>diskio.h</code></strong> lists the disk read and write functions that FatFs expects each system to provide.</li>
+<li><strong><code>rtems-diskio.c</code></strong> provides those functions using the RTEMS block device buffer.</li>
+<li><strong><code>rtems-fatfs-*.c</code></strong> connects FatFs to the normal file calls, so a program can <code>open()</code> and <code>read()</code> a file on a FAT disk.</li>
+</ul>
+<p>The first two come from FatFs and move to <code>contrib/</code>. The last two belong to RTEMS and stay.</p>
+<h2>The change</h2>
+<p>The nine FatFs files were moved without any edits, so Git keeps their history. One commit imports FatFs R0.16 and a second one switches the RTEMS build over to it.</p>
+<pre><code>contrib/cpukit/fatfs/              the FatFs library
+cpukit/libfs/src/fatfs/            the RTEMS code around it
+cpukit/include/rtems/fatfs/        the public header</code></pre>
+<p><code>rtems-fatfs.h</code> now includes the FatFs headers itself, so the RTEMS files need a single line:</p>
+<pre><code><del>-#include &quot;ff.h&quot;</del>
+<del>-#include &quot;diskio.h&quot;</del>
+<del>-#include &quot;rtems-fatfs.h&quot;</del>
+<ins>+#include &lt;rtems/fatfs/rtems-fatfs.h&gt;</ins></code></pre>
+<p>Only the FatFs part of the build knows about the new folder. For applications, the headers are installed under <code>rtems/fatfs</code>:</p>
+<pre><code><del>-includes: []</del>
+<ins>+includes:</ins>
+<ins>+- contrib/cpukit/fatfs</ins>
+ install:
+<ins>+- destination: ${BSP_INCLUDEDIR}/rtems/fatfs</ins>
+<ins>+  source:</ins>
+<ins>+  - cpukit/include/rtems/fatfs/rtems-fatfs.h</ins>
+<ins>+  - contrib/cpukit/fatfs/ff.h</ins>
+<ins>+  - contrib/cpukit/fatfs/ffconf.h</ins>
+<ins>+  - contrib/cpukit/fatfs/diskio.h</ins></code></pre>
+<h2>The discussion</h2>
+<p><strong>Which folder.</strong> I first moved the code to <code>cpukit/contrib</code>. That is a staging area for third-party code which isn&#39;t tracked well enough yet. FatFs was already a clean import, so Gedare Bloom suggested <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1071#note_143306">the top-level <code>contrib</code></a> instead.</p>
+<p><strong>How <code>cpukit</code> should include headers from <code>contrib</code>.</strong> This took several versions:</p>
+<ol>
+<li>Add <code>contrib</code> to the include path of the whole RTEMS library. Gedare asked <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1071#note_144167">if that is desirable</a>, as every file would then see it.</li>
+<li>Add only the FatFs folder. Kinsey Moore pointed out that <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1071#note_146397">only the files which need it</a> should get that path, through a separate build object.</li>
+<li>Even then, <code>#include &lt;ff.h&gt;</code> is <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1071#note_148507">a very generic name</a> for an installed header.</li>
+<li>Gedare proposed the design that was merged, <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1071#note_149418">one public header under <code>rtems/fatfs</code></a> with the FatFs headers installed next to it.</li>
+</ol>
+<p><strong>Where exactly in <code>contrib</code>.</strong> The code was first in <code>contrib/fatfs</code>. As it is used by <code>cpukit</code>, it moved to <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1071#note_151209"><code>contrib/cpukit/fatfs</code></a>, next to other imported libraries like <code>zlib</code> and <code>jffs2</code>.</p>
+<p><strong>Other filesystems.</strong> I asked if they should move as well. JFFS2 already had, and the others were <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1071#note_143337">not imported as cleanly</a>, so they can&#39;t be separated as easily. RTEMS also has an older FAT filesystem of its own, DOSFS. Replacing it with FatFs is being discussed, once FatFs covers everything its users need.</p>
+<h2>Testing</h2>
+<p>I built <code>sparc/erc32</code> from scratch, then ran all the <code>fatfs_*</code> and <code>fsfatfs*</code> tests for <code>riscv/rv64imafdc</code> on QEMU and <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1071#note_143448">compared them with the build before the move</a>. The results were the same. I also compiled a small program against the installed headers, and <a href="https://gitlab.rtems.org/rtems/rtos/rtems-examples/-/merge_requests/26">proposed an example</a> for the <code>rtems-examples</code> repository.</p>
+<p>Gedare then saw <code>fsfatfsformat01</code> failing, on the main branch as well. I <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1071#note_150948">looked into it</a> and the failing check was this one:</p>
+<pre><code>cluster_size == stat_buff.st_blksize</code></pre>
+<p>It passes with 512-byte clusters and fails with 4096-byte ones, as <code>st_blksize</code> still reports 512. POSIX defines <code>st_blksize</code> as the preferred size for reading and writing, which doesn&#39;t have to match the cluster size. So the test was too strict and the filesystem was correct.</p>
+<p>The next step was to look at the bugs reported inside FatFs, covered in <a href="/insights/fatfs-coverity.html">Coverity findings in FatFs</a>.</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/commit/8e54c881">Commit 8e54c881: import FatFs R0.16</a></li>
+<li><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/commit/99ea420b1b91d191eb602604243f58d6e0db44a5">Commit 99ea420b: move and build changes</a></li>
+<li><a href="http://elm-chan.org/fsw/ff/">FatFs home page</a></li>
+</ul>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

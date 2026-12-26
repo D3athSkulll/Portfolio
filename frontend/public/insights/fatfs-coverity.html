@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coverity findings in FatFs | Shivam Deolankar</title>
+<meta name="description" content="Coverity, a static analysis tool, reported ten defects in the FatFs library. I traced each one through the code: six are false alarms, one was already fixed, and this change fixes the remaining three.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Coverity findings in FatFs</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, FatFs</td></tr>
+<tr><th>Status</th><td>In review</td></tr>
+<tr><th>Opened</th><td>21 December 2026</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1682">!1682</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5880">#5880</a></td></tr>
+</table></div>
+<p>Coverity is a static analysis tool. It reads the source without running it, follows the possible paths through the code and reports the ones that look wrong. For the FatFs code used in RTEMS it reported ten defects. I traced each of them through the code to see which ones are real.</p>
+<p>A report from such a tool is only a suspicion, as it may describe a path that the program can never take. FatFs is also imported code, so every local change has to be carried over to each new version. That makes it worth fixing only the real ones.</p>
+<h2>Results</h2>
+<div class="scroll"><table>
+<tr><th>Report</th><th>Function</th><th>Result</th></tr>
+<tr><td>1668649</td><td><code>f_rename()</code></td><td><strong>Real.</strong> An error is ignored</td></tr>
+<tr><td>1668647</td><td><code>f_unlink()</code></td><td><strong>Real.</strong> A field is read before it is set</td></tr>
+<tr><td>1668645</td><td><code>f_mkdir()</code></td><td><strong>Real.</strong> A cleanup error is ignored</td></tr>
+<tr><td>1668651</td><td>RTEMS code</td><td>Real, already fixed in <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/commit/01f88b058f972420902f825585b14268ab153538">01f88b05</a> by Sepehr Ganji</td></tr>
+<tr><td>1668653</td><td><code>f_getcwd()</code></td><td>False. The unset fields are only used for exFAT, and this path is FAT</td></tr>
+<tr><td>1668652</td><td><code>f_rename()</code></td><td>False. The unset field is copied but never used</td></tr>
+<tr><td>1668650</td><td><code>create_partition()</code></td><td>False. The value is meant to wrap around to 0</td></tr>
+<tr><td>1668648</td><td><code>f_getfree()</code></td><td>False. The unset fields are not used for FAT12</td></tr>
+<tr><td>1668646</td><td><code>get_fileinfo()</code></td><td>False. At most 12 characters go into 13 slots</td></tr>
+<tr><td>1668644</td><td><code>get_fat()</code></td><td>False. The number can wrap, but is not used when it does</td></tr>
+</table></div>
+<p>I wrote a report for each and <a href="https://users.rtems.org/t/regarding-fatfs-coverity-issues-on-rtems/929">posted them on the RTEMS forum</a>.</p>
+<h2>f_rename(): the drive of the new path is not checked</h2>
+<p>A FatFs path can start with a drive number, like <code>0:/notes.txt</code>. <code>get_ldnumber()</code> reads that number and removes it from the path. If there is no such drive, it returns <code>-1</code> and leaves the path as it is. <code>f_rename()</code> ignored that result:</p>
+<pre><code>get_ldnumber(&amp;path_new);                        /* result ignored */
+res = mount_volume(&amp;path_old, &amp;fs, FA_WRITE);   /* checks the old path only */
+...
+res = follow_path(&amp;djn, path_new);              /* does not check the drive */</code></pre>
+<p><code>mount_volume()</code> does check the drive, but only for the old path. Renaming to <code>9:/notes.txt</code> without a drive 9 would therefore continue with <code>9:</code> still in the path. It now stops with an error:</p>
+<pre><code><ins>+#ifdef __rtems__</ins>
+<ins>+	if (get_ldnumber(&amp;path_new) &lt; 0) {</ins>
+<ins>+		return FR_INVALID_DRIVE;</ins>
+<ins>+	}</ins>
+<ins>+#else</ins>
+ 	get_ldnumber(&amp;path_new);	/* Snip the drive number of new name off */
+<ins>+#endif</ins></code></pre>
+<h2>f_unlink(): n_frag is read before it is set</h2>
+<p>A folder can only be deleted when it is empty, so <code>f_unlink()</code> looks inside it first. It prepares a second object, <code>sdj</code>, for this:</p>
+<pre><code>sdj.obj.fs = fs;
+sdj.obj.sclust = dclst;
+#if FF_FS_EXFAT
+if (fs-&gt;fs_type == FS_EXFAT) {
+    sdj.obj.objsize = obj.objsize;
+    sdj.obj.stat = obj.stat;
+}
+#endif</code></pre>
+<p>The field <code>n_frag</code> is not set here. On an exFAT disk the code can reach a point where it is used:</p>
+<pre><code>f_unlink()
+  dir_sdi(&amp;sdj)
+    get_fat(&amp;sdj.obj)
+      stat == 2    n_frag is not needed
+      stat == 0    reads n_frag, which was never set</code></pre>
+<p><code>get_fat()</code> uses <code>n_frag</code> to decide how to find the next part of the folder, so the decision would depend on whatever was in memory. The fix sets it to 0:</p>
+<pre><code> #if FF_FS_EXFAT
+<ins>+#ifdef __rtems__</ins>
+<ins>+	sdj.obj.n_frag = 0;		/* Initialize to avoid reading an uninitialized value */</ins>
+<ins>+#endif</ins></code></pre>
+<p>The same report also named <code>objsize</code> and <code>n_cont</code>. <code>objsize</code> is set for exFAT, and <code>n_cont</code> is only read in a state that this object can&#39;t be in, so neither needed a change.</p>
+<h2>f_mkdir(): the cleanup result is ignored</h2>
+<p>Creating a folder reserves space for it first and then adds its name to the parent folder. If the second step fails, <code>f_mkdir()</code> gives the space back with <code>remove_chain()</code>, whose own result was not checked.</p>
+<p>Only one error can be returned, and the first one explains why the folder was not created. So the original error is kept, and the code now states that the other is ignored on purpose:</p>
+<pre><code><ins>+#ifdef __rtems__</ins>
+<ins>+	(void)remove_chain(&amp;sobj, dcl, 0);	/* Could not register, remove the allocated cluster.</ins>
+<ins>+	Keep the original error in res */</ins>
+<ins>+#else</ins>
+ 	remove_chain(&amp;sobj, dcl, 0);		/* Could not register, remove the allocated cluster */
+<ins>+#endif</ins></code></pre>
+<p>This does not change the behaviour. It only makes the intention clear.</p>
+<h2>The defect in the RTEMS code</h2>
+<p>Report 1668651 was in the RTEMS part and had been fixed before I looked at it. RTEMS calculates a number for each file from its size, date and time:</p>
+<pre><code>inode_hash ^= fno-&gt;fsize ^ ((uint32_t) fno-&gt;fdate &lt;&lt; 16) ^ fno-&gt;ftime;</code></pre>
+<p>The date is a 16-bit value. In C, such a value becomes a signed <code>int</code> before it is shifted, so a date with its highest bit set would end up in the sign bit. The cast to <code>uint32_t</code> avoids that.</p>
+<h2>Why the other six are false alarms</h2>
+<ul>
+<li><strong>1668653, <code>f_getcwd()</code></strong> passes on an object where some fields are not set. Those fields are only read for exFAT, and the path in the report is for FAT and FAT32.</li>
+<li><strong>1668652, <code>f_rename()</code></strong> copies a directory object whose <code>id</code> is not set. Copying it is harmless, as <code>id</code> is only read by <code>validate()</code>, which is not called on this path.</li>
+<li><strong>1668650, <code>create_partition()</code></strong> contains a check for <code>n_hd == 0</code> that Coverity thinks can never be true. <code>n_hd</code> is one byte and is doubled in a loop, so after 128 it becomes 256, which wraps to 0 in a byte. The check is there for exactly this case.</li>
+<li><strong>1668648, <code>f_getfree()</code></strong> is similar to the first one. The unset fields belong to exFAT and the call is inside the FAT12 branch.</li>
+<li><strong>1668646, <code>get_fileinfo()</code></strong> is reported as writing past the end of <code>altname</code>. A short file name has at most 11 characters plus a dot, so 12. The array has 13 places, and the last is for the terminating zero.</li>
+<li><strong>1668644, <code>get_fat()</code></strong> calculates <code>objsize - 1</code>, which wraps around when the size is 0. In that state the result is not used by the branch that follows.</li>
+</ul>
+<h2>Where to fix them</h2>
+<p>As these are bugs in FatFs itself, I first suggested reporting them to its author and taking the fixes from a later version, and Joel Sherrill <a href="https://users.rtems.org/t/regarding-fatfs-coverity-issues-on-rtems/929/4">agreed that the author should know</a>. Gedare Bloom then <a href="https://users.rtems.org/t/regarding-fatfs-coverity-issues-on-rtems/929/7">suggested doing both</a>: fix them locally in RTEMS and send the same fixes to FatFs.</p>
+<p>That is why each fix is inside <code>#ifdef __rtems__</code>, with the original line kept next to it. Whoever imports the next FatFs version can see exactly what RTEMS changed.</p>
+<p>It builds for <code>sparc/erc32</code> with the tests, POSIX and SMP enabled, and the merge request is in review.</p>
+<h2>Links</h2>
+<ul>
+<li>Full reports (PDF): <a href="https://users.rtems.org/uploads/short-url/r3JA8niccyogWBSvyVdvgutgJ6c.pdf">1668649</a>, <a href="https://users.rtems.org/uploads/short-url/k11jILZqiYELxupHq7vDqr31kpY.pdf">1668647</a>, <a href="https://users.rtems.org/uploads/short-url/t23lAXZjWsXQqVMwFe9PGrN968g.pdf">1668645</a></li>
+<li>Earlier work: <a href="/insights/fatfs-move.html">Moving FatFs into contrib</a></li>
+</ul>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

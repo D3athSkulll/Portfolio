@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overflow in the SPARC relocation masks | Shivam Deolankar</title>
+<meta name="description" content="The table of relocation masks for SPARC stored unsigned 32-bit values in signed integers, which overflowed. The masks now use the correct type.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Overflow in the SPARC relocation masks</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, Dynamic loader</td></tr>
+<tr><th>Status</th><td>Merged on 19 May 2026 by Chris Johns</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1219">!1219</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5557">#5557</a></td></tr>
+</table></div>
+<p>RTEMS can load a compiled module while the system is running, through a library called <code>libdl</code>. The code in a module doesn&#39;t know at which address it will end up, so it carries a list of places to patch once that is known. These are called “relocations”, and each type changes a certain number of bits, like 13 or 22 or all 32. For SPARC, <code>libdl</code> keeps a table with a mask for each type.</p>
+<pre><code>static const int reloc_target_bitmask[] = {
+#define _BM(x) (~(-(1ULL &lt;&lt; (x))))
+    0,
+    _BM(8),  _BM(16), _BM(32),</code></pre>
+<p><code>_BM(8)</code> gives <code>0xff</code>, eight ones in a row. <code>_BM(32)</code> gives <code>0xffffffff</code>, which is 4294967295. The table holds <code>int</code> though, and the largest number a 32-bit <code>int</code> can hold is 2147483647. So it was stored as -1 and the compiler said so each time:</p>
+<pre><code>warning: overflow in conversion from 'long long unsigned int' to 'int'
+changes value from '4294967295' to '-1' [-Woverflow]</code></pre>
+<p>Joel Sherrill <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5557">reported it</a>. The code came from NetBSD, and he suspected that it was mostly used on 64-bit SPARC there.</p>
+<p>The mask is used at the last step of a relocation. The loader calculates the new value, shifts it into position, and replaces only the bits that belong to it:</p>
+<pre><code>mask = RELOC_VALUE_BITMASK(type);
+value &gt;&gt;= RELOC_VALUE_RIGHTSHIFT(type);
+value &amp;= mask;
+...
+*where &amp;= ~mask;     clear the old bits
+*where |= value;     put in the new ones</code></pre>
+<p>A SPARC instruction is 32 bits long and only a part of it is the address. For a type with 22 bits, the other 10 say which instruction it is and must not change. That is why each type needs its own mask.</p>
+<div class="scroll"><table>
+<tr><th>Type</th><th>Bits</th><th>Mask</th></tr>
+<tr><td><code>RELOC_8</code></td><td>8</td><td><code>0x000000ff</code></td></tr>
+<tr><td><code>GOT13</code></td><td>13</td><td><code>0x00001fff</code></td></tr>
+<tr><td><code>HI22</code></td><td>22</td><td><code>0x003fffff</code></td></tr>
+<tr><td><code>WDISP30</code></td><td>30</td><td><code>0x3fffffff</code></td></tr>
+<tr><td><code>RELOC_32</code></td><td>32</td><td><code>0xffffffff</code></td></tr>
+</table></div>
+<p>Only the 32-bit ones don&#39;t fit into an <code>int</code>, so the warning came from the three entries that use <code>_BM(32)</code>.</p>
+<h2>The fix</h2>
+<p>In memory -1 and 4294967295 are the same 32 ones, but the difference shows when a value is moved into a wider type. A signed -1 fills the new upper bits with ones, and an unsigned value fills them with zeros. A mask is a pattern of bits and has no sign, so it belongs in an unsigned type:</p>
+<pre><code><del>-static const int reloc_target_bitmask[] = {</del>
+<del>-#define _BM(x) (~(-(1ULL &lt;&lt; (x))))</del>
+<ins>+static const uint32_t reloc_target_bitmask[] = {</ins>
+<ins>+#define _BM(x) ((uint32_t)((1ULL &lt;&lt; (x)) - 1))</ins></code></pre>
+<p>The formula is also the more familiar one now. Shift a 1 up by <code>x</code> places, subtract 1, and everything below it turns into ones. The shift still happens in 64 bits, because shifting a 32-bit number by 32 is undefined in C.</p>
+<p>Three entries in the table were written as a plain <code>-1</code>, meaning “all bits”. They are now <code>(uint32_t)-1</code>, which C defines as the largest value of the type.</p>
+<p>On 32-bit SPARC the masks keep the same bits as before. The change removes the conversion the compiler was warning about.</p>
+<p>I built <code>sparc/leon3</code> with <code>-Wpedantic</code> <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1219#note_149035">before and after</a>, and the warning is gone.</p>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

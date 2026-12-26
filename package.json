@@ -24,6 +24,8 @@
     "blog:rm-image": "node scripts/blog.mjs rm-image",
     "blog:rm": "node scripts/blog.mjs rm",
     "blog:check": "node scripts/blog.mjs check",
+    "oss:sync": "node scripts/contributions.mjs sync && node scripts/contributions.mjs build",
+    "oss:build": "node scripts/contributions.mjs build",
     "check": "node scripts/validate-profile.mjs && node scripts/blog.mjs check",
     "lighthouse": "lhci autorun"
   },

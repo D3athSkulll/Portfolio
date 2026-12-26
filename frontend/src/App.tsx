@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "./components/Layout";
+import { Loading } from "./components/Section";
 import { useTheme } from "./theme";
 import {
   Home,
@@ -31,6 +32,7 @@ function ThemeBackground() {
   );
 }
 
+const OpenSource = lazy(() => import("./OpenSource"));
 // The blog has its own layout and theme, so it lives outside the portfolio shell.
 const BlogApp = lazy(() => import("./blog/BlogApp"));
 
@@ -54,6 +56,7 @@ function Site() {
           <Route path="/experience" element={<Experience />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/collaborations" element={<Collaborations />} />
+          <Route path="/open-source/:org?" element={<Suspense fallback={<Loading />}><OpenSource /></Suspense>} />
           <Route path="/skills" element={<Skills />} />
           <Route path="/designs" element={<Designs />} />
           <Route path="/education" element={<EducationPage />} />

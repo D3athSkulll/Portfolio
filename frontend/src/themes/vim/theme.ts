@@ -19,6 +19,7 @@ export default {
     "work.log": "work.log",
     "projects/": "projects/",
     "collabs/": "collabs/",
+    "patches/": "patches/",
     "skills.dat": "skills.dat",
     "designs/": "designs/",
     "school.sys": "school.sys",

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handling the B0 baud rate in termios | Shivam Deolankar</title>
+<meta name="description" content="A baud rate of zero (B0) is a request to hang up the line, which RTEMS does not support, and in several UART drivers it could lead to a divide by zero. After auditing the drivers, termios now rejects it in one central place.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Handling the B0 baud rate in termios</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, Serial (termios)</td></tr>
+<tr><th>Status</th><td>Merged on 10 November 2026 by Joel Sherrill</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1564">!1564</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5558">#5558</a></td></tr>
+<tr><th>Related changes</th><td><a href="https://gitlab.rtems.org/rtems/docs/rtems-docs/-/merge_requests/276">rtems-docs!276</a> (issue <a href="https://gitlab.rtems.org/rtems/docs/rtems-docs/-/work_items/170">#170</a>): Documents the ENOTSUP error for B0 in the POSIX Users Guide.</td></tr>
+</table></div>
+<p>Baud rate is the speed at which a serial port talks. A program picks one by filling a <code>termios</code> structure and calling <code>tcsetattr()</code>, and the UART driver then divides its input clock by that number to program the hardware. POSIX also allows a speed of zero, called <code>B0</code>. It comes from the days of dial-up modems, where setting it meant “drop the modem control lines and disconnect”. No UART driver in RTEMS supports those lines, so a driver can only ignore the zero, reject it, or end up dividing by it.</p>
+<p>Joel Sherrill found this while running CodeSonar, a static analysis tool, on RTEMS. It flagged a possible divide by zero in a driver, and he <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5558">opened an issue</a> asking for every console driver to be checked. One driver had already been fixed on its own by Avi Weiss in <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1216">!1216</a>, for the ARM TMS570, where a baud rate of 0 now makes the function return an error.</p>
+<h2>Auditing the drivers</h2>
+<p>I went through the <code>set_attributes()</code> function of the drivers under <code>bsps/</code> and followed the baud rate down to where it is used. A driver can fail in three ways here. It can divide without any check, it can hand the value to a vendor library that divides, or it can rely on <code>_Assert()</code>, which only exists in debug builds and disappears in the one you ship.</p>
+<div class="scroll"><table>
+<tr><th>Where</th><th>Needs a guard</th><th>Already safe</th></tr>
+<tr><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5558#note_149038">Shared drivers</a></td><td><code>ns16550.c</code>, <code>ns16550-context.c</code> (assert only)</td><td><code>z85c30</code> (falls back to 9600), <code>versal-uart</code>, <code>zynq-uart</code>, <code>apbuart</code></td></tr>
+<tr><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5558#note_149039">i386</a></td><td><code>pc386</code></td><td></td></tr>
+<tr><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5558#note_149041">m68k</a></td><td><code>uC5282</code>, <code>mcf5235</code>, <code>mcf5329</code>, <code>av5282</code></td><td></td></tr>
+<tr><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5558#note_149042">PowerPC</a></td><td>the shared console driver</td><td><code>ss555</code>, <code>gen5200</code>, <code>mpc55xxevb</code>, <code>tqm8xx</code></td></tr>
+<tr><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5558#note_149044">ARM</a></td><td><code>imxrt</code>, <code>efm32gg11</code>, <code>atsam</code>, <code>csb337</code>, <code>csb336</code>, <code>stm32h7</code>, <code>stm32u5</code></td><td><code>imx</code>, <code>lpc32xx</code></td></tr>
+</table></div>
+<p>The <code>av5282</code> one is the clearest example, with <code>clock_speed / (32 * baud)</code> and nothing in front of it. The <code>imxrt</code> one is less visible. The driver itself only passes the value to NXP&#39;s <code>LPUART_Init()</code>, and the division is inside that function, protected only by an assert.</p>
+<p>The findings in short:</p>
+<ul>
+<li><strong><code>ns16550</code></strong> is used by many boards, so it matters the most. <code>NS16550_GetBaudDivisor()</code> divides by the baud rate, and the only check before it was <code>_Assert(baud_requested != 0)</code>.</li>
+<li><strong><code>csb337</code></strong> replaces <code>B0</code> with a fallback speed, but nothing makes sure that the result of that conversion is not zero before it divides.</li>
+<li><strong><code>stm32h7</code> and <code>stm32u5</code></strong> pass the speed to <code>UART_SetConfig()</code> from the vendor library, which calculates the hardware values from it.</li>
+<li><strong><code>zynq-uart</code>, <code>versal-uart</code>, <code>apbuart</code> and <code>imx</code></strong> only touch the baud settings when the speed is above zero, so <code>B0</code> is ignored.</li>
+<li><strong><code>tqm8xx</code></strong> looks at both the input and the output speed and rejects zero with an error.</li>
+</ul>
+<p>So even the safe drivers did not agree with each other. The same <code>tcsetattr()</code> call was ignored on one board, turned into 9600 on another and refused on a third.</p>
+<h2>One central check</h2>
+<p>The <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5558#note_149051">first plan</a> was one merge request with a commit per board, each returning an error at run time. That means changing about fifteen drivers, many of them for boards that are hard to test, and a new driver could still repeat the mistake.</p>
+<p>After a discussion on Discord, Joel <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5558#note_161370">suggested a better place</a>. Every <code>tcsetattr()</code> call passes through <code>rtems_termios_ioctl()</code> before any driver sees it. So the check goes there, and the drivers never receive a <code>B0</code> at all:</p>
+<pre><code>     case TIOCSETA:
+     case TIOCSETAW:
+     case TIOCSETAF:
+<ins>+      /*</ins>
+<ins>+       * B0 requests a hangup, which is not supported by this</ins>
+<ins>+       * termios device configuration interface.</ins>
+<ins>+       */</ins>
+<ins>+      if ( cfgetospeed( args-&gt;buffer ) == B0 ) {</ins>
+<ins>+        args-&gt;ioctl_return = -1;</ins>
+<ins>+        errno = ENOTSUP;</ins>
+<ins>+        break;</ins>
+<ins>+      }</ins>
+       tty-&gt;termios = *(struct termios *) args-&gt;buffer;</code></pre>
+<p>(The cast on <code>args-&gt;buffer</code> is left out here to keep the line short.)</p>
+<p>The three cases are the three flavours of <code>tcsetattr()</code>: apply now, apply after the output drains, and apply after also flushing the input. The check runs before the new settings are copied, so a rejected call leaves the terminal exactly as it was. The caller gets <code>-1</code> with <code>errno</code> set to <code>ENOTSUP</code>, which says “this is a valid request, but not one we support”.</p>
+<p>This also fixes a problem that checks inside the drivers would have kept. <code>rtems_termios_ioctl()</code> stores the new settings first and calls the driver at the end:</p>
+<pre><code>tty-&gt;termios = *(struct termios *) args-&gt;buffer;
+...
+sc = ( *tty-&gt;handler.set_attributes )( tty-&gt;device_context, &amp;tty-&gt;termios )
+       ? RTEMS_SUCCESSFUL
+       : RTEMS_IO_ERROR;</code></pre>
+<p>If a driver refuses, the caller gets a general I/O error, and <code>termios</code> has already saved a speed that the hardware is not using. With the check at the top neither happens.</p>
+<h2>Input speed and tests</h2>
+<p>A <code>termios</code> structure holds two speeds, one for each direction, and only the output one means a hangup. An input speed of <code>B0</code> with a normal output speed is still accepted. The <code>termios01</code> test covers both cases, and after <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1564#note_162096">Joel&#39;s review</a> it also goes through all four helper functions, <code>cfgetispeed()</code>, <code>cfgetospeed()</code>, <code>cfsetispeed()</code> and <code>cfsetospeed()</code>.</p>
+<p>The old test looped over every baud rate including <code>B0</code> and expected success, so its loop and expected output now start from <code>B50</code>. </p>
+<p>The new part of the test does this:</p>
+<pre><code>cfsetospeed( &amp;attr, B0 );
+errno = 0;
+sc = tcsetattr( test, TCSANOW, &amp;attr );
+rtems_test_assert( sc == -1 );
+rtems_test_assert( errno == ENOTSUP );</code></pre>
+<p>Setting <code>B0</code> in the structure itself still works, as <code>cfsetospeed()</code> only fills in a field. The error comes when the settings are applied to the device. Two older parts of the test also had to change, because they passed structures whose speed was 0 without meaning to.</p>
+<p>I ran it on <code>x86_64/amd64</code> with <code>rtems-test</code> and on <code>riscv/rv64imafdc</code> under QEMU, with this configuration:</p>
+<pre><code>[DEFAULT]
+RTEMS_POSIX_API = True
+BUILD_TESTS = True
+RTEMS_SMP = True
+[x86_64/amd64]
+[riscv/rv64imafdc]</code></pre>
+<p>As callers can see this change, the POSIX Users Guide now explains the <code>ENOTSUP</code> under <code>tcsetattr()</code>.</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/termios.h.html">POSIX: <code>termios.h</code></a></li>
+</ul>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

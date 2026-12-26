@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portable error flags in error.h | Shivam Deolankar</title>
+<meta name="description" content="The RTEMS error flags are now calculated from the size of their type, without the undefined shift that the earlier formula had on 16-bit systems.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Portable error flags in error.h</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, Error codes</td></tr>
+<tr><th>Status</th><td>Merged on 6 March 2026 by Kinsey Moore</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1069">!1069</a></td></tr>
+</table></div>
+<p>RTEMS has a function called <code>rtems_error()</code> that prints an error and can also stop the system. It takes the error code and some flags packed into a single number. The flags sit in the high bits, where they can&#39;t clash with the code itself:</p>
+<div class="scroll"><table>
+<tr><th>Flag</th><th>Meaning</th><th>Value in 32 bits</th></tr>
+<tr><td><code>RTEMS_ERROR_ERRNO</code></td><td>also print <code>errno</code></td><td><code>0x40000000</code></td></tr>
+<tr><td><code>RTEMS_ERROR_PANIC</code></td><td>fatal, does not return</td><td><code>0x20000000</code></td></tr>
+<tr><td><code>RTEMS_ERROR_ABORT</code></td><td>fatal, abort</td><td><code>0x10000000</code></td></tr>
+</table></div>
+<p>A call looks like this:</p>
+<pre><code>if ((fd = open(pathname, O_RDNLY)) &lt; 0) {
+  rtems_error(RTEMS_ERROR_ERRNO, &quot;open of '%s' failed&quot;, pathname);
+  goto failed;
+}</code></pre>
+<p>The flag tells <code>rtems_error()</code> to add the text of <code>errno</code> to the message. A fourth macro, <code>RTEMS_ERROR_MASK</code>, combines all three, so that the function can separate the flags from the code.</p>
+<h2>The problem</h2>
+<p>The header had a formula to calculate these from the size of the type, disabled with <code>#if 0</code> and marked “not 16bit-int host clean”. Below it were the three values written by hand, and those were what everyone got.</p>
+<pre><code>#define RTEMS_ERROR_ERRNO  (1&lt;&lt;((sizeof(rtems_error_code_t) * CHAR_BIT) - 2))</code></pre>
+<p>The issue is the <code>1</code>. In C a plain <code>1</code> is an <code>int</code>, whatever you plan to store it in. If <code>int</code> is 16 bits wide, shifting it by 30 goes past its end, and the C standard calls that “undefined behaviour”. The compiler is then allowed to produce anything. The type on the other side of the assignment doesn&#39;t help, as the shift happens first.</p>
+<p>The formula itself was fine. It takes the size of the type in bits and subtracts 2, so that the highest bit stays free. The hand-written values avoided the shift, but they assume a 32-bit type.</p>
+<h2>The fix</h2>
+<p>Convert the <code>1</code> to the right type before shifting, and the formula becomes safe:</p>
+<pre><code><del>-#if 0</del>
+<del>-/* not 16bit-int host clean */</del>
+<del>-#define RTEMS_ERROR_ERRNO  (1&lt;&lt;((sizeof(rtems_error_code_t) * CHAR_BIT) - 2))</del>
+<del>-...</del>
+<del>-#else</del>
+<del>-#define RTEMS_ERROR_ERRNO  (0x40000000)</del>
+<del>-#define RTEMS_ERROR_PANIC  (0x20000000)</del>
+<del>-#define RTEMS_ERROR_ABORT  (0x10000000)</del>
+<del>-#endif</del>
+<ins>+#define RTEMS_ERROR_BITS (sizeof(rtems_error_code_t) * CHAR_BIT)</ins>
+<ins>+#define RTEMS_ERROR_ERRNO ( (rtems_error_code_t) 1 &lt;&lt; ( RTEMS_ERROR_BITS - 2 ) )</ins>
+<ins>+#define RTEMS_ERROR_PANIC (RTEMS_ERROR_ERRNO &gt;&gt; 1)</ins>
+<ins>+#define RTEMS_ERROR_ABORT (RTEMS_ERROR_ERRNO &gt;&gt; 2)</ins></code></pre>
+<p>The flags now follow the size of the type. On 32-bit systems they come out exactly as before. On 64-bit systems <code>rtems_error_code_t</code> is 64 bits wide, so they move up to the high bits there. The unused <code>#if 0</code> block is gone.</p>
+<p>Shifting right by one is the same as dividing by two, so <code>PANIC</code> is the bit below <code>ERRNO</code> and <code>ABORT</code> is the one below that. The cast has to be inside, directly on the <code>1</code>. Written as <code>(rtems_error_code_t) (1 &lt;&lt; 30)</code>, the shift would still be done on an <code>int</code>, and converting the result afterwards would be too late.</p>
+<p><code>CHAR_BIT</code>, the number of bits in a byte, comes from <code>&lt;limits.h&gt;</code>, so the header includes that now.</p>
+<h2>Review</h2>
+<p>My first version calculated each bit position separately. Gedare Bloom <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1069#note_143202">preferred deriving PANIC and ABORT from ERRNO</a>, which is shorter and shows at a glance that they are neighbours. I had also added a compile-time check that the type has at least 8 bits. He asked <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1069#note_143148">when it could ever fail</a>, and on any system RTEMS runs on, it can&#39;t. So that came out.</p>
+<p>I checked the change on 32-bit and 64-bit RISC-V under QEMU.</p>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

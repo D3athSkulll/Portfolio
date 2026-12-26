@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCIe memory mappings from the device tree | Shivam Deolankar</title>
+<meta name="description" content="The PCIe address ranges of the ZynqMP board were hardcoded. RTEMS now reads them from the device tree at boot, and falls back to the earlier ranges if the PCIe node is missing.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>PCIe memory mappings from the device tree</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, AArch64 boards</td></tr>
+<tr><th>Status</th><td>Merged on 6 October 2026 by Gedare Bloom</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1116">!1116</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5510">#5510</a></td></tr>
+</table></div>
+<p>Before a processor can talk to a device, the memory management unit (MMU) has to know that the device&#39;s addresses exist. Touch an address that isn&#39;t mapped and the CPU raises a “data abort”. For PCIe on the Xilinx ZynqMP, RTEMS had three address ranges written straight into a table, switched on by a build option called <code>ZYNQMP_MMU_PCIE_ENABLE</code>.</p>
+<p>A “device tree” is the usual way around such hardcoding. It is a data file that describes the hardware on a board, and Linux and FreeBSD use the same format. The PCIe entry already lists which address windows it uses, so RTEMS can read them at boot and map them with <code>aarch64_mmu_map()</code>. That is what <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5510">the issue</a> asked for.</p>
+<p>The three ranges in the old table were:</p>
+<div class="scroll"><table>
+<tr><th>Range</th><th>Size</th><th>Used for</th></tr>
+<tr><td><code>0xe0000000</code> to <code>0xf0000000</code></td><td>256 MB</td><td>PCIe memory, low window</td></tr>
+<tr><td><code>0x600000000</code> to <code>0x800000000</code></td><td>8 GB</td><td>PCIe memory, high window</td></tr>
+<tr><td><code>0x8000000000</code> to <code>0xc000000000</code></td><td>256 GB</td><td>PCIe high window, with the configuration space at its start</td></tr>
+</table></div>
+<p>They came in through <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1073">!1073</a> by Aaron Nyholm, as an option that was off by default. In its review Kinsey Moore asked why this can&#39;t be done at run time once the need is known, and that question became the issue.</p>
+<h2>Decoding the node</h2>
+<p>This is the node that now ships in the board&#39;s device tree:</p>
+<pre><code>pcie@fd0e0000 {
+  compatible = &quot;xlnx,nwl-pcie-2.11&quot;;
+  reg = &lt;0x00 0xfd0e0000 0x00 0x1000&gt;,
+        &lt;0x00 0xfd480000 0x00 0x1000&gt;,
+        &lt;0x80 0x00000000 0x00 0x10000000&gt;;
+  reg-names = &quot;breg&quot;, &quot;pcireg&quot;, &quot;cfg&quot;;
+  ranges = &lt;0x02000000 0x00 0xe0000000
+            0x00 0xe0000000
+            0x00 0x10000000&gt;,
+           &lt;0x43000000 0x06 0x00
+            0x06 0x00
+            0x02 0x00&gt;;
+  #address-cells = &lt;0x03&gt;;
+  #size-cells = &lt;0x02&gt;;
+};</code></pre>
+<p>Everything in it is a 32-bit number called a “cell”, and the node itself says how to group them. Each row of <code>ranges</code> has three parts:</p>
+<pre><code>0x02000000 0x00 0xe0000000   PCI address   3 cells (#address-cells)
+0x00 0xe0000000              CPU address   2 cells (from the parent)
+0x00 0x10000000              size          2 cells (#size-cells)</code></pre>
+<p>The MMU needs the last two, so the first row becomes 256 MB at <code>0xe0000000</code> and the second 8 GB at <code>0x600000000</code>. The code reads the cell counts from the tree instead of assuming 3, 2 and 2, and joins two 32-bit cells into one 64-bit address. If the node is missing or looks wrong, it falls back to the old three ranges.</p>
+<p>At boot, the new function <code>zynqmp_pcie_init()</code> goes through these steps:</p>
+<ol>
+<li>Get the device tree with <code>bsp_fdt_get()</code>.</li>
+<li>Find the node by its <code>compatible</code> string, <code>xlnx,nwl-pcie-2.11</code>.</li>
+<li>Read the number of address and size cells from the node and from its parent.</li>
+<li>Check that <code>ranges</code> and <code>reg</code> exist and that their lengths are a whole number of entries.</li>
+<li>Find the <code>cfg</code> entry through <code>reg-names</code> and map it.</li>
+<li>Map every entry of <code>ranges</code>.</li>
+</ol>
+<p>If anything fails from step 2 to 5, it maps the three old ranges instead. All mappings use <code>AARCH64_MMU_DEVICE</code>, which tells the processor not to cache or reorder accesses the way it does for normal memory, as reading a device register can have side effects.</p>
+<p>As the ranges are now decided at boot, the table entries and the <code>ZYNQMP_MMU_PCIE_ENABLE</code> option were removed.</p>
+<h2>The missing configuration space</h2>
+<p>The first tests ran on QEMU, with the PCIe node and without it, and both booted. On real hardware, Aaron <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1116#note_160583">got a crash at boot</a>:</p>
+<pre><code>Data Abort taken without a change in Exception level
+FAR = 0x0000008000000020</code></pre>
+<p><code>FAR</code> is the address that caused the fault. It lies just past <code>0x8000000000</code>, the place where PCIe keeps its “configuration space”, the area used to find out which devices are plugged in. The old table had mapped it. The new code read only <code>ranges</code>, while this address is listed in <code>reg</code> under the name <code>cfg</code>.</p>
+<p>So the parser now looks up <code>cfg</code> in <code>reg-names</code>, takes the matching entry of <code>reg</code> and maps that as well. Aaron <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1116#note_160633">tested it again</a> on an AXU2CGB board with a PCIe switch and an FPGA behind it, and it worked.</p>
+<p>The two other areas in <code>reg</code>, <code>breg</code> and <code>pcireg</code>, were already covered by the board&#39;s normal memory table. <code>cfg</code> was the only one missing. The QEMU runs had not accessed that address, so only the hardware test showed the problem.</p>
+<h2>The design discussion</h2>
+<p>RTEMS has no common way of using device trees yet, and Chris Johns was worried that this would <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5510#note_145102">become yet another approach</a>. These points settled it. The change stays inside the ZynqMP code. The node follows the <a href="https://github.com/Xilinx/linux-xlnx/blob/master/Documentation/devicetree/bindings/pci/xlnx%2Cnwl-pcie.yaml">upstream Linux format</a>, so it doesn&#39;t define a new one. And as <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1116#note_160452">Chris asked</a>, the node was added to the device tree that comes with the board, so existing users don&#39;t lose their PCIe mapping. I also explained the design in one of the project meetings.</p>
+<h2>Review and testing</h2>
+<p>The review changed the code in several ways:</p>
+<ul>
+<li>Chris Johns asked for <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1116#note_145095">a function of its own, a check for a missing device tree and an example of the node</a> in a comment. Without the check, a board without a device tree would crash at boot.</li>
+<li>He also asked whether it <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1116#note_145096">breaks existing users</a>, which led to the fallback.</li>
+<li>Aaron asked for the node to <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1116#note_147215">match Linux and FreeBSD</a>. My earlier version looked for a different <code>compatible</code> string and parsed a simpler layout, so the parser was changed to read the cell counts.</li>
+<li>Gedare Bloom asked for tests <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1116#note_151479">with and without PCIe</a>, as at first only the fallback had been run.</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>Test</th><th>Result</th></tr>
+<tr><td>QEMU, device tree without the PCIe node</td><td>Fallback used, <code>hello.exe</code> and <code>smp01.exe</code> pass</td></tr>
+<tr><td>QEMU, device tree with the PCIe node</td><td>Node found and parsed</td></tr>
+<tr><td>ZynqMP hardware, first version</td><td>Data abort at <code>0x8000000020</code></td></tr>
+<tr><td>QEMU, after the fix</td><td><code>cfg</code> parsed as <code>0x8000000000</code>, size <code>0x10000000</code></td></tr>
+<tr><td>AXU2CGB board with PCIe switch and FPGA endpoint</td><td>Works</td></tr>
+</table></div>
+<h2>Links</h2>
+<ul>
+<li><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1073#note_143401">The review comment that started it</a></li>
+<li><a href="https://github.com/Xilinx/linux-xlnx/blob/master/Documentation/devicetree/bindings/pci/xlnx%2Cnwl-pcie.yaml">Linux binding for the ZynqMP PCIe controller</a></li>
+</ul>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

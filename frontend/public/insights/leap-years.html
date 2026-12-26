@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clock tests for dates after 2100 | Shivam Deolankar</title>
+<meta name="description" content="The clock test now covers dates from 2100 to 4095. It checks the leap year rules for a few chosen years and the limits of the supported range, without a noticeable increase in run time.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Clock tests for dates after 2100</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, Tests</td></tr>
+<tr><th>Status</th><td>Merged on 19 May 2026 by Kinsey Moore</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1103">!1103</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5507">#5507</a></td></tr>
+</table></div>
+<p>A year that divides by 4 is a leap year, with two exceptions. A year that divides by 100 is not a leap year, unless it also divides by 400. So 2000 was a leap year and 2100 will not be, and a clock that only knows the first rule goes wrong after 28 February 2100.</p>
+<p>RTEMS gained support for dates that far out in <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/339#note_143598">!339</a> by zack liang. Before it, <code>rtems_clock_get_tod()</code> calculated the date with its own arithmetic, and that was replaced by the standard <code>gmtime()</code>, which knows all the leap year rules. The years from 2100 to 4095 still needed tests, but checking each of them would slow down the test suite. <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5507">The issue</a> asked for coverage without the extra run time.</p>
+<h2>Picking the years</h2>
+<p>A handful of dates is enough if each one checks a different rule. The test <code>spclock_err02</code> sets the clock to one second before midnight, waits, and checks the date it wakes up to.</p>
+<div class="scroll"><table>
+<tr><th>Set to</th><th>Expected next day</th><th>What it checks</th></tr>
+<tr><td>28 Feb 2100</td><td>1 March</td><td>Divides by 100, not a leap year</td></tr>
+<tr><td>28 Feb 2400</td><td>29 Feb</td><td>Divides by 400, a leap year</td></tr>
+<tr><td>28 Feb 2800</td><td>29 Feb</td><td>Same rule, further out</td></tr>
+<tr><td>28 Feb 4000</td><td>29 Feb</td><td>Same rule, near the end</td></tr>
+<tr><td>1 March 4095</td><td>accepted</td><td>The last supported year</td></tr>
+<tr><td>1 Jan 4096</td><td>rejected</td><td><code>RTEMS_INVALID_CLOCK</code></td></tr>
+</table></div>
+<p>Joel Sherrill&#39;s suggestion in the issue was to test a single day per year, or to put the tests somewhere else. I first wrote a separate test, and Gedare Bloom preferred <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1103#note_144158">adding a few cases to <code>spclock_err02</code></a>. He also <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1103#note_149083">suggested the years 2800 and 4000</a>.</p>
+<p>The test still has the older dates, the ends of 1991, 1999 and 2000, and all of them are now in chronological order. The year 4096 comes last, as it is the one that has to fail.</p>
+<h2>The supported range</h2>
+<p>My first version had failing tests, and I explained them by saying that <code>rtems_clock_set()</code> refuses every year from 2100 on. Gedare Bloom <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1103#note_145075">asked me to show where that happens</a>. The validation code has only these two limits, so the API accepts them and the mistake was in my test:</p>
+<pre><code>if ( the_tod-&gt;year &lt; TOD_BASE_YEAR )     /* 1988 */
+  return RTEMS_INVALID_CLOCK;
+if ( the_tod-&gt;year &gt; TOD_LATEST_YEAR )   /* 4095 */
+  return RTEMS_INVALID_CLOCK;</code></pre>
+<h2>Sleeping across midnight</h2>
+<p>When I added checks on the date after waking, they failed as the clock was still on the old day. The test slept for exactly one second worth of clock ticks. The first tick of a sleep is usually already partly over when the sleep starts, so the task can wake a little short of a full second, just before midnight. Gedare <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1103#note_149240">suggested adding one more tick</a>, and that made it reliable:</p>
+<pre><code><del>-status = rtems_task_wake_after( rtems_clock_get_ticks_per_second() );</del>
+<ins>+status = rtems_task_wake_after( rtems_clock_get_ticks_per_second() + 1 );</ins></code></pre>
+<h2>Asserting instead of printing</h2>
+<p>The old test printed each date and left the comparison to an expected output file. Its lines for the year 2100 were:</p>
+<pre><code>rtems_clock_set - 23:59:59   12/31/2100 - RTEMS_SUCCESSFUL
+rtems_clock_get_tod - 17:31:44   11/24/1964 - RTEMS_SUCCESSFUL</code></pre>
+<p>So the expected output had the clock going from the end of 2100 to November 1964. Now the program checks the date itself and fails on the spot if it is wrong.</p>
+<p>Each block of the test now looks like this:</p>
+<pre><code>build_time( &amp;time, 2, 28, 2100, 23, 59, 59, 0 );
+status = rtems_clock_set( &amp;time );
+directive_failed( status, &quot;rtems_clock_set&quot; );
+status = rtems_task_wake_after( rtems_clock_get_ticks_per_second() + 1 );
+status = rtems_clock_get_tod( &amp;time );
+directive_failed( status, &quot;rtems_clock_get_tod&quot; );
+rtems_test_assert( time.month == 3 );
+rtems_test_assert( time.day == 1 );</code></pre>
+<p>I had kept the printed lines next to the checks at first, as they are handy when reading the output. Gedare explained that RTEMS prefers tests that <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1103#note_150089">print less and assert more</a>, because printing takes time on a slow serial port and an assert needs nobody to read it.</p>
+<h2>The QEMU hang on 32-bit RISC-V</h2>
+<p>While testing this, every test hung in QEMU on 32-bit RISC-V, on the main branch too. I <a href="https://users.rtems.org/t/unknown-error-while-running-tests-using-qemu/799">posted the register dump</a> on the forum, where the program counter and the exception address were almost the same, as if the processor was taking an exception inside its own exception handler. Gedare traced it to an earlier commit in the RISC-V startup code. I <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5550#note_148532">ruled out</a> early interrupts, the exception routing, a timer storm, the stack pointer and the clearing of memory.</p>
+<p>The steps I tried were:</p>
+<div class="scroll"><table>
+<tr><th>Change</th><th>Result</th></tr>
+<tr><td>Don&#39;t enable interrupts early in <code>bspsmp.c</code></td><td>Still hangs</td></tr>
+<tr><td>Route exceptions through <code>_RISCV_Vector_table</code> again</td><td>Still hangs</td></tr>
+<tr><td>Don&#39;t start the timer interrupt</td><td>Still hangs</td></tr>
+<tr><td>Start the stack at <code>_end</code> instead of <code>_begin</code></td><td>Still hangs</td></tr>
+<tr><td>Clear the memory earlier</td><td>Still hangs</td></tr>
+</table></div>
+<p>The cause was an address check that needed an unsigned comparison. The startup code checks whether a register holds a number below 3, and the register normally holds an address. On this board, addresses start at <code>0x80000000</code>, which is a negative number when read as signed 32 bits, so it counted as “below 3”. Because of it the boot code never copied the device tree, and Gedare fixed that in <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1221">!1221</a>. I tested this change on 64-bit RISC-V, which did not have the problem.</p>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

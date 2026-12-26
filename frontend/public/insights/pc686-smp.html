@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixing the pc686 SMP build after the APIC refactoring | Shivam Deolankar</title>
+<meta name="description" content="The APIC refactoring broke the multi-core build of pc686. The startup code now uses the shared interrupt controller functions instead of accessing the registers directly.">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root { color-scheme: light }
+body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1rem 4rem; background: #fff; color: #111;
+  font: 1.0625rem/1.65 Georgia, "Times New Roman", serif; overflow-wrap: break-word }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 1.5rem 0 .5rem }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 .5rem }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .25rem }
+a { color: #00e } a:visited { color: #551a8b }
+hr { border: 0; border-top: 1px solid #bbb }
+code, pre { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; font-size: .86em }
+code { background: #f3f3f3; padding: .1em .25em }
+pre { background: #f7f7f7; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; line-height: 1.45; tab-size: 4 }
+pre code { background: none; padding: 0; font-size: 1em }
+ins, del { text-decoration: none } ins { color: #05600f } del { color: #a40000 }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; font-size: .95rem }
+th, td { border: 1px solid #bbb; padding: .3rem .55rem; text-align: left; vertical-align: top; overflow-wrap: normal }
+.facts td { overflow-wrap: anywhere }
+.facts th { white-space: nowrap; font-weight: 600; background: #f7f7f7 }
+</style>
+</head>
+<body>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+<main>
+<h1>Fixing the pc686 SMP build after the APIC refactoring</h1>
+<div class="scroll"><table class="facts">
+<tr><th>Project</th><td>RTEMS, x86 boards</td></tr>
+<tr><th>Status</th><td>Merged on 23 November 2026 by Joel Sherrill</td></tr>
+<tr><th>Merge request</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1602">!1602</a></td></tr>
+<tr><th>Issue</th><td><a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/work_items/5832">#5832</a></td></tr>
+</table></div>
+<p>This is a follow-up to <a href="/insights/shared-apic.html">the shared APIC header</a>. My refactoring there broke one configuration: building <code>i386/pc686</code> with <code>RTEMS_SMP = True</code> failed with undeclared names: <code>bsp_lapic_base</code>, <code>imps_apic_cpu_map</code> and <code>UDELAY</code>. I opened <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/issues/5832">an issue for it</a> and fixed it.</p>
+<h2>What went wrong</h2>
+<p>The i386 port already had a small set of functions for the Local APIC, the interrupt controller that sits in each core. The multi-core code did not use them everywhere. After my refactoring it was reaching for the registers directly, through names that this port doesn&#39;t have.</p>
+<pre><code> uint32_t _CPU_SMP_Get_current_processor( void )
+ {
+<del>-  return imps_apic_cpu_map[</del>
+<del>-    bsp_lapic_base[LAPIC_REGISTER_ID] &gt;&gt; 24</del>
+<del>-  ];</del>
+<ins>+  return lapic_get_cpu_index(lapic_get_id());</ins>
+ }</code></pre>
+<p>This function answers “which core am I on?”. The top 8 bits of the ID register hold the APIC&#39;s number, and a table turns that into the core number RTEMS uses. <code>lapic_get_id()</code> had been removed in the cleanup, so it is back again.</p>
+<p>The three missing names had different reasons:</p>
+<div class="scroll"><table>
+<tr><th>Name</th><th>What it should have been</th></tr>
+<tr><td><code>bsp_lapic_base</code></td><td>The shared name for the APIC address. The i386 port calls it <code>i386_lapic_base</code>, as its assembly code uses that name</td></tr>
+<tr><td><code>imps_apic_cpu_map</code></td><td>An old table from APIC number to core number. The port has <code>i386_lapic_to_cpu_map</code> for it, reached through functions</td></tr>
+<tr><td><code>UDELAY</code></td><td>A short delay that is private to <code>apic.c</code>, so other files can&#39;t call it</td></tr>
+</table></div>
+<p>The error appeared only with SMP enabled, as <code>bspsmp.c</code> and <code>smp-imps.c</code> are compiled only when <code>RTEMS_SMP</code> is set.</p>
+<h2>Replacing registers with functions</h2>
+<p>Declaring the missing names would have fixed the build and kept two ways of doing the same thing. So the direct accesses in <code>smp-imps.c</code> were replaced with the functions:</p>
+<div class="scroll"><table>
+<tr><th>Direct register access</th><th>Now</th></tr>
+<tr><td>Set the enable bit in the spurious interrupt register</td><td><code>lapic_enable()</code></td></tr>
+<tr><td>Write 0 to the error register and read it back</td><td><code>lapic_clear_errors()</code></td></tr>
+<tr><td>Write to the end-of-interrupt register</td><td><code>lapic_send_eoi()</code></td></tr>
+<tr><td>Read the ID register and shift by 24</td><td><code>lapic_get_id()</code></td></tr>
+<tr><td>Set up the APIC of the first core</td><td><code>lapic_initialize()</code></td></tr>
+</table></div>
+<p>Two more things went away. One was a second copy of the “INIT” sequence. To start another core, an x86 processor sends it an INIT message and then a STARTUP message with the address to begin from, and the INIT part was there twice. The other was an old workaround where the APIC address pointed at a dummy variable until the real one was known.</p>
+<h2>How a second core starts</h2>
+<p>This is what the code does for each additional core, and where the functions fit in:</p>
+<ol>
+<li>Copy a small startup program to an address below 1 MB, as a new core begins in 16-bit mode and can&#39;t reach anything higher.</li>
+<li>Write into it the address of the C function to run, the stack to use and the memory segment table.</li>
+<li>Clear old errors with <code>lapic_clear_errors()</code>.</li>
+<li>Call <code>lapic_reset_and_start_ap()</code>. It sends INIT, waits, takes INIT back, waits again, and then sends STARTUP twice with the page number of the startup program.</li>
+<li>Wait until the new core clears a field in that program, which shows that it is running.</li>
+<li>On the new core, enable its own APIC with <code>lapic_enable()</code>.</li>
+</ol>
+<p>Before the change, <code>boot_cpu()</code> sent its own INIT messages and then called a function that sent them again. Now only the function does it. Very old APICs don&#39;t know the STARTUP message, and for those <code>lapic_reset_ap()</code> sends only the INIT part.</p>
+<p>The first core is set up by <code>lapic_initialize()</code>, which stores the APIC address, enables it and records the core in both tables. It is called in both places that detect processors, the normal one that reads the table provided by the BIOS and a “force” mode for machines without that table.</p>
+<h2>Testing</h2>
+<p>I built every board that shares the code, with SMP on and off: <code>pc386</code>, <code>pc486</code>, <code>pc586</code>, <code>pc686</code>, <code>pcp4</code>, <code>amd64</code> and <code>amd64efi</code>.</p>
+<p>The <code>pc686</code> test run gave <a href="https://gitlab.rtems.org/rtems/rtos/rtems/-/merge_requests/1602#note_162958">692 passes in the log of 778 tests</a>, with 28 failures and 26 expected failures. <code>rtems-test</code> hung at the end without printing its summary, so these numbers are counted from its log. Joel Sherrill also ran the test suite and posted the results <a href="https://lists.rtems.org/pipermail/build/2026-November/079024.html">with SMP</a> and <a href="https://lists.rtems.org/pipermail/build/2026-November/079025.html">without</a>.</p>
+</main>
+<hr>
+<nav><a href="/open-source/rtems">&larr; All RTEMS contributions</a></nav>
+</body>
+</html>

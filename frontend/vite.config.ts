@@ -61,6 +61,8 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // content/contributions/list.json is imported from outside frontend/
+    fs: { allow: [".."] },
     proxy: {
       "/api": "http://localhost:8080",
       "/blog-assets": "http://localhost:8080",

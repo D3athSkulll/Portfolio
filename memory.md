@@ -41,6 +41,8 @@ Run from the repo root unless noted.
 | `npm run write` | blog writing studio (section 8) |
 | `npm run blog` | interactive blog menu (see section 8) |
 | `npm run bloggen` | regenerate blog JSON and assets |
+| `npm run oss:sync` | refresh the Open Source list from the RTEMS GitLab, then rebuild the insight pages |
+| `npm run oss:build` | rebuild the insight pages only |
 | `npm run gen:types` | regenerate `profile.gen.ts` from `model.rs` |
 | `npm run lighthouse` | Lighthouse budget (needs a build first) |
 | `cd frontend && npm run typecheck` | tsc |
@@ -227,6 +229,19 @@ title, splitting "Title: rest" into title and subtitle (skipped when the chapter
 
 Layout ideas came from the Rust Embedded Book, philippflenker.com/hecto and a "Workspace" portfolio
 screenshot. The owner plans to build the blog out further.
+
+## 8b. Open Source page
+`/open-source` (`frontend/src/OpenSource.tsx`, loaded only there) shows one button per organisation (the `project` values in
+`content/contributions/list.json`); `/open-source/<org>` (`rtems`, `rust-llvm`) lists the merge requests there.
+- `scripts/contributions.mjs sync` fills in title, state, dates, merger and issues for everything by D3athSkulll in the RTEMS GitLab
+  group. The owner wants only merged and open ones, and no GSoC tracking pages. `summary`, `area`, `insight` and `partOf` are hand-written and kept.
+- Cards show only a "View insights" button, so every entry without `partOf` needs an insight page. `partOf` lists a docs, tools or
+  release change (or a twin merge request) under "Related changes" on the main one's page. The LLVM report is a hand-added `kind: "investigation"`.
+- "View insights" opens a plain white page without JavaScript, `frontend/public/insights/<insight>.html`, built from
+  `content/contributions/insights/<insight>.md` and committed. Headings with no text are left out: `What I learned` waits for the owner.
+- Summaries and insights explain what happened in a plain, descriptive tone: technical detail as in the race-to-break post, terms
+  explained on first use. No storytelling, no rhetorical questions, nothing about how long a merge took. No length limit: include whatever a reader needs to understand the change.
+- Layout idea: guilhermegiacomosimoes.github.io. GitLab answers 429 to many page requests; its `/api/v4` is fine.
 
 ## 9. Themes
 Only three: **VIM, RETRO, SPACE**. Don't add more unless asked. They do not affect the blog.
