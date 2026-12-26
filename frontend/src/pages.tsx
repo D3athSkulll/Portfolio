@@ -9,6 +9,7 @@ import { SectionHead, Eof, Loading, Broken } from "./components/Section";
 import { FilterBar } from "./components/FilterBar";
 import { Icon, IconLink } from "./components/Icon";
 import { Chip, Chips } from "./components/Chip";
+import { GOOGLE_CLIENT_ID, GoogleSignIn } from "./components/GoogleSignIn";
 import { PdfViewer } from "./components/PdfViewer";
 
 const MONTHS = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -487,7 +488,7 @@ export function Contact() {
   const direct = c.filter((x) => x.icon === "phone" || x.icon === "envelope");
   const networks = c.filter((x) => !["phone", "envelope"].includes(x.icon));
   const panel =
-    "relative border t-panel bg-panel2 p-4 pt-5";
+    "relative min-w-0 border t-panel bg-panel2 p-4 pt-5";
   const lbl =
     "absolute -top-2.5 left-2.5 bg-panel2 px-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-accent2";
   return (
@@ -498,7 +499,7 @@ export function Contact() {
           <span className={lbl}>{t.mailer}</span>
           <ContactForm mailto={direct.find((x) => x.icon === "envelope")?.href} />
         </div>
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           <div className={panel}>
             <span className={lbl}>{t.direct}</span>
             {direct.map((x) => (
@@ -546,8 +547,9 @@ function Row({
 function ContactForm({ mailto }: { mailto?: string }) {
   const t = useTheme().def.text;
   const [f, setF] = useState({ name: "", email: "", message: "" });
-  const [state, setState] = useState<"idle" | "sending" | "ok" | "invalid" | "err">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "ok" | "invalid" | "badEmail" | "signIn" | "err">("idle");
   const [website, setWebsite] = useState("");
+  const [credential, setCredential] = useState("");
   const opened = useRef(Date.now());
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -559,11 +561,12 @@ function ContactForm({ mailto }: { mailto?: string }) {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...f, website, elapsed: Date.now() - opened.current }),
+        body: JSON.stringify({ ...f, website, credential, elapsed: Date.now() - opened.current }),
       });
       // "mock" means no mail account is connected, so nothing was delivered
-      const sent = res.ok && (await res.json()).status === "sent";
-      setState(sent ? "ok" : res.status === 422 ? "invalid" : "err");
+      const reply = await res.json();
+      const sent = res.ok && reply.status === "sent";
+      setState(sent ? "ok" : res.status === 401 ? "signIn" : res.status !== 422 ? "err" : reply.field === "email" ? "badEmail" : "invalid");
       if (sent) setF({ name: "", email: "", message: "" });
     } catch {
       setState("err");
@@ -573,6 +576,18 @@ function ContactForm({ mailto }: { mailto?: string }) {
     "mt-1 mb-3 block w-full border-2 t-field bg-white px-2.5 py-2 font-[family-name:var(--font-code)] text-[13px] text-fg outline-none focus:outline focus:outline-2 focus:outline-accent2";
   return (
     <form onSubmit={submit}>
+      {GOOGLE_CLIENT_ID && (
+        <div className="mb-3">
+          <p className="mb-1.5 font-mono text-xs text-muted">{t.signInHint}</p>
+          <GoogleSignIn
+            onSignIn={(user) => {
+              setCredential(user.credential);
+              setF((old) => ({ ...old, name: old.name || user.name, email: user.email }));
+              setState("idle");
+            }}
+          />
+        </div>
+      )}
       {(["name", "email", "message"] as const).map(
         (key) => {
           const [lbl, ph] = t.fields[key];
@@ -599,7 +614,7 @@ function ContactForm({ mailto }: { mailto?: string }) {
       <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
         <input name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
       </div>
-      <div className="flex items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <span className="font-mono text-[11px] uppercase tracking-wider text-accent before:content-['●_']">
           {t.ready}
         </span>
@@ -611,7 +626,9 @@ function ContactForm({ mailto }: { mailto?: string }) {
         </button>
       </div>
       {state === "ok" && <p className="mt-2 font-mono text-xs text-muted">{t.sent}</p>}
-      {state === "invalid" && <p className="mt-2 font-mono text-xs text-muted">{t.invalid}</p>}
+      {(state === "invalid" || state === "badEmail" || state === "signIn") && (
+        <p role="alert" className="mt-2 font-mono text-xs text-muted">{t[state]}</p>
+      )}
       {state === "err" && (
         <p className="mt-2 font-mono text-xs text-muted">
           {t.failed}{" "}

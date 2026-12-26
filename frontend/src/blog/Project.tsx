@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, List, Menu, Search as SearchIcon } from "lucide-react";
-import { useBlogPost } from "../api";
+import { useBlogPost, useChapter, useProject } from "../api";
 import type { Chapter } from "../types";
 import { Bar, Status, type Chrome } from "./Shell";
 import { Prose } from "./Prose";
@@ -40,7 +40,7 @@ function Title({ text: full }: { text: string }) {
 
 export function ProjectReader(chrome: Chrome) {
   const { slug = "", chapter } = useParams();
-  const { data: post, isLoading, error } = useBlogPost(slug);
+  const { data: post, isLoading, error } = useProject(slug);
   const navigate = useNavigate();
   const { key } = useLocation();
   const [side, setSide] = useState(() => !narrow());
@@ -53,6 +53,9 @@ export function ProjectReader(chrome: Chrome) {
   const found = chapter ? chapters.findIndex((c) => c.slug === chapter) : 0;
   const i = Math.max(0, found);
   const current = chapters[i];
+  const { html, error: chapterError } = useChapter(slug, current, chapters[i + 1]);
+  // searching needs the text of every chapter
+  const whole = useBlogPost(slug, searching && !!current && current.html === undefined);
   const to = (n: number) => `${base}/${chapters[n].slug}`;
   const above = ancestors(chapters);
   // the branch being read is open by default; a click on its arrow overrides that
@@ -70,7 +73,7 @@ export function ProjectReader(chrome: Chrome) {
   useEffect(() => {
     setToggled((t) => Object.fromEntries(Object.entries(t).filter(([s, v]) => v || !path.split(" ").includes(s))));
   }, [path]);
-  useScrollToHash(current?.slug);
+  useScrollToHash(html === undefined ? undefined : current?.slug);
 
   // drawers close after picking something
   useEffect(() => {
@@ -173,8 +176,14 @@ export function ProjectReader(chrome: Chrome) {
               </>
             )}
             {/* chapters split from headings already begin with their title */}
-            {i > 0 && !/^\s*<h[1-6]/.test(current.html) && <Title text={current.title} />}
-            <Prose key={`${slug}/${current.slug}`} html={current.html} />
+            {i > 0 && !/^\s*<h[1-6]/.test(html ?? "") && <Title text={current.title} />}
+            {html !== undefined ? (
+              <Prose key={`${slug}/${current.slug}`} html={html} />
+            ) : (
+              <p className="b-muted" role="status">
+                {chapterError ? text.missing : text.loading}
+              </p>
+            )}
             {i > 0 && (
               <Link className="b-arrow b-arrow-prev" to={to(i - 1)} aria-label={`${text.prev}: ${chapters[i - 1].title}`}>
                 <ChevronLeft size={36} />
@@ -225,7 +234,13 @@ export function ProjectReader(chrome: Chrome) {
           </nav>
         </>
       )}
-      {searching && <Search base={base} chapters={chapters} onClose={() => setSearching(false)} />}
+      {searching && (
+        <Search
+          base={base}
+          chapters={current?.html === undefined ? whole.data?.chapters : chapters}
+          onClose={() => setSearching(false)}
+        />
+      )}
     </div>
   );
 }

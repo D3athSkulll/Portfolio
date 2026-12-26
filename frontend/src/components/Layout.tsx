@@ -82,9 +82,8 @@ export default function Layout({ children }: { children: ReactNode }) {
     document.title = section ? `${name}/${section}` : `${name}`;
   }, [data?.profile.name, idx, loc.pathname]);
 
-  useEffect(() => {
-    if (data) dismissBoot();
-  }, [data]);
+  // show the frame at once; each page fills in when its data arrives
+  useEffect(dismissBoot, []);
 
   return (
     <div className="mx-auto flex min-h-screen max-w-[1180px] flex-col overflow-x-hidden px-3 py-4 sm:px-4">

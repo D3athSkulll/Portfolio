@@ -29,8 +29,33 @@ function themeBoot(): Plugin {
   };
 }
 
+// Tells index.html where data comes from and which files the blog needs, so it can request them early.
+function earlyLoad(): Plugin {
+  return {
+    name: "early-load",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, { bundle }) {
+        const blog = Object.values(bundle ?? {}).find(
+          (c) => c.type === "chunk" && c.facadeModuleId?.endsWith("/src/blog/BlogApp.tsx"),
+        );
+        const css = blog?.type === "chunk" ? [...(blog.viteMetadata?.importedCss ?? [])] : [];
+        const files = blog ? [blog.fileName, ...css].map((f) => `/${f}`) : [];
+        return html
+          .replace("= __STATIC_DATA__;", () => `= ${STATIC_DATA};`)
+          // the loading screen has its own styles, so it need not wait for the app's (see boot.ts)
+          .replace(
+            /<link rel="stylesheet" crossorigin (href="\/assets\/index-[^"]+\.css")>/,
+            `<link id="app-css" rel="preload" as="style" crossorigin $1 onload="this.onload=null;this.rel='stylesheet'" onerror="this.remove()">`,
+          )
+          .replace("__BLOG_FILES__.forEach", () => `${JSON.stringify(files)}.forEach`);
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [themeBoot(), react(), tailwindcss()],
+  plugins: [themeBoot(), earlyLoad(), react(), tailwindcss()],
   define: {
     "import.meta.env.VITE_STATIC_DATA": JSON.stringify(STATIC_DATA ? "true" : ""),
   },

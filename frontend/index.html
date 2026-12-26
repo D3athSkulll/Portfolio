@@ -13,6 +13,8 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Jersey+15&family=Silkscreen:wght@400;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
     <title>D3athSkulll</title>
@@ -33,6 +35,33 @@
         el.style.setProperty("--boot-bg", m.boot.bg);
         el.style.setProperty("--boot-fg", m.boot.fg);
         document.querySelector('meta[name="theme-color"]').content = m.boot.bg;
+      })();
+
+      // Ask for this page's data (and the blog's code) right away instead of after
+      // the app has loaded; src/api.ts picks the answers up from __EARLY__.
+      (function () {
+        var fixed = __STATIC_DATA__;
+        var path = location.pathname;
+        var early = (window.__EARLY__ = {});
+        var ask = function (url) {
+          early[url] = fetch(url);
+          early[url].catch(function () {});
+        };
+        if (!/^\/blog(\/|$)/.test(path)) return ask(fixed ? "/profile.json" : "/api/profile");
+        __BLOG_FILES__.forEach(function (href) {
+          var css = /\.css$/.test(href);
+          var link = document.createElement("link");
+          link.rel = css ? "preload" : "modulepreload";
+          if (css) link.as = "style";
+          link.crossOrigin = "";
+          link.href = href;
+          document.head.appendChild(link);
+        });
+        var post = /^\/blog\/(projects|articles)\/([^/]+)(?:\/([^/]+))?/.exec(path);
+        if (!post) return ask(fixed ? "/blog-index.json" : "/api/blog");
+        if (!fixed) return ask("/api/blog/" + post[2]);
+        ask("/blog/" + post[2] + (post[1] === "projects" ? ".outline.json" : ".json"));
+        if (post[3]) ask("/blog/" + post[2] + "/" + post[3] + ".json");
       })();
     </script>
     <style>

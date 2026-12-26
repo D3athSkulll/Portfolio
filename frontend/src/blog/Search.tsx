@@ -16,7 +16,7 @@ function sections(base: string, chapters: Chapter[]): Section[] {
   for (const c of chapters) {
     const to = `${base}/${c.slug}`;
     let cur: Section = { to, chapter: c.title, heading: c.title, body: "" };
-    const doc = new DOMParser().parseFromString(c.html, "text/html");
+    const doc = new DOMParser().parseFromString(c.html ?? "", "text/html");
     for (const el of Array.from(doc.body.children)) {
       if (/^H[1-4]$/.test(el.tagName)) {
         if (cur.body) out.push(cur);
@@ -28,11 +28,11 @@ function sections(base: string, chapters: Chapter[]): Section[] {
   return out;
 }
 
-export function Search({ base, chapters, onClose }: { base: string; chapters: Chapter[]; onClose: () => void }) {
+export function Search({ base, chapters, onClose }: { base: string; chapters?: Chapter[]; onClose: () => void }) {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [at, setAt] = useState(0);
-  const index = useMemo(() => sections(base, chapters), [base, chapters]);
+  const index = useMemo(() => sections(base, chapters ?? []), [base, chapters]);
 
   const hits = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -56,6 +56,16 @@ export function Search({ base, chapters, onClose }: { base: string; chapters: Ch
 
   useEffect(() => setAt(0), [q]);
 
+  // Enter pressed while the text is still loading opens the first hit once it is there
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (!entered || !chapters) return;
+    setEntered(false);
+    if (!hits[0]) return;
+    navigate(hits[0].to);
+    onClose();
+  }, [entered, chapters, hits, navigate, onClose]);
+
   return (
     <div
       className="b-overlay"
@@ -78,7 +88,10 @@ export function Search({ base, chapters, onClose }: { base: string; chapters: Ch
           value={q}
           placeholder={text.searchChapters}
           aria-label={text.searchChapters}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setEntered(false);
+          }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
@@ -89,9 +102,10 @@ export function Search({ base, chapters, onClose }: { base: string; chapters: Ch
             } else if (e.key === "Enter" && hits[at]) {
               navigate(hits[at].to);
               onClose();
-            }
+            } else if (e.key === "Enter" && !chapters) setEntered(true);
           }}
         />
+        {!chapters && <p className="b-muted" role="status">{text.loading}</p>}
         <ul className="b-results">
           {hits.map((h, i) => (
             <li key={h.to}>

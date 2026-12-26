@@ -186,6 +186,18 @@ test("contact form explains a short message and sends a proper one", async ({ pa
   expect(sent!.elapsed).toBeGreaterThanOrEqual(2000);
 });
 
+test("contact form points out an email address that can't exist", async ({ page }) => {
+  await page.route("**/api/contact", (route) => route.fulfill({ status: 422, json: { error: "x", field: "email" } }));
+  await page.goto("/contact");
+  const form = page.locator("form");
+  await form.locator('input[autocomplete="name"]').fill("Visitor");
+  await form.locator('input[type="email"]').fill("someone@gmial.com");
+  await form.locator("textarea").fill("Hello there");
+  await form.getByRole("button").click();
+  await expect(form.getByText("DOES NOT EXIST")).toBeVisible();
+  await expect(form.locator("textarea")).toHaveValue("Hello there"); // nothing typed is lost
+});
+
 test("unknown route shows the 404 section", async ({ page }) => {
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading", { name: /404/ })).toBeVisible();

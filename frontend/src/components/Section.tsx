@@ -37,9 +37,16 @@ export function Eof() {
 export function Loading() {
   const { def } = useTheme();
   return (
-    <p className="font-mono text-sm text-muted">
-      {def.loading}
-    </p>
+    <div role="status">
+      <p className="font-mono text-sm text-muted">
+        {def.loading}
+      </p>
+      <div aria-hidden="true" className="mt-5 space-y-3.5 motion-safe:animate-pulse">
+        {["w-1/2", "w-full", "w-11/12", "w-4/5", "w-full", "w-2/3"].map((w, i) => (
+          <div key={i} className={`h-3.5 bg-muted opacity-25 ${w}`} />
+        ))}
+      </div>
+    </div>
   );
 }
 

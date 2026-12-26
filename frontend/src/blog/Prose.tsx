@@ -36,7 +36,11 @@ export function Prose({ html }: { html: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [picture, setPicture] = useState<Picture | null>(null);
-  const markup = useMemo(() => ({ __html: foldFigures(html) }), [html]);
+  // pictures further down wait until the reader gets near them
+  const markup = useMemo(
+    () => ({ __html: foldFigures(html).replace(/<img (?![^>]*loading=)/g, '<img loading="lazy" decoding="async" ') }),
+    [html],
+  );
 
   useEffect(() => {
     const root = ref.current;

@@ -7,7 +7,13 @@ import { dismissBoot } from "./boot";
 import "./index.css";
 
 const qc = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      // weak connections drop requests, so try again; a missing page (4xx) stays missing
+      retry: (failed, error) => failed < 3 && !/→ 4\d\d$/.test(error.message),
+    },
+  },
 });
 
 createRoot(document.getElementById("root")!).render(
@@ -20,6 +26,6 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>,
 );
 
-// Layout dismisses the boot loader as soon as profile data arrives; this is the
+// Layout dismisses the boot loader as soon as the page frame is up; this is the
 // safety fallback in case that never happens.
 setTimeout(dismissBoot, 6000);

@@ -41,7 +41,8 @@ export interface Chapter {
   title: string;
   /** Sidebar depth, 1 = top level. */
   level: number;
-  html: string;
+  /** Missing on static hosts, where each text is its own file (see useChapter). */
+  html?: string;
   toc: { level: number; text: string; id: string }[];
 }
 
