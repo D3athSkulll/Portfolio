@@ -153,7 +153,7 @@ Copy [`.env.example`](.env.example) to `.env` (git-ignored, auto-loaded by
 | `SMTP_URL` | `smtps://user:pass@smtp.host:465` — switches `POST /api/contact` from mock mode to real delivery |
 | `CONTACT_TO` | recipient address for contact-form submissions |
 | `CONTACT_FROM` | from address on delivered mail (defaults to `CONTACT_TO`) |
-| `VITE_GOOGLE_CLIENT_ID` | optional, Vercel only: Google web client ID. When set, Gmail senders must sign in with Google |
+| `VITE_GOOGLE_CLIENT_ID` | optional, set in Vercel as "Config" (public, not a secret): Google web client ID. When set, Gmail senders must sign in with Google |
 
 With [Resend](https://resend.com): sign up with the `CONTACT_TO` address, set `CONTACT_FROM=onboarding@resend.dev`, then run
 `npm run mail:setup`. It asks for an API key, sends a test mail and saves `SMTP_URL`. On Vercel, add the same three variables and redeploy.

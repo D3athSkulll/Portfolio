@@ -107,8 +107,8 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
   Message limit 5000. The same rules live in `main.rs` and `api/contact.ts`, so change both. Only `api/contact.ts` also
   checks that the address can exist (`canReceiveMail`: mail records of the domain, Gmail name rules, common typos);
   it answers 422 with `field: "email"`. DNS trouble lets the message through.
-- Google sign-in (`components/GoogleSignIn.tsx`, checked with `jose` in `api/contact.ts`) is off until `VITE_GOOGLE_CLIENT_ID`
-  is set in Vercel. Then Gmail senders must sign in with that account (401 `field: "signIn"`); other addresses still go
+- Google sign-in (`components/GoogleSignIn.tsx`, checked with `jose` in `api/contact.ts`) is on when `VITE_GOOGLE_CLIENT_ID`
+  is set (in Vercel, type "Config"; public, the client secret is not used). Gmail senders must sign in with that account (401 `field: "signIn"`); other addresses still go
   through and the mail says "Address not confirmed". The Rust server doesn't have it.
 - Loading on slow connections: `index.html` requests the page's data (`__EARLY__`, used by `api.ts`) and the blog's code before
   the app loads; `earlyLoad` in `vite.config.ts` fills in the file names and stops the stylesheet from holding up the loading
