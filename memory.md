@@ -81,7 +81,7 @@ frontend/
     types.ts                 app types; types/profile.gen.ts is generated
     index.css                shared portfolio styles, Tailwind variants
     assets/                  fonts, retro-collage.svg
-    components/              Layout, Menu, Section, Accordion, Chip, FilterBar, Icon
+    components/              Layout, Menu, Section, Accordion, Chip, FilterBar, Icon, PdfViewer
     themes/                  see section 9
 scripts/                     dev, build, serve, doctor, blog, validate-profile, lib
 .gen/                        generated blog JSON (committed)
@@ -127,8 +127,11 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
 - In each `.typ`, edit only the `resume_data` block at the top; rendering logic is below it.
 - `syncResumes()` (`scripts/lib.mjs`) copies `Shivam_Resume_SDE.pdf`, `Shivam_Resume_Embedded.pdf` and
   `Shivam_Resume.typ` to `frontend/public/` (as `resume-sde.pdf`, `resume-embedded.pdf`, `resume.typ`) when newer.
-- The download buttons come from `profile.json` → `resume` and currently point at GitHub file pages, not at
-  those `public/` copies.
+- The buttons come from `profile.json` → `resume`. SDE and Embedded open `components/PdfViewer.tsx` (full screen,
+  clickable PDF links). It opens with the whole page fitted; zoom by pinch, trackpad, Ctrl + wheel or buttons. It shows `/resume-<role in lowercase>.pdf`, so a new role also needs a line in
+  `syncResumes()`. "Download from GitHub" uses the `href` in `profile.json`. Typst/LaTeX buttons go straight to GitHub.
+- The open resume is in the address (`/resume?view=sde`), so Back closes it. pdf.js (`pdfjs-dist`, legacy build
+  for older phones) loads only when a resume is opened. An iframe was avoided: phones often don't show PDFs in one.
 
 ## 8. Blog
 **Content**
@@ -156,6 +159,8 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
   post: `blog/figures.ts`, styles `.b-figs` in `blog/theme.css`. Pictures without a title show as usual.
   On phones the opened picture fits the width and a tap opens it enlarged (`Lightbox.tsx`). Blog text scales with the screen
   (`clamp` on `body` in `blog/theme.css`); check blog changes at 300px.
+- A poem is a `<div align="center">` of `<p>` verses with `<br>` lines. Its lines never wrap: `fitPoems` (`Prose.tsx`) and
+  `.b-poem` shrink the text to fit the longest line.
 - race-to-break has 24 hand-drawn (Excalidraw look) SVGs, 1 to 4 after each paragraph, `01-` to `11a-` (2026-12-26). The owner wants
   technical steps only (no people, legal or timeline pictures), many steps, coloured stage panels, and real branches and
   loops where the flow is not linear. Fonts are embedded in each SVG. Four dark

@@ -51,6 +51,8 @@ export interface ThemeStrings {
     switcher: string; tagline: string; menu: string; all: string; allRoles: string;
     noEntries: string; collabIntro: string; noCollabs: string; noDesigns: string; noNotes: string; empty: string;
     resumeIntro: string; typstSource: string; latexSource: string;
+    /** The on-screen PDF reader. */
+    pdf: Record<"download" | "loading" | "failed" | "zoomIn" | "zoomOut" | "close", string>;
     mailer: string; direct: string; networks: string;
     fields: Record<"name" | "email" | "message", [label: string, placeholder: string]>;
     ready: string; send: string; sending: string; sent: string; failed: string; useEmail: string;

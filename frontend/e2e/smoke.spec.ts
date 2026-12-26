@@ -139,6 +139,31 @@ test("leaving the blog restores the portfolio theme", async ({ page }) => {
   await expect(page.locator("html")).not.toHaveAttribute("data-blog", /.*/);
 });
 
+test("resume opens on screen with working links", async ({ page }) => {
+  await page.goto("/resume");
+  await page.getByRole("button", { name: /SDE/ }).click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer.locator("[data-pdf-page] canvas")).toBeVisible();
+  // the whole page fits at first, and the button enlarges it
+  const paper = viewer.locator("[data-pdf-page]");
+  const fitted = (await paper.boundingBox())!;
+  expect(fitted.y + fitted.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  await viewer.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(async () => (await paper.boundingBox())!.width).toBeGreaterThan(fitted.width * 1.3);
+  const link = viewer.locator('[data-pdf-page] a[href="https://github.com/D3athSkulll"]');
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(viewer.getByRole("link", { name: "Download from GitHub" })).toHaveAttribute(
+    "href",
+    /github\.com\/.*Shivam_Resume_SDE\.pdf$/,
+  );
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  await page.getByRole("button", { name: /Embedded/ }).click();
+  await expect(viewer.locator("[data-pdf-page] canvas")).toBeVisible();
+  await page.goBack();
+  await expect(viewer).toHaveCount(0);
+});
+
 test("unknown route shows the 404 section", async ({ page }) => {
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading", { name: /404/ })).toBeVisible();

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { FileText, FileCode } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Eye, FileText, FileCode } from "lucide-react";
 import { useTheme } from "./theme";
 import { useProfile } from "./api";
 import type { Entry, Position, Score } from "./types";
@@ -9,6 +9,7 @@ import { SectionHead, Eof, Loading, Broken } from "./components/Section";
 import { FilterBar } from "./components/FilterBar";
 import { Icon, IconLink } from "./components/Icon";
 import { Chip, Chips } from "./components/Chip";
+import { PdfViewer } from "./components/PdfViewer";
 
 const MONTHS = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ym = (s: string) => {
@@ -401,10 +402,15 @@ export function Wins() {
   );
 }
 
+const resumeKey = (role: string) => role.toLowerCase();
+
 export function Resume() {
   const t = useTheme().def.text;
   const { data, isLoading } = useProfile();
+  // The open resume lives in the address, so the phone's Back button closes it.
+  const [params, setParams] = useSearchParams();
   if (isLoading || !data) return <Loading />;
+  const open = data.resume.downloads.find((r) => resumeKey(r.role) === params.get("view"));
   return (
     <>
       <SectionHead name="resume.doc" />
@@ -413,18 +419,20 @@ export function Resume() {
       </p>
       <div className="flex flex-col flex-wrap gap-4 sm:flex-row">
         {data.resume.downloads.map((r) => (
-          <a
+          <button
             key={r.role}
-            href={r.href}
-            download
-            className="flex min-w-[230px] items-center gap-3 border-2 !text-black t-download-primary no-underline px-4 py-3"
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setParams({ view: resumeKey(r.role) })}
+            className="flex min-w-[230px] cursor-pointer items-center gap-3 border-2 text-left !text-black t-download-primary px-4 py-3"
           >
             <FileText size={20} className="shrink-0" />
             <span className="flex flex-col items-start leading-tight">
               <span className="font-mono text-base font-bold uppercase tracking-wide">{r.role}</span>
               <span className="mt-0.5 font-body text-[13px] opacity-85">{r.label}</span>
             </span>
-          </a>
+            <Eye size={18} className="ml-auto shrink-0" />
+          </button>
         ))}
         {data.resume.source_typ && (
           <a
@@ -457,6 +465,15 @@ export function Resume() {
           </a>
         )}
       </div>
+      {open && (
+        <PdfViewer
+          // the site's own copy, put there by syncResumes() in scripts/lib.mjs
+          src={`/resume-${resumeKey(open.role)}.pdf`}
+          title={`${data.profile.name} · ${open.label}`}
+          downloadHref={open.href}
+          onClose={() => setParams({}, { replace: true })}
+        />
+      )}
       <Eof />
     </>
   );
