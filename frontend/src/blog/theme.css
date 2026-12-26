@@ -322,6 +322,11 @@
 .b-prose p:has(> img:only-child[src$=".svg"]) { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--b-line); border-radius: 6px; background: #fff; }
 .b-prose p > img:only-child[src$=".svg"] { width: 100%; min-width: 640px; max-width: none; border-radius: 0; }
 
+/* a poem keeps its own lines: the text shrinks to fit the longest one (0.57em per letter with the tighter spacing) */
+.b-poem { container-type: inline-size; }
+.b-poem > p { white-space: nowrap; letter-spacing: -0.035em; font-size: min(1em, 100cqi / (var(--line) * 0.57)); }
+@container (min-width: 480px) { .b-poem > p { letter-spacing: normal; font-size: min(1em, 100cqi / (var(--line) * 0.605)); } }
+
 /* pictures with a title fold into buttons (figures.ts): a row on wide screens, a stack on phones */
 .b-figs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.4em 0 1.6em; }
 .b-fig {

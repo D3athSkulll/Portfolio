@@ -20,6 +20,17 @@ function typeset(root: HTMLElement) {
   });
 }
 
+/** Marks centred verses (lines split by <br>) and notes their longest line, so CSS can size them to never wrap. */
+function fitPoems(root: HTMLElement) {
+  root.querySelectorAll<HTMLElement>('div[align="center"]').forEach((div) => {
+    const verses = Array.from(div.children).filter((p) => p.tagName === "P" && p.querySelectorAll("br").length > 1);
+    if (!verses.length) return;
+    const lines = verses.flatMap((p) => p.innerHTML.split(/<br\s*\/?>/)).map((l) => l.replace(/<[^>]+>/g, "").trim().length);
+    div.classList.add("b-poem");
+    div.style.setProperty("--line", String(Math.max(...lines)));
+  });
+}
+
 /** Rendered markdown plus its behaviour: formulas, openable images, copy buttons, in-app links. */
 export function Prose({ html }: { html: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -31,6 +42,7 @@ export function Prose({ html }: { html: string }) {
     const root = ref.current;
     if (!root) return;
     typeset(root);
+    fitPoems(root);
     // links that leave the site open in a new tab, so the reader keeps their place
     root.querySelectorAll<HTMLAnchorElement>('a[href^="http"]').forEach((a) => {
       if (a.host === window.location.host) return;
