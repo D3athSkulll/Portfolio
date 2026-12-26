@@ -164,6 +164,28 @@ test("resume opens on screen with working links", async ({ page }) => {
   await expect(viewer).toHaveCount(0);
 });
 
+test("contact form explains a short message and sends a proper one", async ({ page }) => {
+  let sent: Record<string, unknown> | undefined;
+  await page.route("**/api/contact", (route) => {
+    sent = route.request().postDataJSON();
+    return route.fulfill({ status: 202, json: { status: "sent" } });
+  });
+  await page.goto("/contact");
+  const form = page.locator("form");
+  const message = form.locator("textarea");
+  await form.locator('input[autocomplete="name"]').fill("Visitor");
+  await form.locator('input[type="email"]').fill("visitor@example.org");
+  await message.pressSequentially("popo");
+  await form.getByRole("button").click();
+  expect(await message.evaluate((el: HTMLTextAreaElement) => el.validity.tooShort)).toBe(true);
+  expect(sent).toBeUndefined();
+  await message.pressSequentially(" hello");
+  await form.getByRole("button").click();
+  await expect(form.getByText("MESSAGE SENT")).toBeVisible();
+  expect(sent).toMatchObject({ message: "popo hello", website: "" });
+  expect(sent!.elapsed).toBeGreaterThanOrEqual(2000);
+});
+
 test("unknown route shows the 404 section", async ({ page }) => {
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading", { name: /404/ })).toBeVisible();

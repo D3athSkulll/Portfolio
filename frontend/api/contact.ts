@@ -18,7 +18,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const email = String(body.email ?? "").trim();
   const message = String(body.message ?? "").trim();
 
-  if (!name || message.length < 5 || !email.includes("@") || email.length > 254) {
+  // Bots fill in the hidden "website" field, or post without opening the form.
+  if (body.website || !(Number(body.elapsed) >= 2000)) {
+    return res.status(400).json({ error: "looks automated" });
+  }
+
+  if (!name || message.length < 5 || message.length > 5000 || !/^[^\s@<>]+@[^\s@<>]+$/.test(email) || email.length > 254) {
     return res.status(422).json({
       error: "name, a valid email, and a 5+ char message are required",
     });

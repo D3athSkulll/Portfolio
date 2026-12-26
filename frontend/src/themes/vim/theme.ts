@@ -81,6 +81,7 @@ export default {
     send: "TRANSMIT_DATA ▶",
     sending: "TRANSMITTING...",
     sent: "» MESSAGE SENT. THANKS.",
+    invalid: "» CHECK YOUR NAME AND EMAIL. THE MESSAGE NEEDS AT LEAST 5 LETTERS.",
     failed: "» TRANSMISSION FAILED.",
     useEmail: "use email instead",
     notFound: "PAGE NOT FOUND — this corner of the information superhighway is ▓ UNDER CONSTRUCTION ▓.",

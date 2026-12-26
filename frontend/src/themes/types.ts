@@ -55,7 +55,7 @@ export interface ThemeStrings {
     pdf: Record<"download" | "loading" | "failed" | "zoomIn" | "zoomOut" | "close", string>;
     mailer: string; direct: string; networks: string;
     fields: Record<"name" | "email" | "message", [label: string, placeholder: string]>;
-    ready: string; send: string; sending: string; sent: string; failed: string; useEmail: string;
+    ready: string; send: string; sending: string; sent: string; invalid: string; failed: string; useEmail: string;
     notFound: string; backHome: string;
   };
   /** Full-screen layer drawn outside the page. Use React.lazy to code-split it. */

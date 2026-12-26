@@ -164,6 +164,12 @@ struct ContactForm {
     name: String,
     email: String,
     message: String,
+    /// Hidden field; only bots fill it in.
+    #[serde(default)]
+    website: String,
+    /// Milliseconds between opening the form and sending it.
+    #[serde(default)]
+    elapsed: u64,
 }
 
 /// Validate a contact message. With no SMTP env configured this runs in "mock"
@@ -179,7 +185,19 @@ async fn contact(Json(form): Json<ContactForm>) -> impl IntoResponse {
     let name = name.as_str();
     let email = form.email.trim();
     let message = form.message.trim();
-    if name.is_empty() || message.len() < 5 || !email.contains('@') || email.len() > 254 {
+    // Bots fill in the hidden field, or post without opening the form.
+    if !form.website.is_empty() || form.elapsed < 2000 {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "error": "looks automated" })),
+        )
+            .into_response();
+    }
+    let length = message.chars().count();
+    let bad_email = !email.contains('@')
+        || email.len() > 254
+        || email.contains(|c: char| c.is_whitespace() || matches!(c, '<' | '>'));
+    if name.is_empty() || !(5..=5000).contains(&length) || bad_email {
         return (
             StatusCode::UNPROCESSABLE_ENTITY,
             Json(serde_json::json!({ "error": "name, a valid email, and a 5+ char message are required" })),

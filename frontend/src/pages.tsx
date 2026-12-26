@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Eye, FileText, FileCode } from "lucide-react";
 import { useTheme } from "./theme";
@@ -546,19 +546,24 @@ function Row({
 function ContactForm({ mailto }: { mailto?: string }) {
   const t = useTheme().def.text;
   const [f, setF] = useState({ name: "", email: "", message: "" });
-  const [state, setState] = useState<"idle" | "sending" | "ok" | "err">("idle");
+  const [state, setState] = useState<"idle" | "sending" | "ok" | "invalid" | "err">("idle");
+  const [website, setWebsite] = useState("");
+  const opened = useRef(Date.now());
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setState("sending");
     try {
+      // the server takes anything sent within 2 seconds of opening the form for a bot
+      const early = 2100 - (Date.now() - opened.current);
+      if (early > 0) await new Promise((r) => setTimeout(r, early));
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(f),
+        body: JSON.stringify({ ...f, website, elapsed: Date.now() - opened.current }),
       });
       // "mock" means no mail account is connected, so nothing was delivered
       const sent = res.ok && (await res.json()).status === "sent";
-      setState(sent ? "ok" : "err");
+      setState(sent ? "ok" : res.status === 422 ? "invalid" : "err");
       if (sent) setF({ name: "", email: "", message: "" });
     } catch {
       setState("err");
@@ -582,14 +587,18 @@ function ContactForm({ mailto }: { mailto?: string }) {
             <label key={key} className="block font-mono text-xs uppercase tracking-wide text-accent2">
               &gt; {lbl}
               {key === "message" ? (
-                <textarea className={`${field} min-h-[110px]`} {...common} />
+                <textarea className={`${field} min-h-[110px]`} minLength={5} maxLength={5000} {...common} />
               ) : (
-                <input className={field} type={key === "email" ? "email" : "text"} {...common} />
+                <input className={field} type={key === "email" ? "email" : "text"} autoComplete={key} {...common} />
               )}
             </label>
           );
         },
       )}
+      {/* bait for bots: people never see it */}
+      <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
+        <input name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+      </div>
       <div className="flex items-center justify-between gap-2.5">
         <span className="font-mono text-[11px] uppercase tracking-wider text-accent before:content-['●_']">
           {t.ready}
@@ -602,6 +611,7 @@ function ContactForm({ mailto }: { mailto?: string }) {
         </button>
       </div>
       {state === "ok" && <p className="mt-2 font-mono text-xs text-muted">{t.sent}</p>}
+      {state === "invalid" && <p className="mt-2 font-mono text-xs text-muted">{t.invalid}</p>}
       {state === "err" && (
         <p className="mt-2 font-mono text-xs text-muted">
           {t.failed}{" "}

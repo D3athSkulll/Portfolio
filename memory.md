@@ -103,7 +103,8 @@ prompt2.md (later requests, including a self-hosted homelab plan; no homelab fil
   mailbox connected; sending with no service at all fails because Vercel blocks port 25.
   Mail shows as `<visitor> (via Portfolio)` from `CONTACT_FROM`, with the visitor in Reply-To. Resend without a domain
   only delivers to `shivam.deolankar@gmail.com`.
-  The same rules live in `main.rs` and `api/contact.ts`, so change both.
+  Bot guard (400): a hidden `website` field must be empty and `elapsed` (ms since the form opened) at least 2000.
+  Message limit 5000. The same rules live in `main.rs` and `api/contact.ts`, so change both.
 - Boot: the inline script in `index.html` picks the theme (`?theme=`, then `localStorage.theme`, then `vim`),
   sets `data-theme` and `data-base`, and colours the loader. `Layout` removes it when data arrives (6s fallback).
 
